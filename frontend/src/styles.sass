@@ -1,0 +1,80 @@
+@tailwind base
+@tailwind components
+@tailwind utilities
+
+@import 'swiper/css'
+@import 'swiper/css/pagination'
+
+
+
+@import 'theme'
+
+@import './styles/variabili'
+@import './styles/fonts'
+@import './styles/dashboard-menu'
+
+
+
+html, body, app-root, app-game
+  //min-width: 1440px
+  width: 100%
+  height: 100%
+  margin: 0
+  padding: 0
+
+html
+body
+  display: block
+  margin: 0 auto
+
+.dark-theme
+  background-color: #1f1a17
+  color: white
+
+.light-theme
+  background-color: #fafafa
+  color: #111
+
+button
+  background-color: $button-bg
+
+a
+  text-decoration: underline
+  color: var(--bs-link-color)
+
+.mat-mdc-notch-piece.mdc-notched-outline__trailing
+  border-left: none!important
+.mat-mdc-notch-piece.mdc-notched-outline__notch
+  border-right: none!important
+
+.ng-select
+  .ng-select-container
+    height: 100%
+    background: #fafafa
+    border-color: #b3b2b2 #ccc #d9d9d9
+    .ng-value-container
+      height: 100%
+      align-items: center
+      padding-left: 10px
+      .ng-placeholder
+        width: 100%
+      .ng-input
+        height: 100%
+        input
+          height: 100%
+
+app-soggetto-astrologico
+
+  #lavagna-component.wrapper
+    min-height: auto
+    .lavagna-wrapper
+      padding: 0
+      .lavagna-inner-content
+        height: auto
+
+//app-stella, app-stelle, app-costellazione, app-costellazioni
+  .contenuti, .se-congiunzione
+  
+    em, a, strong
+      margin-right: 0.25em!important
+      margin-left: 0.25em!important
