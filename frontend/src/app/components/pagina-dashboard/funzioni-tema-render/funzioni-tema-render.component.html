@@ -1,0 +1,285 @@
+
+<mat-toolbar class="flex gap-2 justify-center">
+  <button mat-raised-button (click)="tabStrumentoClick('transiti')"
+    [class.!bg-blue-500]="tabStrumentoAttivo=='transiti'" 
+    [class.!text-white]="tabStrumentoAttivo=='transiti'"
+  >Transiti</button>
+  
+  <!-- Transiti Sinodici -->
+  <button mat-raised-button (click)="tabStrumentoClick('t.sinodici')"
+    [class.!bg-blue-500]="tabStrumentoAttivo=='t.sinodici'" 
+    [class.!text-white]="tabStrumentoAttivo=='t.sinodici'"
+  >T. Sinodici</button>
+
+  <!-- Menu sinodici -->
+
+  <button mat-raised-button (click)="tabStrumentoClick('sinastria')"
+    [class.!bg-blue-500]="tabStrumentoAttivo=='sinastria' && temaSinastria" 
+    [class.!text-white]="tabStrumentoAttivo=='sinastria' && temaSinastria"
+  >Sinastria</button>
+
+  <button mat-raised-button (click)="tabStrumentoClick('riv.solare')"
+    [class.!bg-blue-500]="tabStrumentoAttivo=='riv.solare'" 
+    [class.!text-white]="tabStrumentoAttivo=='riv.solare'"
+  >Riv. Solare</button>
+</mat-toolbar>
+
+@if(tabStrumentoAttivo=='transiti' && temaTransiti) {
+  <div class="bg-gray-100 p-3 py-4 border-b">
+    
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-gray-600 font-medium text-lg">
+        Transito
+      </span>
+    </div>
+
+    <!-- Riferimento -->
+    <app-info-tema
+      [tema]="temaTransiti"
+    ></app-info-tema>
+  
+    <button 
+      class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+      (click)="apriModalTransiti()"
+    >Modifica</button>
+
+  </div>
+}
+
+@if(tabStrumentoAttivo == 't.sinodici'){
+  <div class="bg-gray-100 p-3 py-4 border-b">
+    <div class="mb-2">
+      <span class="text-gray-600 font-medium text-lg">Transito Sinodico</span>
+    </div>
+
+    <!-- Riferimento -->
+    <div class="flex flex-col justify-start items-left mb-2 gap-1">
+      <span class="text-gray-600 text-sm">Riferimento:</span>
+      <div class="flex gap-1 ">
+        <!-- safelist: bg-blue-500 text-white -->
+        <button 
+          class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+          [class.!bg-blue-500]="opzioniSinodo.riferimentoSinodico==='radix'" 
+          [class.!text-white]="opzioniSinodo.riferimentoSinodico==='radix'"
+          (click)="transitoSinodicoSetRiferimento('radix')"
+        >Radix</button>
+        <button 
+          class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+          [class.!bg-blue-500]="opzioniSinodo.riferimentoSinodico==='transiti'" 
+          [class.!text-white]="opzioniSinodo.riferimentoSinodico==='transiti'"
+          (click)="transitoSinodicoSetRiferimento('transiti')"
+        >Transito</button>
+      </div>
+    </div>
+
+    @if(opzioniSinodo.riferimentoSinodico==='transiti') {
+      @if(temaTransiti) {
+        <div class="bg-gray-200 p-3 py-2 border mb-3">
+          <!--
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-gray-600 font-medium text-lg">
+              Transito
+            </span>
+          </div>
+          -->
+
+          <!-- data ora e luogo -->
+          <app-info-tema
+            [tema]="temaTransiti"
+          ></app-info-tema>
+        
+          <button 
+            class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+            (click)="apriModalTransiti()"
+          >Modifica</button>
+
+        </div>
+
+      }
+      <!-- Visualizza Solo Sinodo o anche transito -->
+      <div class="flex flex-col justify-start items-left mb-3 gap-1">
+        <span class="text-gray-600 text-sm">Visualizza:</span>
+        <div class="flex gap-1 ">
+          <!-- safelist: bg-blue-500 text-white -->
+          <button 
+            class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+            [class.!bg-blue-500]="opzioniSinodo.visualizza==='solo-sinodo'" 
+            [class.!text-white]="opzioniSinodo.visualizza==='solo-sinodo'" 
+            (click)="transitoSinodicoSetVisualizza('solo-sinodo')"
+          >Solo Sinodo</button>
+          <button 
+            class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+            [class.!bg-blue-500]="opzioniSinodo.visualizza==='transito+sinodo'" 
+            [class.!text-white]="opzioniSinodo.visualizza==='transito+sinodo'"
+            (click)="transitoSinodicoSetVisualizza('transito+sinodo')"
+          >Transito + Sinodo</button>
+        </div>
+      </div>
+    }
+
+    <!-- Elementi celesti -->
+    <div>
+      <span class="block text-gray-600 text-sm mb-1">Elemento celeste:</span>
+      <div class="grid grid-cols-9 gap-1">
+        <button 
+          *ngFor="let el of opzioniSinodo.elementiCelestiSelezionabili"
+          class="w-[44px] h-[44px] flex justify-center items-center border"
+          [class.bg-blue-500]="el === opzioniSinodo.elementoCelesteSelezionato"
+          (click)="transitiSinodiciSelezionaElCeleste(el)"
+        >
+          <span [innerHtml]="el | astroiEl:'mono small'" 
+            [ngStyle]="{'filter': el === opzioniSinodo.elementoCelesteSelezionato ? 'invert(1)' : ''}"
+          ></span>
+        </button>
+      </div>
+    </div>
+    @if(temaSinodo){
+      <div class="mt-3">
+        <app-info-tema
+          [tema]="temaSinodo"
+        ></app-info-tema>
+      </div>
+    }
+  </div>
+}
+
+
+@if(tabStrumentoAttivo=='sinastria' && temaSinastria) {
+  <div class="bg-gray-100 p-3 py-4 border-b">
+    <!--
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-gray-600 font-medium text-lg">
+        Sinastria
+      </span>
+    </div>
+    -->
+
+    @if(temaSinastria.nome){
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-gray-600 font-medium text-lg">
+          {{temaSinastria.nome}}
+        </span>
+      </div>
+    }
+
+    <!-- Riferimento -->
+    <app-info-tema
+      [tema]="temaSinastria"
+    ></app-info-tema>
+  
+    <button 
+      class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+      (click)="apriModalSinastria()"
+    >Cambia tema</button>
+
+  </div>
+}
+
+@if(tabStrumentoAttivo === 'riv.solare') {
+  <div class="bg-gray-100 p-3 py-4 border-b"
+    id="riv-solare-editor"
+  >
+    @if(temaRivSolare) {
+      <div>
+        <app-info-tema
+          [tema]="temaRivSolare"
+        ></app-info-tema>
+      </div>
+    }
+
+    <div class="mb-2 flex justify-between items-center">
+      <span class="text-gray-600 font-medium text-lg">
+        Rivoluzione Solare
+      </span>
+
+      <button
+        *ifAbove="'md'"
+        class="flex justify-center items-center  py-2 px-2 text-sm rounded border border-gray-300 hover:bg-gray-100"
+        (click)="mostraSelettoreLuogoMappa = true"
+      >
+        <mat-icon>travel_explore</mat-icon>
+        <span class="ml-1">Usa la mappa</span>
+      </button>
+
+    </div>
+
+    <div class="anno-box">
+      <div class="anno mb-2 font-medium text-gray-600">Anno</div>
+      <input type="number" [(ngModel)]="annoRivSolare" min="1900" max="2100" (ngModelChange)="onAnnoRivSolareChange()"
+        class="mb-3 w-100 p-2 rounded"
+      />
+    </div>
+
+    <!-- Luogo Box -->
+    <div class="luogo-box">
+      <selettore-luogo
+        [(posizione)]="posizioneRivSolare"
+        (posizioneChange)="onPosRivSolareChange()"
+        [mostraUsaCittaManuale]="true"
+      ></selettore-luogo>
+    </div>
+
+    <!--
+    <div class="bottoni-box">
+      <div id="cerca-nella-mappa" class="bottone" (click)="cercaNellaMappaClick()">
+        Cerca nella mappa
+      </div>
+
+
+      <div
+        id="sinastria-con-radix"
+        class="bottone"
+        [class.selezionato]="sinastriaConRadixAttivo"
+        (click)="sinastriaConRadixClick()"
+      >
+        Sinastria con Radix
+      </div>
+    </div>
+    -->
+
+  </div>
+}
+
+<!-- Template della dialog -->
+<ng-template #transitiDialog class="">
+  <div class="p-6 py-2">
+    
+    <div class="flex justify-between  mt-3">
+      <h2 class="text-lg font-medium mb-3">Dati Transito</h2>
+      <button mat-button (click)="chiudiDialog()">Annulla</button>
+    </div>
+
+    <app-form-dati-transiti
+      [temaDefault]="temaTransiti"
+      (onCalcola)="onTransitiDialogCalcola($event)"
+    ></app-form-dati-transiti>
+
+  </div>
+</ng-template>
+
+
+<!-- Template della dialog -->
+<ng-template #sinastriaDialog class="">
+  <div class="p-6 py-2">
+    
+    <div class="flex justify-between  mt-3">
+      <h2 class="text-lg font-medium mb-3">Dati Sinastria</h2>
+      <button mat-button (click)="chiudiDialog()">Annulla</button>
+    </div>
+
+    <app-form-dati-tema
+      (onCalcola)="onSinastriaDialogCalcola($event)"
+    ></app-form-dati-tema>
+
+  </div>
+</ng-template>
+
+@if(mostraSelettoreLuogoMappa) {
+  <app-selettore-luogo-mappa
+    [temaRenderRadix]="temaRenderRadix"
+    [dataoraUtcRiv] = "temaRivSolare.getDataoraUtc()"
+    [posizioneRivIniziale]="posizioneRiv"
+    [opzioni]="opzioni"
+    (chiudiEvent)="chiudiSelettoreLuogoMappa($event)"
+  ></app-selettore-luogo-mappa>
+}

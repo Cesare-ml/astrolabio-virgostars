@@ -1,0 +1,113 @@
+
+<div class="wrapper">
+  <div class="header">
+    <div class="case-pianeti">
+      <div class="case-nomi">
+        <div class="case-radix">
+          Radix
+        </div>
+        <div class="case-riv">
+          Rivoluzione
+        </div>
+        <div class="pianeti-riv">
+          Pianeti Riv
+        </div>
+        <div class="segni">
+          Segni
+        </div>
+      </div>
+      <div class="render">
+        <div class="case-radix">
+          <div class="inner">
+            <ng-template *ngIf="temaRenderRadix" ngFor let-item [ngForOf]="[].constructor(12)" let-i="index" >
+              <div class="casa" [ngStyle]="{'left': getCasaPos(temaRenderRadix,i,temaRenderRadix.houses.egizia.house[0]) }">
+                {{i+1}}
+              </div>
+            </ng-template>
+          </div>
+        </div>
+        <div class="case-riv">
+          <div class="inner">
+            <ng-template *ngIf="temaRenderRiv && temaRenderRadix" ngFor let-item [ngForOf]="[].constructor(12)" let-i="index" >
+              <div class="casa" [ngStyle]="{'left': getCasaPos(temaRenderRiv,i,temaRenderRadix.houses.egizia.house[0]) }">
+                {{i+1}}
+              </div>
+            </ng-template>
+          </div>
+        </div>
+        <div class="pianeti-riv">
+          <div class="inner">
+            <ng-template *ngIf="temaRenderRadix && temaRenderRiv" ngFor let-p [ngForOf]="['Moon','Mercury','Venus','Sun','Mars','Jupiter','Saturn','true Node','osc. Apogee','osc. Perigee']" let-i="index">
+              <div
+                class="pianeta"
+                [ngStyle]="{'left': getPianetaRivPos(p) }"
+              >
+                <img src="/assets/img/simboli-bianchi/elementi-celesti/{{p}}{{isPianetaRivRetr(p)?'-r':''}}.png"/>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+        <div class="segni">
+          <div class="inner">
+            <ng-template *ngIf="temaRenderRadix" ngFor let-s [ngForOf]="['01','02','03','04','05','06','07','08','09','10','11','12']" let-i="index" >
+              <div
+                class="segno"
+                [ngStyle]="{
+                    'left': getSegnoPos(s)
+                }"
+                [class.ascendenza]="checkAscendenzaSuSegno(s)"
+                [class.mediocielo]="checkMediocieloSuSegno(s)"
+                [class.discendente]="checkDiscendenteSuSegno(s)"
+                [class.fondocielo]="checkFondocieloSuSegno(s)"
+              >
+                <img src="/assets/img/simboli-bianchi/segni/{{s}}.png"
+                    [ngStyle]="{
+                        'filter': `invert(${checkAscendenzaSuSegno(s)||checkMediocieloSuSegno(s)?0:1})`
+                    }"   
+                />
+              </div>
+            </ng-template>
+          </div>
+        </div>
+        <div class="ascendente"
+          *ngIf="temaRenderRadix && temaRenderRiv"
+          [ngStyle]="{'left': getAscendentePos() }"
+        ></div>
+        <div class="mc"
+          *ngIf="temaRenderRadix && temaRenderRiv"
+          [ngStyle]="{'left': getMCPos() }"
+        ></div>
+        <div class="ds"
+          *ngIf="temaRenderRadix && temaRenderRiv"
+          [ngStyle]="{'left': getDSPos() }"
+        ></div>
+        <div class="ic"
+          *ngIf="temaRenderRadix && temaRenderRiv"
+          [ngStyle]="{'left': getICPos() }"
+        ></div>
+      </div>
+    </div>
+
+  </div>
+  <div id="mappa-wrapper">
+    <div id="map"></div>
+  </div>
+
+  <div class="footer">
+    <div class="bottoni">
+      <div class="button" id="indietro" (click)="indietroClick()"> Indietro </div>
+    </div>
+    @if(mouseLat && mouseLng) {
+        <div class="mouse-lng-lat">
+            <div class="lng coord">
+                <div class="label">Lng:</div>
+                <div class="val">{{mouseLng}}</div>
+            </div>
+            <div class="lat coord">
+                <div class="label">Lat:</div>
+                <div class="val">{{mouseLat}}</div>
+            </div>
+        </div>
+    }
+  </div>
+</div>

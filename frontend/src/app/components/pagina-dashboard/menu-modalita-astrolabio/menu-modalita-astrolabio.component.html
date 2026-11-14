@@ -1,0 +1,76 @@
+<mat-toolbar class="overflow-x-auto px-0">
+  
+  <mat-button-toggle-group
+    [(ngModel)]="modalitaGrafico"
+    class="text-sm flex w-full"
+    exclusive>
+
+    <mat-button-toggle
+      value="orologio"
+      class="flex-1 px-0 py-0 text-sm text-center">
+      Orologio
+    </mat-button-toggle>
+    
+    <mat-button-toggle
+      value="radix+transiti"
+      class="flex-1 px-0 py-0 text-sm text-center">
+      Radix + transiti
+    </mat-button-toggle>
+    
+    <mat-button-toggle
+      value="orologio+sizigia"
+      class="flex-1 px-0 py-0 text-sm text-center">
+      Orologio + sizigia
+      <!--<mat-icon>info</mat-icon>-->
+    </mat-button-toggle>
+
+  </mat-button-toggle-group>
+</mat-toolbar>
+
+@if(modalitaGrafico=='radix+transiti') {
+  <div class="bg-gray-100 p-3 py-4 border-b">
+    <!--
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-gray-600 font-medium text-lg">
+        Sinastria
+      </span>
+    </div>
+    -->
+
+    @if(temaRadix.nome){
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-gray-600 font-medium text-lg">
+          {{temaRadix.nome}}
+        </span>
+      </div>
+    }
+
+    <!-- Riferimento -->
+    <app-info-tema
+      [tema]="temaRadix"
+    ></app-info-tema>
+  
+    <button 
+      class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+      (click)="apriModalTemaRadix()"
+    >Cambia tema</button>
+
+  </div>
+}
+
+
+<!-- Template della dialog -->
+<ng-template #temaRadixDialog class="">
+  <div class="p-6 py-2">
+    
+    <div class="flex justify-between  mt-3">
+      <h2 class="text-lg font-medium mb-3">Dati Tema Radix</h2>
+      <button mat-button (click)="chiudiDialog()">Annulla</button>
+    </div>
+
+    <app-form-dati-tema
+      (onCalcola)="onTemaRadixDialogCalcola($event)"
+    ></app-form-dati-tema>
+
+  </div>
+</ng-template>
