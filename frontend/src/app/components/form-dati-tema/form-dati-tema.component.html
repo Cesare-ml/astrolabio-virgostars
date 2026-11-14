@@ -1,0 +1,68 @@
+<div class="bg-gray-50 rounded-xl shadow-md mb-8 max-w-[500px]">
+
+    <form (ngSubmit)="onSubmit(editTemaForm)" #editTemaForm="ngForm" class="space-y-4 p-4">
+      @if(!soloPosizione) {
+        <!-- Nome -->
+        <mat-form-field appearance="fill" class="w-full">
+          <mat-label>Nome</mat-label>
+          <input matInput [(ngModel)]="formModel.nome" name="nome" required placeholder="Nome"/>
+        </mat-form-field>
+
+        <!-- Data -->
+        <mat-form-field appearance="fill" class="w-full">
+          <mat-label>Data</mat-label>
+          <input matInput [(ngModel)]="formModel.data" name="data" required [matDatepicker]="picker" placeholder="Seleziona data"/>
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+
+          <!-- Ora -->
+          <mat-form-field appearance="fill" class="w-full">
+              <mat-label>Ora</mat-label>
+              <input matInput [(ngModel)]="formModel.ora" name="ora" type="time" required placeholder="Ora"/>
+          </mat-form-field>
+
+
+          <br>
+          <br>
+      }
+
+      <!-- Selettore luogo -->
+      <selettore-luogo
+        [mostraUsaCittaManuale]="false"
+        [(posizione)]="formModel.posizione"
+        [mostraCoordinateCitta]="true"
+        class="w-full my-2"
+      ></selettore-luogo>
+
+      <!-- checkbox salva tema 
+      @if(isLoggedIn) {
+        <mat-checkbox [(ngModel)]="formModel.salvaTema" name="salvaTema" class="mt-2">
+          Salva questo tema nel mio archivio
+        </mat-checkbox>
+      }-->
+
+      <!-- Submit -->
+      <button mat-raised-button
+              color="primary"
+              type="submit"
+              class="w-full flex items-center justify-center gap-2"
+              [disabled]="!editTemaForm.form.valid || temaLoading">
+              
+        <span>
+          @if(temaLoading) {
+            <mat-progress-spinner
+              diameter="20"
+              mode="indeterminate"
+              color="accent"
+              class="!inline-block align-middle"
+            ></mat-progress-spinner>
+            Salvataggio in corso...
+          } @else {
+            Salva
+          }
+        </span>
+      </button>
+    </form>
+
+  </div>
