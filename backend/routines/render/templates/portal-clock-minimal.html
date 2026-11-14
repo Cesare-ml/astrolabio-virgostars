@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>Portal Clock Minimal</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body.skin-dark .frame {
+      background: #000;
+      color: #fff;
+    }
+
+    body.skin-light .frame {
+      background: #fff;
+      color: #000;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      overflow: hidden;
+      position: absolute;
+      box-sizing: border-box;
+      padding: 90px;
+      --ui-scale: 1;
+    }
+
+    .bg-texture {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.09;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body.skin-light .bg-texture,
+    body.skin-light .asset-white {
+      filter: invert(1);
+    }
+    body.skin-light .bg-texture {
+      opacity: 0.09;
+    }
+
+    .dial {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .center-ui {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transform: translateY(calc(18px * var(--ui-scale)));
+    }
+
+    .time {
+      //font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-size: calc(166px * var(--ui-scale));
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: calc(-3px * var(--ui-scale));
+      text-align: center;
+    }
+
+    .planet-row {
+      margin-top: calc(24px * var(--ui-scale));
+      display: flex;
+      gap: calc(64px * var(--ui-scale));
+      align-items: center;
+      justify-content: center;
+    }
+
+    .planet-chip {
+      display: flex;
+      align-items: center;
+      gap: calc(10px * var(--ui-scale));
+    }
+
+    .planet-icon {
+      width: calc(68px * var(--ui-scale));
+      height: calc(68px * var(--ui-scale));
+      object-fit: contain;
+      flex: none;
+    }
+
+    .planet-mode {
+      font-size: calc(42px * var(--ui-scale));
+      font-weight: 600;
+      line-height: 1;
+      margin-left: calc(-10px * var(--ui-scale));
+    }
+
+    .astro-row {
+      margin-top: calc(18px * var(--ui-scale));
+      margin-bottom: calc(66px * var(--ui-scale));
+      display: flex;
+      gap: calc(42px * var(--ui-scale));
+      align-items: center;
+      justify-content: center;
+    }
+
+    .astro-chip {
+      display: flex;
+      align-items: center;
+      gap: calc(10px * var(--ui-scale));
+    }
+
+    .astro-planet-icon {
+      width: calc(50px * var(--ui-scale));
+      height: calc(50px * var(--ui-scale));
+      object-fit: contain;
+      flex: none;
+    }
+
+    .astro-degree {
+      font-size: calc(32px * var(--ui-scale));
+      line-height: 1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .astro-sign-icon {
+      width: calc(42px * var(--ui-scale));
+      height: calc(42px * var(--ui-scale));
+      object-fit: contain;
+      flex: none;
+    }
+
+    .date-portal {
+      margin-bottom: calc(10px * var(--ui-scale));
+      font-size: calc(44px * var(--ui-scale));
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: calc(1px * var(--ui-scale));
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    .dial-marker {
+      stroke: currentColor;
+      stroke-linecap: round;
+      opacity: 0.28;
+    }
+
+    .dial-marker-current {
+      stroke: currentColor;
+      stroke-linecap: round;
+      opacity: 0.28;
+    }
+
+    .dial-marker-focus {
+      stroke: currentColor;
+      stroke-linecap: round;
+      opacity: 1;
+    }
+
+    .dial-sector-current {
+      fill: currentColor;
+      opacity: 0.2;
+    }
+
+    .dial-time-label {
+      fill: currentColor;
+      opacity: 0.92;
+      font-weight: 600;
+    }
+
+    .dial-planet-icon {
+      filter: none;
+    }
+
+    body.skin-light .dial-planet-icon {
+      filter: invert(1);
+    }
+
+    .dial-planet-icon {
+      filter: none;
+    }
+
+    body.skin-light .dial-planet-icon {
+      filter: invert(1);
+    }
+    .clock-numeral {
+      fill: currentColor;
+      opacity: 0.78;
+      font-weight: 700;
+      font-size: 34px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .moon-phase-wrap {
+      width: calc(58px * var(--ui-scale));
+      height: calc(58px * var(--ui-scale));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .moon-phase-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .moon-phase-base {
+      fill: currentColor;
+      opacity: 1;
+    }
+
+    .moon-phase-fill {
+      fill: #000;
+      opacity: 0.72;
+    }
+
+    body.skin-light .moon-phase-fill {
+      fill: #fff;
+      opacity: 0.72;
+    }
+
+    .date-block {
+      margin-bottom: calc(10px * var(--ui-scale));
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: calc(4px * var(--ui-scale));
+      text-align: center;
+    }
+
+    #date-main-plus-formula {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .date-main {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-size: calc(42px * var(--ui-scale));
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: calc(1px * var(--ui-scale));
+      opacity: 0.92;
+    }
+
+    .date-formula {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-size: calc(20px * var(--ui-scale));
+      line-height: 1.1;
+      font-weight: 500;
+      letter-spacing: calc(0.5px * var(--ui-scale));
+      opacity: 0.64;
+      min-height: calc(20px * var(--ui-scale));
+    }
+
+    .date-final {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-size: calc(88px * var(--ui-scale));
+      line-height: 0.95;
+      font-weight: 700;
+      opacity: 0.98;
+      margin-left: calc(18px * var(--ui-scale));
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="frame" class="frame">
+      <img id="bgTexture" class="bg-texture asset-white" alt="" />
+
+      <svg id="dial" class="dial" viewBox="0 0 1000 1000" aria-hidden="true">
+        <g id="planetarySectors"></g>
+        <g id="hourMarkers"></g>
+        <g id="focusMarkers"></g>
+        <g id="planetLabels"></g>
+        <g id="clockNumerals"></g>
+      </svg>
+
+      <div class="center-ui">
+        <div id="dateBlock" class="date-block">
+          <div id="date-main-plus-formula">
+            <div id="dateMain" class="date-main"></div>
+
+            <div id="dateFormula" class="date-formula"></div>
+          </div>
+          <div id="dateFinal" class="date-final"></div>
+        </div>
+
+        <div id="time" class="time">--:--</div>
+
+        <div class="planet-row">
+          <div class="planet-chip">
+            <img id="planetaryHourIcon" class="planet-icon asset-white" alt="" />
+            <div id="planetaryHourMode" class="planet-mode"></div>
+          </div>
+
+          <div class="planet-chip">
+            <img id="dayRulerIcon" class="planet-icon asset-white" alt="" />
+            <div id="dayRulerMode" class="planet-mode"></div>
+          </div>
+
+          <div class="planet-chip">
+            <img id="yearRulerIcon" class="planet-icon asset-white" alt="" />
+            <div id="yearRulerMode" class="planet-mode"></div>
+          </div>
+        </div>
+
+        <div class="astro-row">
+          <div class="astro-chip">
+            <img id="sunPlanetIcon" class="astro-planet-icon asset-white" alt="" />
+            <div id="sunDegree" class="astro-degree"></div>
+            <img id="sunSignIcon" class="astro-sign-icon asset-white" alt="" />
+          </div>
+
+          <div class="moon-phase-wrap" aria-hidden="true">
+            <svg id="moonPhaseSvg" class="moon-phase-svg" viewBox="0 0 100 100">
+              <circle class="moon-phase-base" cx="50" cy="50" r="44"></circle>
+              <path id="moonPhaseFill" class="moon-phase-fill"></path>
+            </svg>
+          </div>
+
+          <div class="astro-chip">
+            <img id="moonPlanetIcon" class="astro-planet-icon asset-white" alt="" />
+            <div id="moonDegree" class="astro-degree"></div>
+            <img id="moonSignIcon" class="astro-sign-icon asset-white" alt="" />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  function renderDateNumerology(payload) {
+    const block = document.getElementById("dateBlock");
+    const main = document.getElementById("dateMain");
+    const formula = document.getElementById("dateFormula");
+    const final = document.getElementById("dateFinal");
+
+    if (!block || !main || !formula || !final) return;
+
+    const data = payload?.dateNumerology;
+    if (!data) {
+      block.style.display = "none";
+      main.textContent = "";
+      formula.textContent = "";
+      final.textContent = "";
+      return;
+    }
+
+    block.style.display = "";
+
+    const dateText = data.dateText || "";
+    const digits = Array.isArray(data.digits) ? data.digits : [];
+    const rowSum = Number(data.rowSum);
+    const finalSum = Number(data.finalSum);
+
+    main.textContent = dateText.replace(/\//g, "·");
+
+    if (digits.length && Number.isFinite(rowSum) && Number.isFinite(finalSum) && rowSum !== finalSum) {
+      formula.textContent = `${digits.join("+")} = ${rowSum}`;
+    } else {
+      formula.textContent = "";
+    }
+
+    if (Number.isFinite(finalSum)) {
+      final.textContent = String(finalSum);
+    } else if (Number.isFinite(rowSum)) {
+      final.textContent = String(rowSum);
+    } else {
+      final.textContent = "";
+    }
+  }
+
+  function describeSector(cx, cy, r, startAngle, endAngle) {
+    const start = polarToCartesian(cx, cy, r, startAngle);
+    const end = polarToCartesian(cx, cy, r, endAngle);
+    const delta = ((endAngle - startAngle) % 360 + 360) % 360;
+    const largeArc = delta > 180 ? 1 : 0;
+
+    return [
+      "M", cx, cy,
+      "L", start.x, start.y,
+      "A", r, r, 0, largeArc, 1, end.x, end.y,
+      "Z"
+    ].join(" ");
+  }
+
+  function renderMoonPhase(progressDeg) {
+    const fill = document.getElementById("moonPhaseFill");
+    if (!fill) return;
+
+    const value = Math.max(0, Math.min(360, Number(progressDeg) || 0));
+
+    if (value <= 0.01) {
+      fill.setAttribute("d", "");
+      return;
+    }
+
+    if (value >= 359.99) {
+      fill.setAttribute(
+        "d",
+        [
+          "M", 50, 50,
+          "m", -44, 0,
+          "a", 44, 44, 0, 1, 0, 88, 0,
+          "a", 44, 44, 0, 1, 0, -88, 0
+        ].join(" ")
+      );
+      return;
+    }
+
+    // parte da sinistra (180°)
+    // e cresce VISIVAMENTE in senso antiorario
+    // nel tuo sistema SVG questo significa sottrarre l'ampiezza
+    const startAngle = 180;
+    const endAngle = 180 - value;
+
+    fill.setAttribute("d", describeSector(50, 50, 44, startAngle, endAngle));
+  }
+
+  function renderClockNumerals() {
+    const group = document.getElementById("clockNumerals");
+    if (!group) return;
+
+    clearNode(group);
+
+    const numerals = [
+      { label: "12", angle: -90, radius: 360 },
+      { label: "3", angle: 0, radius: 360 },
+      { label: "6", angle: 90, radius: 360 },
+      { label: "9", angle: 180, radius: 360 },
+    ];
+
+    for (const item of numerals) {
+      const pos = polarToCartesian(500, 500, item.radius, item.angle);
+      const t = createSvgEl("text", {
+        x: pos.x,
+        y: pos.y,
+        class: "clock-numeral",
+      });
+      t.textContent = item.label;
+      group.appendChild(t);
+    }
+  }
+
+  function text(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = value || "";
+  }
+
+  function assetUrl(ctx, ref) {
+    const base = ctx?.assetsBase || "";
+    return (
+      base +
+      String(ref || "")
+        .replace(/^(\.\.\/)+/, "")
+        .replace(/^\/+/, "")
+        .replace(/^assets\//, "")
+    );
+  }
+
+  function setImage(el, src) {
+    if (!el) return;
+    if (src) {
+      el.src = src;
+      el.style.display = "";
+    } else {
+      el.removeAttribute("src");
+      el.style.display = "none";
+    }
+  }
+
+  function polarToCartesian(cx, cy, radius, angleDeg) {
+    const rad = (angleDeg * Math.PI) / 180;
+    return {
+      x: cx + radius * Math.cos(rad),
+      y: cy + radius * Math.sin(rad),
+    };
+  }
+
+  function createSvgEl(name, attrs = {}) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function drawMarker(group, angle, opts = {}) {
+    const cx = 500;
+    const cy = 500;
+    const innerR = opts.innerR ?? 418;
+    const outerR = opts.outerR ?? 498;
+    const sw = opts.strokeWidth ?? 3;
+    const cls = opts.className || "dial-marker";
+
+    const p1 = polarToCartesian(cx, cy, innerR, angle);
+    const p2 = polarToCartesian(cx, cy, outerR, angle);
+
+    const line = createSvgEl("line", {
+      x1: p1.x,
+      y1: p1.y,
+      x2: p2.x,
+      y2: p2.y,
+      "stroke-width": sw,
+      class: cls,
+    });
+
+    group.appendChild(line);
+  }
+
+  function drawImage(group, angle, radius, href, size, className) {
+    const pos = polarToCartesian(500, 500, radius, angle);
+    const img = createSvgEl("image", {
+      href,
+      x: pos.x - size / 2,
+      y: pos.y - size / 2,
+      width: size,
+      height: size,
+      class: className,
+      preserveAspectRatio: "xMidYMid meet",
+    });
+    group.appendChild(img);
+  }
+
+  function drawRotatedText(group, angle, radius, rotation, label, className, fontSize) {
+    const pos = polarToCartesian(500, 500, radius, angle);
+    const t = createSvgEl("text", {
+      x: pos.x,
+      y: pos.y,
+      class: className,
+      "font-size": fontSize,
+      transform: `rotate(${rotation} ${pos.x} ${pos.y})`,
+      "text-anchor": "middle",
+      "dominant-baseline": "middle",
+    });
+    t.textContent = label;
+    group.appendChild(t);
+  }
+
+  function describeRingSector(cx, cy, rOuter, rInner, startAngle, endAngle) {
+    const startOuter = polarToCartesian(cx, cy, rOuter, startAngle);
+    const endOuter = polarToCartesian(cx, cy, rOuter, endAngle);
+    const startInner = polarToCartesian(cx, cy, rInner, endAngle);
+    const endInner = polarToCartesian(cx, cy, rInner, startAngle);
+
+    const delta = ((endAngle - startAngle) % 360 + 360) % 360;
+    const largeArc = delta > 180 ? 1 : 0;
+
+    return [
+      "M", startOuter.x, startOuter.y,
+      "A", rOuter, rOuter, 0, largeArc, 1, endOuter.x, endOuter.y,
+      "L", startInner.x, startInner.y,
+      "A", rInner, rInner, 0, largeArc, 0, endInner.x, endInner.y,
+      "Z"
+    ].join(" ");
+  }
+
+
+  function renderPlanetaryClock(payload, ctx) {
+    const sectorsGroup = document.getElementById("planetarySectors");
+    const markerGroup = document.getElementById("hourMarkers");
+    const focusGroup = document.getElementById("focusMarkers");
+    const labelsGroup = document.getElementById("planetLabels");
+
+    clearNode(sectorsGroup);
+    clearNode(markerGroup);
+    clearNode(focusGroup);
+    clearNode(labelsGroup);
+
+    const sectors = Array.isArray(payload.dialSectors) ? payload.dialSectors : [];
+    if (!sectors.length) return;
+
+    for (const sector of sectors) {
+      const isCurrent = sector.isCurrent === true;
+
+      // settore corrente: solo riempimento pulito
+      if (isCurrent) {
+        const fill = createSvgEl("path", {
+          d: describeRingSector(500, 500, 492, 410, sector.startAngle, sector.endAngle),
+          class: "dial-sector-current",
+        });
+        sectorsGroup.appendChild(fill);
+      }
+
+      // stanghetta iniziale
+      drawMarker(markerGroup, sector.startAngle, {
+        innerR: 418,
+        outerR: 498,
+        strokeWidth: sector.isSunriseStart || sector.isSunsetStart ? 8 : 3,
+        className: sector.isSunriseStart || sector.isSunsetStart
+          ? "dial-marker-focus"
+          : (isCurrent ? "dial-marker-current" : "dial-marker"),
+      });
+
+      // orario: fuori, parallelo alla sua stanghetta
+      if (sector.labelText) {
+        drawRotatedText(
+          labelsGroup,
+          sector.labelAngle+3,
+          450,
+          sector.labelRotation+90,
+          sector.labelText,
+          "dial-time-label",
+          22
+        );
+      }
+
+      // simbolo speciale alba/tramonto: DENTRO il settore, vicino alla linea iniziale
+      if (sector.isSunriseStart) {
+        drawImage(
+          focusGroup,
+          sector.startAngle,
+          388,
+          assetUrl(ctx, "img/simboli-bianchi/segni/01.png"),
+          40,
+          "dial-planet-icon asset-white"
+        );
+      }
+
+      if (sector.isSunsetStart) {
+        drawImage(
+          focusGroup,
+          sector.startAngle,
+          388,
+          assetUrl(ctx, "img/simboli-bianchi/segni/07.png"),
+          40,
+          "dial-planet-icon asset-white"
+        );
+      }
+
+      // pianeta al centro del settore, DENTRO
+      if (sector.planetAsset) {
+        drawImage(
+          labelsGroup,
+          sector.startAngle+(isCurrent ? 9 : 8),//sector.midAngle+1,
+          isCurrent ? 450 : 450,
+          assetUrl(ctx, sector.planetAsset),
+          isCurrent ? 50 : 40,
+          "dial-planet-icon asset-white"
+        );
+      }
+    }
+  }
+
+  window.renderTemplate = async function renderTemplate(payload, ctx) {
+    const frame = document.getElementById("frame");
+    const skinId = ctx?.SETTAGGI_CONFIG?.skin_id || "light-bn";
+
+    document.body.classList.remove("skin-dark", "skin-light");
+    document.body.classList.add(skinId === "dark-bn" ? "skin-dark" : "skin-light");
+
+    const leftPad = Number(ctx?.EINK_CONFIG?.imgPaddingLeftPx || 0);
+    const topPad = Number(ctx?.EINK_CONFIG?.imgPaddingTopPx || 0);
+    const scale = Number(ctx?.EINK_CONFIG?.imgScale || 1);
+    const rotate = Number(ctx?.EINK_CONFIG?.imgRotateDeg || 0);
+
+    frame.style.width = ctx.canvasWidth + "px";
+    frame.style.height = ctx.canvasHeight + "px";
+    frame.style.left = "50%";
+    frame.style.top = "50%";
+
+    const uiScale = ctx.canvasWidth / 1072;
+    frame.style.setProperty("--ui-scale", String(uiScale));
+
+    frame.style.transform = `
+      translate(-50%, -50%)
+      translateX(${leftPad}px)
+      translateY(${topPad}px)
+      scale(${scale})
+      rotate(${rotate}deg)
+    `;
+
+    text("time", payload.displayTime || "--:--");
+    text("planetaryHourMode", payload.planetaryHourMode || "");
+    text("dayRulerMode", payload.dayRulerMode || "");
+    text("yearRulerMode", payload.yearRulerMode || "");
+    text("sunDegree", payload.sunDegreeText || "");
+    text("moonDegree", payload.moonDegreeText || "");
+
+    renderDateNumerology(payload);
+
+    setImage(document.getElementById("bgTexture"), assetUrl(ctx, "img/risuonatore-solare-vetro-satinato.png"));
+
+    setImage(
+      document.getElementById("planetaryHourIcon"),
+      payload.planetaryHourAsset ? assetUrl(ctx, payload.planetaryHourAsset) : ""
+    );
+
+    setImage(
+      document.getElementById("dayRulerIcon"),
+      payload.dayRulerAsset ? assetUrl(ctx, payload.dayRulerAsset) : ""
+    );
+
+    setImage(
+      document.getElementById("yearRulerIcon"),
+      payload.yearPlanetAsset ? assetUrl(ctx, payload.yearPlanetAsset) : ""
+    );
+
+    setImage(
+      document.getElementById("sunPlanetIcon"),
+      payload.sunPlanetAsset ? assetUrl(ctx, payload.sunPlanetAsset) : ""
+    );
+
+    setImage(
+      document.getElementById("moonPlanetIcon"),
+      payload.moonPlanetAsset ? assetUrl(ctx, payload.moonPlanetAsset) : ""
+    );
+
+    setImage(
+      document.getElementById("sunSignIcon"),
+      payload.sunSignAsset ? assetUrl(ctx, payload.sunSignAsset) : ""
+    );
+
+    setImage(
+      document.getElementById("moonSignIcon"),
+      payload.moonSignAsset ? assetUrl(ctx, payload.moonSignAsset) : ""
+    );
+
+    renderPlanetaryClock(payload, ctx);
+
+    renderMoonPhase(payload.moonPhaseProgressDeg);
+    renderClockNumerals();
+
+    await Promise.all(
+      Array.from(document.images)
+        .filter(img => img.src)
+        .map(img => {
+          if (img.complete) return Promise.resolve();
+          return new Promise((resolve, reject) => {
+            img.onload = () => resolve();
+            img.onerror = () => reject(new Error("Errore caricamento immagine: " + img.src));
+          });
+        })
+    );
+  };
+</script>
+</body>
+</html>
