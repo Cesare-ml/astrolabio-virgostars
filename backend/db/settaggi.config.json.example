@@ -1,0 +1,231 @@
+{
+  "skin_id": "dark-bn",
+  "inversione_in_australe": true,
+  "domificazione_selezionata": "egizia",
+  "aspetti_attivi": {
+    "novile": false,
+    "sestile": true,
+    "settile": false,
+    "trigono": true,
+    "quadrato": true,
+    "quintile": false,
+    "philunare": false,
+    "phisolare": false,
+    "quinconce": false,
+    "biquintile": false,
+    "opposizione": true,
+    "semisestile": false,
+    "congiunzione": false,
+    "semiquadrato": false,
+    "semiquintile": false,
+    "antiparallelo": false,
+    "parallelodideclinazione": false
+  },
+  "aspetti_orbite": {
+    "novile": 2,
+    "sestile": 6,
+    "settile": 2,
+    "trigono": 6,
+    "quadrato": 6,
+    "quintile": 3,
+    "philunare": 2,
+    "phisolare": 2,
+    "quinconce": 2,
+    "biquintile": 2,
+    "opposizione": 6,
+    "semisestile": 2,
+    "congiunzione": 6,
+    "semiquadrato": 3,
+    "semiquintile": 2,
+    "antiparallelo": 3,
+    "parallelodideclinazione": 3
+  },
+  "elementi_celesti": {
+    "AS": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "DS": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "IC": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "MC": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "Sun": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "Eros": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Mars": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "Moon": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "Nike": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Basis": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Pluto": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Tolma": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Tyche": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Venus": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "Ananke": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Chiron": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Daimon": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Hermes": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Nemesi": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Saturn": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "Uranus": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "vertex": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "Jupiter": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "Mercury": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "Neptune": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "mean Node": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "true Node": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "mean Apogee": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "osc. Apogee": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "mean Perigee": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "osc. Perigee": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    },
+    "mean Node Sud": {
+      "att": false,
+      "orb": 6,
+      "aspVerso": false
+    },
+    "true Node Sud": {
+      "att": true,
+      "orb": 6,
+      "aspVerso": true
+    }
+  },
+  "transaturnini_se_congiunti": false,
+  "modalita_adesso_posizione_id": 5,
+  "modalita_adesso_posizione": {
+    "id": -1,
+    "posizione_manuale": {},
+    "usa_posizione_manuale": false,
+    "citta_id": "6031767f060d452622c662a5",
+    "citta": {
+      "citta": "Portomaggiore",
+      "lat": 44.69780545,
+      "lng": 11.80577819,
+      "stato": "Italy",
+      "iso2": "IT",
+      "regione": "Emilia-Romagna",
+      "tz": "Europe/Rome",
+      "tz_offs": "+0100",
+      "_ObjId": "6031767f060d452622c662a5",
+      "pop": "12190",
+      "label": "Portomaggiore (44°41′N, 11°48′O)"
+    }
+  }
+}
