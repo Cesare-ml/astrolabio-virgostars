@@ -1,0 +1,25 @@
+# Local and secret state
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.key
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.angular/
+.vscode/
+
+# Device-generated assets; do not version user data or build outputs
+backend/exports/
+backend/routines/exports/
+backend/node-cache/
+backend/pre-builds-rpi/
+backend/scripts/e-ink-updater/**/pic/*.bmp
+backend/scripts/e-ink-updater/**/pic/*.png
+frontend/.angular/
+*.log
+.DS_Store
