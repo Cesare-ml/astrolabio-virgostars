@@ -1,0 +1,40 @@
+<div
+  class="sticky top-0 z-10 backdrop-blur border-b border-black/10 bg-center bg-cover"
+  style="background-image: url('/assets/img/toolbar-bg.png');"
+>
+  <div class="px-4 py-2 sm:px-6 sm:py-4">
+    <div class="flex items-center justify-between gap-3">
+      <a
+        routerLink="/"
+        class="flex items-center gap-2 rounded-xl px-2 py-1 -ml-2 hover:bg-black/5 active:bg-black/10 transition"
+        aria-label="Torna alla pagina principale"
+      >
+        <img src="/assets/img/logo-chiaro.png" alt="Virgo Stars Logo" class="h-8">
+      </a>
+
+      <a
+        routerLink="/update"
+        class="no-underline shrink-0 inline-flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-black/5 active:bg-black/10 transition"
+        [ngClass]="updateAvailable ? 'text-amber-700 bg-amber-50/80' : 'text-black/60'"
+      >
+        <mat-icon>{{ updateAvailable ? 'system_update' : 'update' }}</mat-icon>
+        <span>{{ updateAvailable ? 'Aggiornamento' : 'Aggiornamenti' }}</span>
+      </a>
+    </div>
+
+    <a
+      *ngIf="updateAvailable"
+      [routerLink]="updateLink"
+      class="mt-2 mb-1 flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-amber-100 text-amber-900 border border-amber-200 hover:bg-amber-200 transition no-underline"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <mat-icon class="!text-[20px]">new_releases</mat-icon>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold leading-tight">Aggiornamento disponibile</div>
+          <div class="text-xs opacity-80 truncate" *ngIf="updateLabel">{{ updateLabel }}</div>
+        </div>
+      </div>
+      <mat-icon class="opacity-70">chevron_right</mat-icon>
+    </a>
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<div class="temi-container max-w-3xl mx-auto p-3 space-y-2">
+
+  <h1 class="text-lg font-bold mb-2">Temi Registrati ({{temi.length}})</h1>
+
+  <!-- Aggiungi nuovo tema -->
+  <button mat-flat-button color="primary" class="mt-2 w-full sm:w-auto text-sm" (click)="aggiungiTema()">Aggiungi Tema</button>
+
+  <!-- Filtri compatto -->
+  <div class="flex flex-col sm:flex-row gap-2">
+    <mat-form-field class="flex-1 w-full min-w-0">
+      <mat-label>Cerca tema</mat-label>
+      <input matInput type="text" [(ngModel)]="filtroNome" placeholder="Nome">
+    </mat-form-field>
+    <!--
+    <mat-form-field appearance="outline" class="flex-1 w-full min-w-0">
+      <mat-label>Gruppo</mat-label>
+      <input matInput type="text" [(ngModel)]="filtroGruppo" placeholder="Gruppo">
+    </mat-form-field>-->
+  </div>
+
+  <!-- Lista compatta dei temi -->
+  <div class="grid gap-1">
+    @for (tema of temiFiltrati; track tema) {
+      <div class="bg-white shadow-sm rounded p-2 border border-gray-200 flex items-center justify-between text-sm">
+        <!-- Nome + data/ora -->
+        <div class="flex flex-col min-w-0 pl-2">
+          <a [routerLink]="['/tema', tema.id]" class="text-blue-600 font-medium truncate first-letter:uppercase">
+            {{ tema.nome }}
+          </a>
+          <div class="text-gray-500 truncate text-xs">
+            {{tema.data | date:'d MMMM y'}} • @if (!tema.orariosconosciuto) {
+            <span>{{ tema.ora }}</span>
+            }@if (tema.orariosconosciuto) {
+            <span>n/d</span>
+          }
+        </div>
+      </div>
+      <!-- Azioni -->
+      <div class="flex gap-1 ml-2">
+        <button mat-icon-button (click)="modificaTema(tema)" aria-label="Modifica">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-icon-button color="warn" (click)="eliminaTema(tema.id)" aria-label="Elimina">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </div>
+  }
+</div>
+
+</div>

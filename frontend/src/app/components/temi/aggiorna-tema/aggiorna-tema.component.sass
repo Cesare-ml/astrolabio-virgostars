@@ -1,0 +1,76 @@
+
+//.aggiorna-tema-wrapper
+  min-height: 100vh
+  background-color: #ebebeb
+  background-size: cover
+  background-position: center
+  padding: 100px 0
+
+  #tema-form
+    width: 500px
+    margin: 0 auto
+    .bottone-indietro
+      display: inline-block
+      padding: 10px
+      color: #e91e63
+      cursor: pointer
+      span
+        padding-left: 5px
+        font-size: 19px
+    .inner
+      background: #021421de
+      padding: 50px
+      border-radius: 5px
+      box-shadow: 1px 8px 20px 7px #045fb220
+
+      h1
+        text-align: center
+        font-size: 50px
+        margin-bottom: 30px
+
+      form
+        .ng-select
+          height: 40px
+          width: 100%
+
+        label
+          margin-bottom: 0
+
+        .nome,.data,.ora,.gruppi,.note
+          margin-top: 10px
+          label
+            margin-bottom: 5px
+        .note
+          textarea
+            height: 110px
+        .orariosconosciuto
+          display: flex
+          align-items: center
+          input
+            width: auto
+            cursor: pointer
+          label
+            margin-left: 10px
+            cursor: pointer
+
+
+        selettore-luogo
+          width: 100%
+          .menu-inner-wrapper
+            align-items: stretch
+            padding: 0 5px
+            input,select
+              border-radius: 3px
+              border: 0
+              padding: 6px 15px
+              color: #495057
+              font-size: 1rem
+
+        button[type="submit"]
+          margin-top: 15px
+
+//.light-theme
+  .aggiorna-tema-wrapper
+    #tema-form
+      .inner
+        background: #ffffffde

@@ -1,0 +1,85 @@
+<div class="min-h-screen p-6">
+
+  <!-- Bottone indietro
+  <button mat-icon-button class="mb-4 flex" (click)="backClicked()" aria-label="Indietro">
+    <mat-icon>arrow_back</mat-icon>
+    <span class="ml-2 font-medium text-pink-500">Indietro</span>
+  </button>
+  -->
+  <!-- Titolo -->
+  <h1 class="text-left text-3xl font-bold mb-6">
+    {{ isNuovoTema ? 'Nuovo Tema' : 'Aggiorna Tema' }}
+  </h1>
+
+  <form (ngSubmit)="onSubmit(editTemaForm)" #editTemaForm="ngForm" class="space-y-4">
+
+    <!-- Nome -->
+    <mat-form-field appearance="fill" class="w-full">
+      <mat-label>Nome</mat-label>
+      <input matInput [(ngModel)]="formModel.nome" name="nome" required placeholder="Nome" />
+    </mat-form-field>
+
+    <!-- Data -->
+    <mat-form-field appearance="fill" class="w-full">
+      <mat-label>Data</mat-label>
+      <input matInput [(ngModel)]="formModel.data" name="data" required [matDatepicker]="picker" placeholder="Seleziona data"/>
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <!-- Ora -->
+    @if (!formModel.orario_sconosciuto) {
+      <div>
+        <mat-form-field appearance="fill" class="w-full">
+          <mat-label>Ora</mat-label>
+          <input matInput [(ngModel)]="formModel.ora" name="ora" type="time" required placeholder="Ora"/>
+        </mat-form-field>
+      </div>
+    }
+
+    <!-- Orario sconosciuto -->
+    <mat-checkbox [(ngModel)]="formModel.orario_sconosciuto" name="orariosconosciuto">
+      Orario Sconosciuto
+    </mat-checkbox>
+
+    <!-- Selettore luogo -->
+    <selettore-luogo
+      [(posizione)]="formModel.posizione"
+      [mostraCoordinateCitta]="true"
+      class="w-full my-2"
+    ></selettore-luogo>
+
+    <!-- Gruppi -->
+    <div class="w-full">
+      <label class="block mb-1 font-medium">Gruppi</label>
+      <ng-select
+        [items]="gruppi$ | async"
+        [(ngModel)]="formModel.gruppi"
+        [ngModelOptions]="{standalone: true}"
+        typeToSearchText="Scrivi per creare un gruppo"
+        [minTermLength]="0"
+        [multiple]="true"
+        [addTag]="true"
+        class="w-full"
+      ></ng-select>
+    </div>
+
+    <!-- Note -->
+    <mat-form-field appearance="fill" class="w-full">
+      <mat-label>Note</mat-label>
+      <textarea matInput [(ngModel)]="formModel.note" name="note" rows="5"></textarea>
+    </mat-form-field>
+
+    <!-- Submit -->
+    <button
+      mat-raised-button
+      color="primary"
+      type="submit"
+      class="w-full"
+      [disabled]="!editTemaForm.form.valid && !formSubmitting"
+      >
+      {{ isNuovoTema ? 'Aggiungi' : 'Aggiorna' }}
+    </button>
+
+  </form>
+</div>
