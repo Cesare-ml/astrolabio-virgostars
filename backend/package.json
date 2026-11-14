@@ -1,0 +1,65 @@
+{
+  "name": "astrolabio",
+  "version": "1.0.26",
+  "minSupportedVersion": "0.0.0",
+  "update": {
+    "title": "Orologio angelico",
+    "notes": [
+      "Aggiunto l'orologio angelico",
+      "Aggiunto l'orologio dei portali"
+    ],
+    "mandatory": false,
+    "channel": "stable",
+    "estimatedInstallMinutes": 15
+  },
+  "description": "server e packager",
+  "main": "index.js",
+  "scripts": {
+    "start": "node -r ./server.js",
+    "dev": "nodemon -r ./server.js",
+    "astrolabio": "node routines/astrolabio.js",
+    "astrolabio:ricompila": "cross-env RICOMPILA=true node routines/astrolabio.js",
+    "test:update-package": "node --test tests/update-package.service.test.js",
+    "test:configs": "node --test tests/configs.helper.test.js tests/settaggi-compatibility.helper.test.js",
+    "test:loop-health": "node --test tests/loop-health.service.test.js",
+    "test:safety": "node --test tests/update-package.service.test.js tests/configs.helper.test.js tests/settaggi-compatibility.helper.test.js tests/loop-health.service.test.js",
+    "compile:rpi": "bash scripts/compile-rpi.sh",
+    "prepare:update-feed": "bash scripts/prepara-feed-aggiornamenti.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@kmamal/gl": "github:kmamal/headless-gl",
+    "body-parser": "^1.20.3",
+    "canvas": "^3.2.0",
+    "chokidar": "^4.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-handlebars": "^8.0.1",
+    "gl": "^8.1.6",
+    "gsap": "^3.12.5",
+    "http": "^0.0.1-security",
+    "javascript-obfuscator": "^5.3.0",
+    "jimp": "^1.6.0",
+    "jpeg-js": "^0.4.4",
+    "lodash": "^4.17.23",
+    "luxon": "^3.5.0",
+    "moment": "^2.30.1",
+    "multer": "^1.4.5-lts.1",
+    "node-addon-api": "^8.5.0",
+    "node-html-to-image": "^5.0.0",
+    "nodemailer": "^6.9.16",
+    "playwright": "^1.56.1",
+    "puppeteer": "^23.11.1",
+    "sharp": "^0.34.5",
+    "swisseph": "^0.5.17",
+    "three": "^0.149.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "nodemon": "^3.1.7"
+  }
+}
