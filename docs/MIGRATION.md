@@ -1,66 +1,54 @@
-# Migrazione dal monorepo VirgoStars
+# Estrazione indipendente Astrolabio — stato al 14 novembre 2026
 
-## Baseline verificata (14 novembre 2026)
+## Obiettivo
+Separare il prodotto Raspberry Pi dal repository del sito `Cesare-ml/virgo-stars`. Il sito conserva solo integrazioni commerciali/documentali. Codice applicativo, build, script di dispositivo e release diventano responsabilità di `Cesare-ml/astrolabio-virgostars`. Il feed OTA resta nel repository `astrolabio-virgostars-updates`.
 
-- Repository storico: \`Cesare-ml/virgo-stars\`, branch \`master\`, directory \`astrolabio/\`.
-- Tree sorgente Astrolabio analizzato: \`bc0268be3794833c59cd40306b5cfeec76cb9586\`.
-- Il tree conteneva 660 file e anche asset/runtime generati: non tutti vanno trasferiti indistintamente.
-- Il prodotto operativo resta sulla baseline 1.0.26; **nessuna release e nessun aggiornamento dei device** è autorizzato dalla sola estrazione.
-- Repository del feed stable/lab: \`Cesare-ml/astrolabio-virgostars-updates\`. Non modificarlo durante M1.
+## Snapshot tracciabile
+- Origine: `virgo-stars`, branch `master`, tree `astrolabio` `bc0268be3794833c59cd40306b5cfeec76cb9586`.
+- Frontend: **118/126 file sorgente importati**, esclusi solo vecchio Wi-Fi non usato, impostazioni IDE e `.gitignore` locale.
+- Backend: API, test di sicurezza originali, renderer dei quadranti e script di host (rete, RTC, pulsante, updater, watchdog, bundle) già importati; restano asset grafici, driver e-ink, librerie/cache costruite e parte del materiale hardware.
+- Workspace Angular indipendente: `angular.json`, `tsconfig.json`, `package.json` e stylesheet root creati.
+- Il builder Raspberry Pi usa ora `backend/../dist/astrolabio-frontend/browser`, non la root del sito.
+- Versione dispositivo ancora **1.0.26**. Nessun incremento, canale stable invariato e nessuna installazione eseguita sui device.
+- **Importante:** la compilazione end-to-end, i test Node, la QA Raspberry Pi e il controllo delle dipendenze non sono ancora stati eseguiti. Il contenuto di questa PR è candidato di migrazione e non distribuibile.
 
-## Stato attuale della migrazione
+## Sviluppo Windows 11: repository separati
+La UI utilizza `grafici-astrologici`, la cui nuova fonte autonoma è il repo `Cesare-ml/astrological-charts`. Per questa fase il TypeScript `paths` punta al checkout **fratello** `../astrological-charts/src/public-api.ts`. Non dipende più da `virgo-stars/shared`; è una dipendenza di sviluppo transitoria e **non ancora una release versionata/pinnata**.
 
-Nel ramo \`migration/extract-core-from-virgo-stars\` sono stati importati i primi 72 file originali, tra cui:
+```powershell
+git clone https://github.com/Cesare-ml/astrolabio-virgostars.git
+git clone https://github.com/Cesare-ml/astrological-charts.git
+cd astrolabio-virgostars
+git switch migration/extract-core-from-virgo-stars
+node scripts/preflight-standalone.mjs --strict-charts
+```
 
-- package backend e lockfile;
-- API Express, controller, config e test safety;
-- loop di rendering e modalità orologio/portali/angelico;
-- template browser;
-- bootstrap Angular, routing, ambienti, tsconfig e proxy.
+Al passaggio successivo generare e registrare un `package-lock.json` autonomo dopo `npm install`, eliminare la dipendenza dal path di sviluppo del renderer e sostituirla con una release verificata. Soltanto allora eseguire `npm run build` e `npm run test:frontend`. Il backend dispone dei test originali con `cd backend; npm ci; npm run test:safety`. **Questi comandi sono procedure da verificare**, non esiti già ottenuti.
 
-Il **sistema non è ancora autonomo né distribuibile**: mancano gli altri componenti Angular, gli asset statici, codice driver e provisioning, la riproducibilità delle dipendenze condivise e la nuova configurazione di build root.
+## Tool di importazione
+Con un checkout del monorepo disponibile localmente:
 
-## Continuare l'importazione da un checkout locale
-
-Serve un checkout del repository sorgente con accesso autorizzato. Il seguente comando è compatibile con Windows 11 avendo Node 20+:
-
-\`\`\`powershell
+```powershell
 node scripts/import-from-virgo-stars.mjs --source ..\virgo-stars
-\`\`\`
-
-È una simulazione: elenca file mancanti o divergenti, senza modificare nulla.
-
-Per copiare **solo i file mancanti** (senza sovrascrivere file già presenti):
-
-\`\`\`powershell
 node scripts/import-from-virgo-stars.mjs --source ..\virgo-stars --apply
-\`\`\`
+```
 
-Il tool esclude output generati, vecchie routine, asset QR locale e file evidentemente sensibili. **Non pulisce e non modifica** il monorepo. Rivedere con attenzione modifiche, asset binari, licenze di librerie e segreti prima del commit.
+Il primo comando è dry-run. Il secondo importa esclusivamente file assenti; segnala divergenze e non sovrascrive. Esclude output render, cache, dati QR Wi-Fi, file sensibili e vecchio codice dichiarato obsoleto. Fare review di ogni asset/driver prima del commit.
 
-## Decoupling necessario
+## Blocchi aperti
+1. Localizzare asset statici realmente usati: CSS, simboli/immagini/font. Preferire dipendenza/versione esplicita dal repo `astrological-assets`; evitare duplicati dal sito.
+2. Verificare Angular standalone su checkout isolato, risolvere eventuali errori/import mancanti, produrre lockfile root.
+3. Rendere indipendenti `backend/routines/build-angular-lib.js` (riferimento storico a `../../../shared`) e tutte le librerie necessarie a headless rendering.
+4. Estrarre i driver e-ink e le dipendenze native Raspberry Pi con controllo licenze, compatibilità 6p/7.8p e verifica bundle.
+5. Test safety backend, build frontend, test canary su hardware, RTC/Wi-Fi/button/display, rollback e test oldest-field → bridge.
+6. Solo dopo questi gate: trasferire la source of truth e rimuovere codice Astrolabio dal monorepo. Mai cambiare `stable` o i device già consegnati senza collaudo.
 
-1. **Build Angular.** Estrarre da \`virgo-stars/angular.json\` il progetto \`astrolabio-frontend\`, correggendo tutti i path \`astrolabio/frontend\` verso \`frontend\`. Non dipendere da \`public/\` o CSS esterni al repository; localizzare solo gli asset necessari.
-2. **Dipendenze.** Creare un \`package.json\` root e lockfile indipendenti. Il package storico dipende da \`file:../../shared/grafici-astrologici/dist/grafici-astrologici\`: rimuovere il riferimento relativo e utilizzare una release/versione esplicita del pacchetto condiviso, oppure estrarre la parte di rendering necessaria. Non sostituire silenziosamente librerie con API incompatibili.
-3. **Backend.** Verificare \`server.js\`, \`routines/build-angular-lib.js\`, \`scripts/compile-rpi.sh\`, \`scripts/crea-bundle-rpi.sh\` e il runtime Node/browser per percorsi implicitamente basati sul monorepo.
-4. **Driver/host.** Copiare e verificare driver e-ink, script Wi-Fi, RTC, button, updater, provisioning. Non mettere output render, cache, dati personali o segreti sotto versionamento.
-5. **Feed.** Conservare il feed \`lab\`/\`stable\` nell'apposito repository, senza cambiare namespace, modello o URL finché i device legacy non sono stati validati.
-6. **Integrazione sito.** Il sito avrà collegamenti e API documentate verso Astrolabio; non compilerà né rilascerà più il software dispositivo. Rimuovere il duplicato dal sito *solo dopo* il cutover.
+## Gate minimi
+- `npm run preflight:standalone` per coerenza strutturale offline (non sostituisce build).
+- `node --test tests/import-from-virgo-stars.test.mjs` per import sicuro.
+- `cd backend && npm ci && npm run test:safety`.
+- `npm run build` con charts/assets risolti e lockfile root.
+- Bundle 6p e 7.8p da checkout isolato, scansione segreti/manifest/hash.
+- QA hardware e rollback provato, release feed LAB → stable solo con approvazione.
 
-## Acceptance gates
-
-| Gate | Evidenza richiesta |
-| --- | --- |
-| Porting | inventario file e licenze, differenze motivate |
-| Backend | \`cd backend && npm ci && npm run test:safety\` |
-| Frontend | \`npm ci && npm run build:astrolabio\` da root |
-| Bundle | build 6p e 7.8p da checkout isolato e secret scan |
-| Device | QA canary su Raspberry Pi, RTC/Wi-Fi/display/button |
-| Aggiornamenti | oldest-field → bridge, staging lab, rollback |
-| Pubblicazione | approvazione esplicita, poi feed stable |
-
-La sequenza completa di collaudo resta documentata in \`virgo-stars/docs/astrolabio/TESTING_AND_ACCEPTANCE.md\`; va portata qui durante il passaggio successivo. Nessun GitHub Actions: build e QA in ambienti locali controllati.
-
-## Politica di rollback
-
-Fino al cutover il monorepo è source of truth per la release installata. In caso di problemi non cambiare symlink \`current\` né feed stable: interrompere il porting e tornare al commit precedente del ramo, preservando \`~/.vs-astrolabio\` e \`/opt/vs-astrolabio/shared\`.
+**Non usare GitHub Actions.** Usare esecuzione locale controllata con evidenze e registrazione del modello di device.

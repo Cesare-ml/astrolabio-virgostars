@@ -9,7 +9,8 @@
     "build:development": "ng build astrolabio-frontend --configuration development",
     "test:frontend": "ng test astrolabio-frontend --watch=false",
     "test:migration": "node --test tests/import-from-virgo-stars.test.mjs",
-    "test:backend": "npm --prefix backend run test:safety"
+    "test:backend": "npm --prefix backend run test:safety",
+    "preflight:standalone": "node scripts/preflight-standalone.mjs"
   },
   "engines": {
     "node": "^20.19.0 || ^22.12.0 || ^24.0.0"
