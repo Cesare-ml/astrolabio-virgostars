@@ -1,0 +1,279 @@
+<div class="min-h-dvh bg-neutral-100 text-neutral-900">
+  <mat-progress-bar *ngIf="isBusy()" mode="indeterminate"></mat-progress-bar>
+
+  <div class="mx-auto flex w-full max-w-sm flex-col gap-3 px-3 pb-24 pt-3">
+    <div class="flex items-start justify-between px-1 pt-1">
+      <div class="min-w-0">
+        <div class="text-[11px] font-medium uppercase tracking-[0.22em] text-neutral-500">
+          Astrolabio
+        </div>
+        <h1 class="mt-1 text-2xl font-semibold leading-none tracking-tight">
+          Orologio
+        </h1>
+      </div>
+
+      <button
+        mat-icon-button
+        type="button"
+        (click)="refresh()"
+        [disabled]="isBusy()"
+        aria-label="Aggiorna"
+        class="shrink-0"
+      >
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+
+    <mat-card class="overflow-hidden rounded-[28px] border border-black/5 bg-neutral-950 text-black shadow-sm">
+      <mat-card-content class="p-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="h-2.5 w-2.5 rounded-full bg-emerald-400"></div>
+            <span class="text-xs font-medium uppercase tracking-[0.18em] text-neutral-400">
+              Live clock
+            </span>
+          </div>
+
+          <div class="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-neutral-300">
+            {{ timeZone() }}
+          </div>
+        </div>
+
+        <ng-container *ngIf="clock() as clock">
+          <div class="mt-5">
+            <div class="text-[11px] uppercase tracking-[0.18em] text-neutral-500">
+              UTC
+            </div>
+            <div class="mt-1 break-all text-[1.7rem] font-semibold leading-tight tracking-tight text-black">
+              {{ clock.utcText }}
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-[24px] bg-white/5 p-4 ring-1 ring-white/10">
+            <div class="text-[11px] uppercase tracking-[0.18em] text-neutral-500">
+              Locale
+            </div>
+            <div class="mt-1 text-xl font-medium leading-tight text-black">
+              {{ clock.localText }}
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <div class="rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+              <div class="text-[11px] uppercase tracking-[0.14em] text-neutral-500">
+                Timezone
+              </div>
+              <div class="mt-1 text-sm font-medium text-black">
+                {{ clock.timeZone }}
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+              <div class="text-[11px] uppercase tracking-[0.14em] text-neutral-500">
+                Unix ms
+              </div>
+              <div class="mt-1 truncate text-sm font-medium text-black">
+                {{ clock.unixMs }}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] uppercase tracking-[0.14em] text-neutral-500">
+                  Confronto col browser
+                </div>
+                <div class="mt-1 text-sm font-medium text-black">
+                  {{ syncStateLabel() }}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="h-2.5 w-2.5 rounded-full" [ngClass]="syncStateClass()"></span>
+                <span class="text-sm font-semibold text-black">
+                  {{ browserDeltaSeconds() }} s
+                </span>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="rounded-[28px] border border-black/5 bg-white shadow-sm">
+      <mat-card-content class="p-4">
+        <div class="mb-4 flex items-center gap-2">
+          <mat-icon class="!text-[20px] text-neutral-700">memory</mat-icon>
+          <div class="text-sm font-semibold text-neutral-800">Stato sistema</div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between rounded-2xl bg-neutral-50 px-3 py-3">
+            <div>
+              <div class="text-sm font-medium text-neutral-800">Provider</div>
+              <div class="text-xs text-neutral-500">Deve essere system sul device reale</div>
+            </div>
+            <div class="text-sm font-semibold text-neutral-900">
+              {{ provider() || '—' }}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between rounded-2xl bg-neutral-50 px-3 py-3">
+            <div>
+              <div class="text-sm font-medium text-neutral-800">Timezone sistema</div>
+              <div class="text-xs text-neutral-500">Deve restare in UTC</div>
+            </div>
+            <div class="text-sm font-semibold text-neutral-900">
+              {{ status()?.timezone || '—' }}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between rounded-2xl bg-neutral-50 px-3 py-3">
+            <div>
+              <div class="text-sm font-medium text-neutral-800">NTP</div>
+              <div class="text-xs text-neutral-500">Sincronizzazione automatica</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full" [ngClass]="statusClass(ntpEnabled())"></span>
+              <span class="text-sm font-semibold text-neutral-900">
+                {{ statusLabel(ntpEnabled()) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between rounded-2xl bg-neutral-50 px-3 py-3">
+            <div>
+              <div class="text-sm font-medium text-neutral-800">NTP Sync</div>
+              <div class="text-xs text-neutral-500">Allineamento con server tempo</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full" [ngClass]="statusClass(ntpSynced())"></span>
+              <span class="text-sm font-semibold text-neutral-900">
+                {{ statusLabel(ntpSynced()) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between rounded-2xl bg-neutral-50 px-3 py-3">
+            <div>
+              <div class="text-sm font-medium text-neutral-800">RTC device</div>
+              <div class="text-xs text-neutral-500">Presenza clock hardware</div>
+            </div>
+            <div class="text-sm font-semibold text-neutral-900">
+              {{ rtcDevice() || 'Assente' }}
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-neutral-50 px-3 py-3">
+            <div class="text-sm font-medium text-neutral-800">System UTC ISO</div>
+            <div class="mt-1 break-all text-xs leading-relaxed text-neutral-600">
+              {{ systemUtcIso() || '—' }}
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-neutral-50 px-3 py-3">
+            <div class="text-sm font-medium text-neutral-800">RTC raw</div>
+            <div class="mt-1 break-all text-xs leading-relaxed text-neutral-600">
+              {{ rtcRaw() || '—' }}
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="rounded-[28px] border border-black/5 bg-white shadow-sm">
+      <mat-card-content class="p-4">
+        <div class="mb-4 flex items-center gap-2">
+          <mat-icon class="!text-[20px] text-neutral-700">bolt</mat-icon>
+          <div class="text-sm font-semibold text-neutral-800">Azioni rapide</div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button
+            mat-flat-button
+            type="button"
+            class="!h-12 !rounded-2xl"
+            (click)="useAutomaticTime()"
+            [disabled]="isBusy()"
+          >
+            <mat-icon>sync</mat-icon>
+            Usa orario automatico
+          </button>
+
+          <button
+            mat-stroked-button
+            type="button"
+            class="!h-12 !rounded-2xl"
+            (click)="saveRtc()"
+            [disabled]="isBusy()"
+          >
+            <mat-icon>save</mat-icon>
+            Salva orario su RTC
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="rounded-[28px] border border-black/5 bg-white shadow-sm">
+      <mat-card-content class="p-4">
+        <div class="mb-4 flex items-center gap-2">
+          <mat-icon class="!text-[20px] text-neutral-700">edit_calendar</mat-icon>
+          <div class="text-sm font-semibold text-neutral-800">Impostazione manuale UTC</div>
+        </div>
+
+        <form [formGroup]="manualForm" (ngSubmit)="setManualUtc()" class="space-y-3">
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>UTC ISO</mat-label>
+            <input
+              matInput
+              formControlName="utcIso"
+              placeholder="2026-03-15T14:40:00Z"
+              autocomplete="off"
+            />
+            <mat-hint>Formato: YYYY-MM-DDTHH:mm:ssZ</mat-hint>
+
+            <mat-error *ngIf="manualForm.controls.utcIso.hasError('required')">
+              Campo obbligatorio
+            </mat-error>
+            <mat-error *ngIf="manualForm.controls.utcIso.hasError('pattern')">
+              Inserisci una data UTC ISO valida
+            </mat-error>
+          </mat-form-field>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              mat-stroked-button
+              type="button"
+              class="!h-11 !rounded-2xl"
+              (click)="fillNowUtc()"
+              [disabled]="isBusy()"
+            >
+              Ora browser
+            </button>
+
+            <button
+              mat-stroked-button
+              type="button"
+              class="!h-11 !rounded-2xl"
+              (click)="fillAstrolabioUtc()"
+              [disabled]="isBusy() || !clock()"
+            >
+              Ora astrolabio
+            </button>
+          </div>
+
+          <button
+            mat-flat-button
+            type="submit"
+            class="!h-12 !w-full !rounded-2xl"
+            [disabled]="isBusy()"
+          >
+            <mat-icon>check_circle</mat-icon>
+            Imposta orario UTC
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
