@@ -1,0 +1,59 @@
+<div
+  id="grafico-render-component"
+  class="wrapper"
+  >
+  <div class="grafico-render-wrapper">
+    @if (graficoInUso == 'info-pianeti') {
+      <info-pianeti
+        [temaRadix]="temaRender"
+        [temaTransiti]="temaRenderTransiti ? temaRenderTransiti : undefined"
+        [temaSinastria]="temaRenderSinastria ? temaRenderSinastria : undefined"
+        [domificazioneSelezionata]="opzioni.settaggi.domificazione_selezionata"
+        [opzioni]="opzioni"
+      ></info-pianeti>
+    } 
+    <div 
+      #canvasWrapper
+      class="grafico-render-inner-content " 
+      [ngClass]="{
+        'p-0': graficoInUso == 'info-pianeti',
+      }"
+      [ngStyle]="{'background-color': getGraficoBgColor()}"
+    >
+      <div
+        [ngClass]="{'hidden': graficoInUso == 'info-pianeti'}"
+        class="grafico-render-canvas-container"
+        >
+        <canvas 
+          #rendererCanvas id="renderCanvas"
+        ></canvas>
+        <div class="absolute w-100 h-auto top-0 left-0 p-4">
+          <img *ifBelow="'md'"
+            [src]="finalImage" alt="Grafico astrologico" 
+            class="w-100"
+          />
+        </div>
+
+        @if(loadingScena) {
+          <div class="loading-scena w-100 h-100 bg-[#ffffffaa] left-0 top-0 absolute flex justify-center items-center">
+            <mat-progress-spinner mode="indeterminate" diameter="30"></mat-progress-spinner>
+          </div>
+        }
+      </div>
+
+      <!--
+      <div class="zoom-controls">
+        <button (click)="zoomIn($event)">
+          <mat-icon>zoom_in</mat-icon>
+        </button>
+        <button (click)="zoomOut($event)">
+          <mat-icon>zoom_out</mat-icon>
+        </button>
+      </div>
+      -->
+      
+
+    </div>
+  
+  </div>
+</div>

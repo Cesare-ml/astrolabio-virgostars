@@ -1,0 +1,59 @@
+.skin-select
+  position: absolute
+  right: 1.25rem
+  top: 1.25rem
+  z-index: 1
+  background: transparent
+  color: #666
+  border: none
+  font-size: 0.7rem
+  padding: 4px 20px 4px 8px
+  cursor: pointer
+  appearance: none
+  outline: none
+  transition: all 0.2s ease
+  text-align: right
+
+  // caret personalizzata ↓
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path fill='%23666' d='M0 0l5 6 5-6z'/></svg>")
+  background-repeat: no-repeat
+  background-position: right 6px center
+  background-size: 10px 6px
+
+  &:hover
+    opacity: 0.8
+
+  &:focus
+    opacity: 0.9
+  option
+    background-color: rgba(255, 255, 255, 0)
+    color: #666
+    border: none
+    box-shadow: none
+    padding: 6px 8px
+    font-size: 0.7rem
+    text-align: center
+    cursor: pointer
+    transition: all 0.2s ease
+
+    &:hover, &:focus, &:checked, &:active
+      background-color: rgba(0, 0, 0, 0.05)
+      color: #666
+
+
+/* tema-render.component.sass o .scss */
+.mat-button-toggle .mat-button-toggle-label-content
+  font-size: 0.75rem
+  line-height: 1rem
+
+.mat-button-toggle
+  padding: 0.25rem 0.5rem
+  mat-pseudo-checkbox
+    margin-right: 4px
+
+
+grafico-render
+  height: 100%
+  width: 100%
+
+

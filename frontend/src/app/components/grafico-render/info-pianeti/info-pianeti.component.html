@@ -1,0 +1,129 @@
+<div id="info-pianeti" class=" sm:p-4">
+
+  <!-- Tabs Angular Material -->
+  <mat-tab-group
+    [(selectedIndex)]="selectedTabIndex"
+    (selectedIndexChange)="onTabChange($event)"
+    class="mb-4"
+  >
+    @if (temi['radix']) {
+      <mat-tab label="Radix"></mat-tab>
+    }
+    @if (temi['transiti']) {
+      <mat-tab label="Transiti"></mat-tab>
+    }
+    @if (temi['sinastria']) {
+      <mat-tab label="Sinastria"></mat-tab>
+    }
+  </mat-tab-group>
+
+  <!-- Tabella principale -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full border border-gray-200 text-xs sm:text-base">
+      <thead class="bg-gray-100">
+        <tr>
+          <th class="p-2"> </th>
+          <th class="p-2">Lng</th>
+          @if (domificazioneSelezionata && temi[tipoTema].houses[domificazioneSelezionata]) {
+            <th class="p-2">Casa</th>
+          }
+          <th class="p-2">Vel.</th>
+          <th class="p-2">Lat</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (el of ['AS','DS','MC','IC']; track el) {
+          <tr class="hover:bg-gray-50">
+            <td class="p-2 w-10">
+              <img class=""
+                src="/assets/img/simboli/elementi-celesti/{{opzioni.temaGrafico}}/875x605/{{el}}.png" />
+              </td>
+              <td class="p-2" (click)="toggleHighlight($event)">{{getDegSegnoMinSec(temi[tipoTema].houses[domificazioneSelezionata][assiIDToObjPropertyId[el]])}}</td>
+              @if(domificazioneSelezionata && temi[tipoTema].houses[domificazioneSelezionata]
+                && (el === 'MC' || el === 'IC')
+              ) {
+                <td class="p-2">
+                  <i class="block h-4 w-5 m-1 bg-center bg-no-repeat bg-contain"
+                    [style.backgroundImage]="'url(/assets/img/simboli/case/'+opzioni.temaGrafico+'/725x460/'+(padNomeCase(1+getCasaDaLng(temi[tipoTema],temi[tipoTema].houses[domificazioneSelezionata][assiIDToObjPropertyId[el]])))+'.png)'">
+                  </i>
+                </td>
+              } @else {
+                <td class="p-2"></td>
+              }
+              <td class="p-2"></td>
+              <td class="p-2"></td>
+              <td class="p-2"></td>
+            </tr>
+          }
+        @for (el of ordineElementiCelesti; track el) {
+          <tr class="hover:bg-gray-50">
+            <td class="p-2 w-10">
+              <img class=""
+                src="/assets/img/simboli/elementi-celesti/{{opzioni.temaGrafico}}/875x605/{{el + (temi[tipoTema].planets[el].longitudeSpeed<0?'-r':'')}}.png" />
+              </td>
+              <td class="p-2" (click)="toggleHighlight($event)">{{getDegSegnoMinSec(temi[tipoTema].planets[el].longitude)}}</td>
+              @if (domificazioneSelezionata && temi[tipoTema].houses[domificazioneSelezionata]) {
+                <td class="p-2">
+                  <i class="block h-4 w-5 m-1 bg-center bg-no-repeat bg-contain"
+                    [style.backgroundImage]="'url(/assets/img/simboli/case/'+opzioni.temaGrafico+'/725x460/'+(padNomeCase(1+getCasaDaLng(temi[tipoTema],temi[tipoTema].planets[el].longitude)))+'.png)'">
+                  </i>
+                </td>
+              }
+              <td class="p-2" (click)="toggleHighlight($event)">{{temi[tipoTema].planets[el].longitudeSpeed | number:'1.1-2'}}</td>
+              <td class="p-2" (click)="toggleHighlight($event)">{{getDegMinSec(temi[tipoTema].planets[el].latitude)}}</td>
+              <td class="p-2">
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+<!--
+    @if (!mostraDiPiu) {
+      <button mat-raised-button color="secondary" class="mt-2 sm:mt-4" (click)="mostraDiPiu = true">
+        Mostra tutte le coordinate
+      </button>
+    }
+
+    <!-- Tabella dettagliata --><!--
+    @if (mostraDiPiu) {
+      <div class="overflow-x-auto mt-2 sm:mt-4 ">
+        <table class="min-w-full border border-gray-200 text-xs sm:text-sm">
+          <thead class="bg-gray-100">
+            <tr>
+              <th></th>
+              <th colspan="2">Coord. Equatoriali</th>
+              <th colspan="2">Coord. Eliocentriche</th>
+              <th colspan="2">Coord. Azimutali</th>
+            </tr>
+            <tr>
+              <th></th>
+              <th>Asc.Retta</th>
+              <th>Declinazione</th>
+              <th>Longitudine</th>
+              <th>Latitudine</th>
+              <th>Azimuth</th>
+              <th>Altitudine</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (el of ordineElementiCelestiTabCoordinate; track el) {
+              <tr class="hover:bg-gray-50">
+                <td class="p-2 w-10">
+                  <img class="h-6 w-6 sm:h-8 sm:w-8"
+                    src="/assets/img/simboli/elementi-celesti/{{opzioni.temaGrafico}}/875x605/{{el + (temi[tipoTema].planets[el].longitudeSpeed<0?'-r':'')}}.png" />
+                  </td>
+                  <td class="p-2" (click)="toggleHighlight($event)">{{getDegMinSec(temi[tipoTema].planets[el].equatoriale.rectAscension)}}</td>
+                  <td class="p-2" (click)="toggleHighlight($event)">{{getDegMinSec(temi[tipoTema].planets[el].equatoriale.declination)}}</td>
+                  <td class="p-2" (click)="toggleHighlight($event)">{{getDegMinSec(temi[tipoTema].planets[el].eliocentrico.longitude)}}</td>
+                  <td class="p-2" (click)="toggleHighlight($event)">{{getDegMinSec(temi[tipoTema].planets[el].eliocentrico.latitude)}}</td>
+                  <td class="p-2" (click)="toggleHighlight($event)">{{getDegMinSec(temi[tipoTema].planets[el].azalt.azimuth)}}</td>
+                  <td class="p-2" (click)="toggleHighlight($event)">{{getDegMinSec(temi[tipoTema].planets[el].azalt.trueAltitude)}}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    -->
+    </div>
