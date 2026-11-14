@@ -33,7 +33,7 @@ BUILD_DIR="$APP_DIR/build"
 PREBUILD_DIR="$APP_DIR/pre-builds-rpi"
 NODE_VERSION="20.19.5"
 NODE_DIST="node-v$NODE_VERSION-linux-arm64"
-UI_DIST_SRC="$APP_DIR/../../dist/astrolabio-frontend/browser"
+UI_DIST_SRC="$APP_DIR/../dist/astrolabio-frontend/browser"
 
 UPDATES_OUT_DIR="$BUILD_DIR/release-meta"
 FAMILY="eink-small"
