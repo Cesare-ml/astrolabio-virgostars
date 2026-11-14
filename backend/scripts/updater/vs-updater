@@ -1,0 +1,6 @@
+sudo tee /etc/sudoers.d/vs-updater > /dev/null <<'EOF'
+vs ALL=(root) NOPASSWD: /usr/bin/systemctl start vs-updater.service, /bin/systemctl start vs-updater.service
+EOF
+
+sudo chmod 440 /etc/sudoers.d/vs-updater
+sudo visudo -cf /etc/sudoers.d/vs-updater
