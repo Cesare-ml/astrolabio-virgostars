@@ -4,8 +4,8 @@
  * Dry-run predefinito; --apply copia SOLO i file assenti, senza modifiche o rimozioni.
  * Compatibile con Node 20+ su Windows/macOS/Linux.
  */
-import { existsSync, lstatSync, readdirSync, mkdirSync, copyFileSync, readFileSync } from 'node:fs';
-import { resolve, relative, join, dirname, basename, sep } from 'node:path';
+import { existsSync, lstatSync, readdirSync, mkdirSync, copyFileSync, readFileSync, constants as fsConstants } from 'node:fs';
+import { resolve, join, dirname, basename, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
@@ -39,6 +39,9 @@ const skipDirs = [
   'backend/pre-builds-rpi/',
   'backend/scripts/old/',
   'backend/scripts/old-to-install-in-rpi/',
+  'backend/scripts/e-ink-updater/6p-7_8p/pic/',
+  'backend/scripts/e-ink-updater/13.3p/pic/',
+  'backend/scripts/wifi/utils/qrcodes/',
   'frontend/.vscode/'
 ];
 const skipFiles = new Set([
@@ -58,12 +61,12 @@ function ignored(rel) {
     name === '.env' || name.startsWith('.env.') ||
     /\.(pem|p12|pfx|key)$/i.test(name);
 }
-function inspectTree(fromRoot, toRoot) {
+function inspectTree(fromRoot, toRoot, prefix) {
   function walk(relativePath) {
     const current = join(fromRoot, relativePath);
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       const nativeRel = join(relativePath, entry.name);
-      const rel = normalized(nativeRel);
+      const rel = prefix + normalized(nativeRel);
       if (ignored(rel + (entry.isDirectory() ? '/' : ''))) {
         status.skipped++;
         continue;
@@ -91,7 +94,7 @@ function inspectTree(fromRoot, toRoot) {
       if (samples.length < 30) samples.push((apply ? 'COPIA: ' : 'MANCA: ') + rel);
       if (apply) {
         mkdirSync(dirname(target), { recursive: true });
-        copyFileSync(origin, target);
+        copyFileSync(origin, target, fsConstants.COPYFILE_EXCL);
         status.copied++;
       }
     }
@@ -100,10 +103,10 @@ function inspectTree(fromRoot, toRoot) {
 }
 for (const dir of ['backend', 'frontend', 'libretto']) {
   const from = join(sourceAstrolabio, dir);
-  if (existsSync(from)) inspectTree(from, join(destination, dir));
+  if (existsSync(from)) inspectTree(from, join(destination, dir), dir + '/');
 }
 const docDir = join(source, 'docs', 'astrolabio');
-if (existsSync(docDir)) inspectTree(docDir, join(destination, 'docs', 'astrolabio'));
+if (existsSync(docDir)) inspectTree(docDir, join(destination, 'docs', 'astrolabio'), 'docs/astrolabio/');
 console.log(JSON.stringify({ source, destination, mode: apply ? 'apply' : 'dry-run', ...status }, null, 2));
 for (const line of samples) console.log(line);
 if (status.symlinks) console.warn('Link simbolici ignorati: richiedono revisione manuale.');
