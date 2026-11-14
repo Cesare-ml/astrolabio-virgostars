@@ -1,0 +1,97 @@
+<div class="menu-inner-wrapper space-y-6">
+
+  <!-- Checkbox: Usa Citta Manuale -->
+  @if(mostraUsaCittaManuale){
+    <mat-checkbox
+      [(ngModel)]="posizione.usa_posizione_manuale"
+      (change)="toggleposizione_manuale()"
+      class="">
+      Usa Città Manuale
+    </mat-checkbox>
+  }
+
+
+  <!-- Città per Stato -->
+  @if (!posizione.usa_posizione_manuale) {
+    <div class="posizione-per-citta space-y-4">
+      <div class="stato">
+        <label class="block text-gray-700 font-medium mb-1">Stato</label>
+        <select
+          class="custom-select w-full rounded border-gray-300 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+          [(ngModel)]="statoSelezionato"
+          name="stato"
+          (ngModelChange)="onStatoChange()"
+          >
+          @for (stato of stati; track stato) {
+            <option [ngValue]="stato">
+              {{stato}}
+            </option>
+          }
+        </select>
+      </div>
+      @if (statoSelezionato) {
+        <div class="citta">
+          <label class="block text-gray-700 font-medium mb-1">Città</label>
+          <ng-select
+            [items]="citta$ | async"
+            bindLabel="label"
+            bindValue="_ObjId"
+            loadingText="Carico le città.."
+            [(ngModel)]="posizione.citta._ObjId"
+            [ngModelOptions]="{standalone: true}"
+            [trackByFn]="trackByFn"
+            [typeahead]="cittaInput$"
+            typeToSearchText="Scrivi per cercare una città"
+            [minTermLength]="1"
+            (change)="cittaSelezionataChange($event)"
+            >
+            <ng-template ng-option-tmp let-item="item">
+              <div [title]="item.label || item.nome">{{item.label || item.nome}}</div>
+            </ng-template>
+          </ng-select>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Posizione Manuale -->
+  @if (posizione.usa_posizione_manuale) {
+    <div class="posizione-manuale space-y-4">
+      <div class="latitudine space-y-2">
+        <label class="block text-gray-700 font-medium">Latitudine</label>
+        <div class="flex gap-2 items-center w-auto">
+          <input type="number" [(ngModel)]="posManualeInput.latitudine.gradi" (change)="onPosManualeInputValsChange()" min="0" max="90" class="w-16 rounded border-gray-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-right">°
+          <input type="number" [(ngModel)]="posManualeInput.latitudine.minuti" (change)="onPosManualeInputValsChange()" min="0" max="60" class="w-16 rounded border-gray-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-right">'
+          <input type="number" [(ngModel)]="posManualeInput.latitudine.secondi" (change)="onPosManualeInputValsChange()" min="0" max="60" class="w-16 rounded border-gray-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-right">"
+          <select [(ngModel)]="posManualeInput.latitudine.dir" (change)="onPosManualeInputValsChange()" class="w-auto rounded border-gray-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+            <option value="N">N</option>
+            <option value="S">S</option>
+          </select>
+        </div>
+      </div>
+      <div class="longitudine space-y-2">
+        <label class="block text-gray-700 font-medium">Longitudine</label>
+        <div class="flex gap-2 items-center w-auto">
+          <input type="number" [(ngModel)]="posManualeInput.longitudine.gradi" (change)="onPosManualeInputValsChange()" min="0" max="180" class="w-16 rounded border-gray-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-right">°
+          <input type="number" [(ngModel)]="posManualeInput.longitudine.minuti" (change)="onPosManualeInputValsChange()" min="0" max="60" class="w-16 rounded border-gray-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-right">'
+          <input type="number" [(ngModel)]="posManualeInput.longitudine.secondi" (change)="onPosManualeInputValsChange()" min="0" max="60" class="w-16 rounded border-gray-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 text-right">"
+          <select [(ngModel)]="posManualeInput.longitudine.dir" (change)="onPosManualeInputValsChange()" class="w-auto rounded border-gray-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+            <option value="E">E</option>
+            <option value="O">O</option>
+          </select>
+        </div>
+      </div>
+      @if (posizione?.posizione_manuale) {
+        <div class="timezone">
+          <label class="block text-gray-700 font-medium mb-1">Timezone</label>
+          <select name="timezone" [(ngModel)]="posizione.posizione_manuale.tz" (ngModelChange)="posizione_manualeChange()" class="w-full rounded border-gray-300 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+            @for (tz of tzLista; track tz) {
+              <option [ngValue]="tz">{{tz}}</option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+  }
+
+</div>
