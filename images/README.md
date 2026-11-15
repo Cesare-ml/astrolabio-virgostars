@@ -8,3 +8,7 @@ Non caricare immagini `.iso`, `.img`, `.img.xz` o copie raw della SD nel reposit
 - Asset di accompagnamento: `SHA256SUMS`, `image-manifest.json`, note di rilascio, licenze/attribution e guida primo avvio.
 
 **Non esiste ancora un'immagine pubblica già pronta** in questa cartella. Non associare un'immagine generata ai vecchi aggiornamenti OTA (`astrolabio-virgostars-updates`): un'immagine integrale della SD è un prodotto e un ciclo di rilascio distinto dai delta dell'applicazione.
+
+## Distribuzione di immagini grandi con R2
+
+Vedi [guida Git LFS e R2](../docs/LARGE_FILES_DISTRIBUTION.md) e lo script Windows `scripts/upload-image-r2.ps1`. Nessun bucket né dominio è stato creato automaticamente; default dry-run, caricamento reale esplicito solo nel bucket privato.

@@ -49,3 +49,7 @@ Prima di rendere pubblico il repository, consultare [il gate di pubblicazione](d
 - [Guida per distribuire un'immagine `.img.xz` avviabile](docs/BOOTABLE_IMAGE.md) — pipeline descritta, nessuna immagine rilasciata.
 - [Roadmap integrazione Assets/Ephemeris/Charts/Functions](docs/MODULE_INTEGRATIONS.md).
 - [Metadati/checksum per un'immagine candidata](images/README.md) — script locale, non un builder né uno strumento di pubblicazione.
+
+## File grandi (STL e immagine SD)
+
+GitHub Desktop e STL oltre 100 MB: [guida Git LFS](docs/LARGE_FILES_DISTRIBUTION.md). Immagini Raspberry Pi fino a 32 GB: [Cloudflare R2, upload multipart e checksum](docs/LARGE_FILES_DISTRIBUTION.md). Non premere *Commit anyway* per STL non convertiti in LFS.

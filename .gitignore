@@ -47,3 +47,11 @@ backend/scripts/e-ink-updater/**/epd7_8
 /images/**/*.xz
 /images/releases/
 /images/release-metadata/
+
+# Exclude all bootable SD disk images regardless of their directory
+*.img
+*.img.xz
+*.iso
+*.img.gz
+*.img.zst
+*.img.zip
