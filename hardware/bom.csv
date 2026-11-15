@@ -1,0 +1,8 @@
+variant,component,description,quantity,required,manufacturer_part_number,notes,status
+unassigned,raspberry_pi,Raspberry Pi board,1,yes,,Choose and verify board model,to-define
+unassigned,microsd,microSD card,1,yes,,Minimum capacity depends on verified image size,to-define
+unassigned,eink_display,e-ink panel and controller,1,yes,,Match exact VCOM and wiring,to-define
+unassigned,power_supply,Manufacturer-compliant power supply,1,yes,,Electrical compatibility to be verified,to-define
+unassigned,enclosure,3D printed housing set,1,yes,,STL files not uploaded,to-define
+unassigned,rtc_backup,RTC backup battery if applicable,1,no,,Follow board manufacturer safety notes,to-define
+unassigned,button,Physical button and wiring,1,no,,Follow verified hardware design,to-define
