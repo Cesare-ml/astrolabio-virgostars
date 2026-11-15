@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+</head>
+<body style="
+  width: 1448px;
+  height: 1072px;
+  background: rgb(255, 255, 255);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0;
+">
+  <div class="wrapper"  style="
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  ">
+    <img 
+      src="{{imgSrc}}" 
+      alt="Carta Astrale" 
+      style="
+        width: auto; height: 100%; object-fit: contain; 
+        filter: grayscale(1);
+        border-radius: 50%;
+        border: 10px black solid;
+        margin-left: {{EINK_CONFIG.imgPaddingLeftPx}}px; 
+
+        position: absolute;
+        left:  50%;
+        top:  50%;
+        transform: translate(-50%, -50%) scale({{EINK_CONFIG.imgScale}}) rotate({{EINK_CONFIG.imgRotateDeg}}deg);
+      "
+    />
+  </div>
+</body>
+</html>
