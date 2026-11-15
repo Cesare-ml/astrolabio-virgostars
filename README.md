@@ -41,3 +41,11 @@ Il workspace Angular definisce `npm run build` e `npm run test:frontend`; il bac
 ## Pubblicazione open source
 
 Prima di rendere pubblico il repository, consultare [il gate di pubblicazione](docs/OPEN_SOURCE_READINESS.md) e [gli avvisi di terze parti](docs/THIRD_PARTY_NOTICES.md). Nessuna release OTA è autorizzata da questi commit.
+
+## Stampa 3D e microSD preinstallata
+
+- [Carica STL e specifiche hardware](hardware/stl/README.md) — nessuno STL pubblicato finora.
+- [Assemblaggio e distinta materiali](hardware/README.md) — configurazioni ancora da testare.
+- [Guida per distribuire un'immagine `.img.xz` avviabile](docs/BOOTABLE_IMAGE.md) — pipeline descritta, nessuna immagine rilasciata.
+- [Roadmap integrazione Assets/Ephemeris/Charts/Functions](docs/MODULE_INTEGRATIONS.md).
+- [Metadati/checksum per un'immagine candidata](images/README.md) — script locale, non un builder né uno strumento di pubblicazione.

@@ -38,3 +38,12 @@ frontend/.angular/
 backend/scripts/e-ink-updater/**/bin/
 backend/scripts/e-ink-updater/**/epd6
 backend/scripts/e-ink-updater/**/epd7_8
+
+# Raw SD images and release candidates stay out of Git history
+/images/**/*.img
+/images/**/*.img.xz
+/images/**/*.iso
+/images/**/*.zip
+/images/**/*.xz
+/images/releases/
+/images/release-metadata/

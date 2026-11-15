@@ -25,3 +25,9 @@ This standalone Astrolabio source migration is in draft PR #1. Open-source distr
 - Keep device state under `~/.vs-astrolabio/` and `/opt/vs-astrolabio/shared/` intact.
 - No GitHub Actions. Build, test and package locally with recorded evidence.
 - Marking a source PR ready or merging it does NOT approve public visibility, an OTA release or safe host/systemd changes.
+
+## Immagini SD e parti meccaniche (15 novembre 2026)
+
+Prima di pubblicare una `.img.xz` effettuare scan del filesystem completo, non soltanto del repository: chiavi SSH host, machine-id, Wi-Fi, cronologia, token, archivi utenti, credenziali/cloud, log, cache e token OTA non devono essere condivisi. L'immagine va costruita da un ambiente pulito e testata con un first-boot che generi valori univoci. Verificare l'accesso a Caddy/API locali e i privilegi degli script di sistema; test reale su hardware per ogni display e per almeno una microSD di capacità minima. Vedi [BOOTABLE_IMAGE.md](BOOTABLE_IMAGE.md).
+
+Le parti meccaniche sono in `hardware/stl/` (ancora vuota di STL): controllare proprietà intellettuale, licenza specifica del CAD e compatibilità di alimentazione/elettronica prima della pubblicazione. Le dipendenze astro future sono tracciate in [MODULE_INTEGRATIONS.md](MODULE_INTEGRATIONS.md).

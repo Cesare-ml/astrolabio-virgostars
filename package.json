@@ -12,7 +12,9 @@
     "test:backend": "npm --prefix backend run test:safety",
     "preflight:standalone": "node scripts/preflight-standalone.mjs",
     "check:drivers": "node scripts/check-driver-sources.mjs",
-    "preflight:opensource": "npm run preflight:standalone && npm run check:drivers && npm run test:migration"
+    "preflight:opensource": "npm run preflight:standalone && npm run check:drivers && npm run test:migration",
+    "image:manifest": "node scripts/create-image-release-metadata.mjs",
+    "test:image-manifest": "node --test tests/create-image-release-metadata.test.mjs"
   },
   "engines": {
     "node": "^20.19.0 || ^22.12.0 || ^24.0.0"
