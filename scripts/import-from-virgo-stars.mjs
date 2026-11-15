@@ -42,7 +42,9 @@ const skipDirs = [
   'backend/scripts/e-ink-updater/6p-7_8p/pic/',
   'backend/scripts/e-ink-updater/13.3p/pic/',
   'backend/scripts/wifi/utils/qrcodes/',
-  'frontend/.vscode/'
+  'frontend/.vscode/',
+  'backend/scripts/e-ink-updater/6p-7_8p/bin/',
+  'backend/scripts/e-ink-updater/13.3p/lib/__pycache__/'
 ];
 const skipFiles = new Set([
   'backend/controllers/_old_wifi.controller.js',
@@ -59,7 +61,9 @@ function ignored(rel) {
   return skipDirs.some((prefix) => rel.startsWith(prefix)) ||
     skipFiles.has(rel) ||
     name === '.env' || name.startsWith('.env.') ||
-    /\.(pem|p12|pfx|key)$/i.test(name);
+    ['.git', '.npmrc', '.aws', '.ssh', 'node_modules', 'dist', 'bin', '__pycache__'].includes(name) ||
+    ['credentials.json', 'id_rsa', 'id_ed25519', 'known_hosts'].includes(name) ||
+    /\.(pem|p12|pfx|key|crt|so|o|a|db|sqlite|sqlite3|bmp|png|jpe?g|webp|gif|pdf|zip|tar|gz|woff2?|ttf|otf)$/i.test(name);
 }
 function inspectTree(fromRoot, toRoot, prefix) {
   function walk(relativePath) {

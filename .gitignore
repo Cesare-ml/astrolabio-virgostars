@@ -23,3 +23,18 @@ backend/scripts/e-ink-updater/**/pic/*.png
 frontend/.angular/
 *.log
 .DS_Store
+
+# Device state, private credentials, compiled e-ink artifacts
+**/.npmrc
+**/id_rsa
+**/id_ed25519
+**/credentials.json
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.so
+**/*.o
+**/*.a
+backend/scripts/e-ink-updater/**/bin/
+backend/scripts/e-ink-updater/**/epd6
+backend/scripts/e-ink-updater/**/epd7_8

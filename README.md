@@ -4,7 +4,7 @@ Repository indipendente destinato al software dell'**Astrolabio VirgoStars**: di
 
 ## Stato
 
-**Migrazione in corso (PR #1, non pronta alla produzione).** I primi sorgenti sono stati estratti dal monorepo [`virgo-stars`](https://github.com/Cesare-ml/virgo-stars/tree/master/astrolabio) senza rimuovere l'originale. Risultano trasferiti **118 dei 126 file del frontend storico**; gli 8 esclusi sono file IDE/ignore e vecchi componenti Wi-Fi. Backend e script principali del dispositivo sono presenti, ma i driver e-ink, gli asset finali e parte del processo di build richiedono ancora lavoro.
+**Migrazione in corso (PR #1, non pronta alla produzione).** I primi sorgenti sono stati estratti dal monorepo [`virgo-stars`](https://github.com/Cesare-ml/virgo-stars/tree/master/astrolabio) senza rimuovere l'originale. Risultano trasferiti **118 dei 126 file del frontend storico**; gli 8 esclusi sono file IDE/ignore e vecchi componenti Wi-Fi. Backend e script principali sono presenti. I **sorgenti testuali** dei driver e-ink 6\"/7,8\"/13,3\" sono ora importati, ma i binari nativi, gli asset finali e parte del processo di build richiedono ancora verifica.
 
 La versione applicativa storica rimane **1.0.26**. Il repository pubblico [`astrolabio-virgostars-updates`](https://github.com/Cesare-ml/astrolabio-virgostars-updates) continua a gestire il feed OTA: **non pubblicare build nel canale stable prima di QA hardware, oldest-field e rollback verificato.**
 
@@ -37,3 +37,7 @@ Il workspace Angular definisce `npm run build` e `npm run test:frontend`; il bac
 - `docs/astrolabio/` — documentazione di architettura e collaudo ereditata
 
 **Principio:** merged ≠ build riuscita ≠ pacchetto verificato ≠ test su hardware ≠ release pubblicata. Preferire QA locale, non GitHub Actions.
+
+## Pubblicazione open source
+
+Prima di rendere pubblico il repository, consultare [il gate di pubblicazione](docs/OPEN_SOURCE_READINESS.md) e [gli avvisi di terze parti](docs/THIRD_PARTY_NOTICES.md). Nessuna release OTA è autorizzata da questi commit.

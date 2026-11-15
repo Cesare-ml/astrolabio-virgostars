@@ -52,3 +52,7 @@ Il primo comando è dry-run. Il secondo importa esclusivamente file assenti; seg
 - QA hardware e rollback provato, release feed LAB → stable solo con approvazione.
 
 **Non usare GitHub Actions.** Usare esecuzione locale controllata con evidenze e registrazione del modello di device.
+
+## Iterazione 15 novembre 2026 — import driver source-only
+
+Aggiunti **30 file testuali** e-ink dalla versione storica (24 file C/header/Makefile per display 6\" e 7,8\"; 6 file Python/config testuale per 13,3\"). Conservati gli avvisi Waveshare e STMicroelectronics. Sono esclusi file `.env`, binari `.so`, compilati, asset temporanei e immagini dispositivo. Aggiunto `npm run check:drivers` e controllo `npm run preflight:opensource`. Consultare `docs/OPEN_SOURCE_READINESS.md` per i gate ancora aperti. Nessuna build o QA hardware eseguita per questa iterazione.
