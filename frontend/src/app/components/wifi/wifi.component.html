@@ -1,0 +1,392 @@
+<div class="mx-auto max-w-md p-4 pb-24">
+  <div class="mb-4">
+    <h1 class="text-xl font-semibold text-slate-900">Connessione Wi-Fi</h1>
+    <p class="mt-1 text-sm text-slate-500">
+      Da qui puoi collegare l’Astrolabio a una rete Wi-Fi oppure gestire il suo hotspot.
+    </p>
+  </div>
+
+  <!-- Stato principale -->
+  <mat-card class="mb-4 rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <div class="p-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="text-xs font-medium uppercase tracking-[0.14em] text-slate-400">
+            Stato attuale
+          </div>
+          <div class="mt-1 text-lg font-semibold text-slate-900">
+            {{ currentModeLabel }}
+          </div>
+          <div class="mt-1 text-sm text-slate-500">
+            {{ currentNetworkLabel }}
+          </div>
+        </div>
+
+        <div
+          class="rounded-full px-3 py-1 text-xs font-medium"
+          [ngClass]="{
+            'bg-emerald-100 text-emerald-700': normalizedMode === 'sta',
+            'bg-amber-100 text-amber-700': normalizedMode === 'ap',
+            'bg-sky-100 text-sky-700': normalizedMode === 'connecting',
+            'bg-slate-100 text-slate-700': normalizedMode === 'unknown'
+          }"
+        >
+          {{
+            normalizedMode === 'sta'
+              ? 'Online'
+              : normalizedMode === 'ap'
+              ? 'Hotspot'
+              : normalizedMode === 'connecting'
+              ? 'Connessione'
+              : 'Stato sconosciuto'
+          }}
+        </div>
+      </div>
+
+      <div class="mt-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        <div *ngIf="isSta">
+          Astrolabio è collegato a una rete Wi-Fi. Per collegarlo a un’altra rete, prima riportalo al suo hotspot.
+        </div>
+        <div *ngIf="isAp">
+          Astrolabio sta trasmettendo il proprio hotspot di configurazione.
+        </div>
+        <div *ngIf="normalizedMode === 'unknown'">
+          Non sono riuscito a capire con certezza lo stato della rete. Puoi comunque ricaricare la pagina o riprovare.
+        </div>
+      </div>
+
+      <div class="mt-4" *ngIf="isSta">
+        <button
+          mat-stroked-button
+          class="!h-11 !w-full !rounded-2xl"
+          (click)="forgetClient()"
+          [disabled]="isBusy"
+        >
+          Disconnetti e torna all’hotspot
+        </button>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- Messaggio stato UX -->
+  <div
+    *ngIf="uiMessage"
+    class="mb-4 rounded-2xl border px-4 py-3 text-sm"
+    [ngClass]="{
+      'border-sky-200 bg-sky-50 text-sky-800':
+        uiPhase === 'loading' ||
+        uiPhase === 'scanning' ||
+        uiPhase === 'waiting-device-back-after-scan' ||
+        uiPhase === 'connecting' ||
+        uiPhase === 'waiting-device-back-after-connect' ||
+        uiPhase === 'saving-hotspot-password' ||
+        uiPhase === 'factory-resetting',
+      'border-amber-200 bg-amber-50 text-amber-800': uiPhase === 'offline-temporary',
+      'border-rose-200 bg-rose-50 text-rose-800': uiPhase === 'error'
+    }"
+  >
+    <div class="flex items-start gap-3">
+      <mat-spinner
+        *ngIf="
+          uiPhase === 'loading' ||
+          uiPhase === 'scanning' ||
+          uiPhase === 'waiting-device-back-after-scan' ||
+          uiPhase === 'connecting' ||
+          uiPhase === 'waiting-device-back-after-connect' ||
+          uiPhase === 'saving-hotspot-password' ||
+          uiPhase === 'factory-resetting'
+        "
+        diameter="20"
+      />
+      <div class="leading-5">
+        {{ uiMessage }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Schermata guidata post-azione -->
+  <mat-card
+    *ngIf="postActionScreen"
+    class="mb-4 rounded-3xl border border-sky-200 bg-sky-50 shadow-sm"
+  >
+    <div class="space-y-3 p-4 text-sky-900">
+      <div class="text-base font-semibold">
+        {{
+          postActionScreen === 'after-reset'
+            ? 'Ripristino Wi-Fi avviato'
+            : postActionScreen === 'after-disconnect'
+            ? 'Astrolabio sta tornando al suo hotspot'
+            : postActionScreen === 'during-connect'
+            ? 'Connessione Wi-Fi in corso'
+            : 'Controllo connessione'
+        }}
+      </div>
+
+      <ng-container *ngIf="postActionScreen === 'after-reset' || postActionScreen === 'after-disconnect'">
+        <p class="text-sm leading-5">
+          Riconnettiti alla rete Wi-Fi dell’Astrolabio:
+        </p>
+
+        <div class="rounded-2xl bg-white px-4 py-3 text-sm">
+          <div><span class="font-medium">Nome rete:</span> {{ hotspotSsid }}</div>
+        </div>
+
+        <p class="text-sm leading-5">
+          Dopo esserti ricollegato all’hotspot, ricarica questa pagina.
+        </p>
+
+        <button
+          mat-flat-button
+          color="primary"
+          class="!h-11 !w-full !rounded-2xl"
+          (click)="handleReloadAfterInstruction()"
+        >
+          Ricarica pagina
+        </button>
+      </ng-container>
+
+      <ng-container *ngIf="postActionScreen === 'during-connect'">
+        <p class="text-sm leading-5">
+          Sto provando a collegare Astrolabio alla rete
+          <span class="font-semibold">{{ pendingTargetSsid }}</span>.
+        </p>
+
+        <p class="text-sm leading-5">
+          Se nelle reti Wi-Fi del tuo telefono ricompare
+          <span class="font-semibold">{{ hotspotSsid }}</span>,
+          la connessione non è riuscita.
+        </p>
+
+        <p class="text-sm leading-5">
+          In quel caso ricollegati all’hotspot e ricarica questa pagina per riprovare.
+        </p>
+
+        <p class="text-sm leading-5">
+          Se invece Astrolabio resta sulla nuova rete, collega anche il telefono a quella stessa rete e ricarica la pagina.
+        </p>
+
+        <button
+          mat-stroked-button
+          class="!h-11 !w-full !rounded-2xl"
+          (click)="handleReloadAfterInstruction()"
+        >
+          Ricarica pagina
+        </button>
+      </ng-container>
+
+      <ng-container *ngIf="postActionScreen === 'connect-failed-hint'">
+        <p class="text-sm leading-5">
+          Non sono riuscito a verificare la connessione.
+        </p>
+
+        <p class="text-sm leading-5">
+          Se vedi ricomparire la rete
+          <span class="font-semibold">{{ hotspotSsid }}</span>,
+          ricollegati all’hotspot e ricarica questa pagina.
+        </p>
+
+        <button
+          mat-flat-button
+          color="primary"
+          class="!h-11 !w-full !rounded-2xl"
+          (click)="handleReloadAfterInstruction()"
+        >
+          Ricarica pagina
+        </button>
+      </ng-container>
+    </div>
+  </mat-card>
+
+  <!-- Cerca reti -->
+  <mat-card
+    *ngIf="showConnectArea"
+    class="mb-4 rounded-3xl border border-slate-200 bg-white shadow-sm"
+  >
+    <div class="p-4">
+      <div class="mb-2 text-base font-semibold text-slate-900">
+        Cerca una rete Wi-Fi
+      </div>
+      <p class="mb-4 text-sm text-slate-500">
+        Durante la ricerca il dispositivo potrebbe scollegarsi per alcuni secondi. È normale.
+      </p>
+
+      <button
+        mat-flat-button
+        color="primary"
+        class="!h-12 !w-full !rounded-2xl"
+        (click)="startScan()"
+        [disabled]="isBusy"
+      >
+        <span class="inline-flex items-center gap-2">
+          <mat-icon>wifi_find</mat-icon>
+          Cerca reti
+        </span>
+      </button>
+
+      <div *ngIf="networks.length" class="mt-4 space-y-2">
+        <button
+          *ngFor="let network of networks; trackBy: trackBySsid"
+          type="button"
+          class="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition hover:border-slate-300 hover:bg-slate-100"
+          (click)="selectNetwork(network)"
+          [disabled]="isBusy"
+        >
+          <div class="min-w-0">
+            <div class="truncate font-medium text-slate-900">
+              {{ network.ssid || 'Rete senza nome' }}
+            </div>
+            <div class="mt-0.5 text-xs text-slate-500">
+              Segnale: {{ network.signal || 'n/d' }}
+              <span *ngIf="network.security"> · {{ network.security }}</span>
+            </div>
+          </div>
+
+          <mat-icon class="text-slate-400">
+            {{ network.security ? 'lock' : 'wifi' }}
+          </mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- Connessione -->
+  <mat-card
+    *ngIf="showConnectArea"
+    id="connect-panel"
+    class="mb-4 rounded-3xl border border-slate-200 bg-white shadow-sm"
+  >
+    <div class="p-4">
+      <div class="mb-3 text-base font-semibold text-slate-900">
+        {{ selectedSsid ? ('Collega il dispositivo a: ' + selectedSsid) : 'Collega il dispositivo a una rete' }}
+      </div>
+
+      <p *ngIf="selectedSsid" class="mb-3 text-sm text-sky-700">
+        Hai selezionato questa rete dall’elenco sopra. Inserisci la password e tocca Connetti.
+      </p>
+
+      <form [formGroup]="connectForm" class="space-y-3" (ngSubmit)="connect()">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Nome rete Wi-Fi</mat-label>
+          <input matInput formControlName="ssid" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Password rete</mat-label>
+          <input matInput type="password" formControlName="password" />
+        </mat-form-field>
+
+        <p class="text-xs leading-5 text-slate-500">
+          Dopo aver avviato la connessione, l’Astrolabio potrebbe non rispondere per alcuni secondi mentre prova a collegarsi al router.
+        </p>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="!h-12 !w-full !rounded-2xl"
+          [disabled]="connectForm.invalid || isBusy"
+        >
+          <span class="inline-flex items-center gap-2">
+            <mat-icon>router</mat-icon>
+            Connetti
+          </span>
+        </button>
+      </form>
+    </div>
+  </mat-card>
+
+  <!-- Hotspot -->
+  <mat-card class="mb-4 rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <div class="p-4">
+      <div class="mb-2 text-base font-semibold text-slate-900">
+        Hotspot del dispositivo
+      </div>
+
+      <p class="mb-3 text-sm text-slate-500">
+        Questo è il Wi-Fi creato direttamente dall’Astrolabio per la configurazione iniziale.
+      </p>
+
+      <div class="mb-3 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        <div><span class="font-medium">Nome hotspot:</span> {{ credentials?.ssid || '—' }}</div>
+      </div>
+
+      <form [formGroup]="hotspotForm" class="space-y-3" (ngSubmit)="saveHotspotPassword()">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Nuova password hotspot</mat-label>
+          <input
+            matInput
+            [type]="showHotspotPassword ? 'text' : 'password'"
+            formControlName="password"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Conferma nuova password</mat-label>
+          <input
+            matInput
+            [type]="showHotspotPasswordConfirm ? 'text' : 'password'"
+            formControlName="confirmPassword"
+          />
+        </mat-form-field>
+
+        <div class="flex gap-2">
+          <button
+            type="button"
+            mat-stroked-button
+            class="!h-10 !flex-1 !rounded-2xl"
+            (click)="showHotspotPassword = !showHotspotPassword"
+          >
+            {{ showHotspotPassword ? 'Nascondi password' : 'Mostra password' }}
+          </button>
+
+          <button
+            type="button"
+            mat-stroked-button
+            class="!h-10 !flex-1 !rounded-2xl"
+            (click)="showHotspotPasswordConfirm = !showHotspotPasswordConfirm"
+          >
+            {{ showHotspotPasswordConfirm ? 'Nascondi conferma' : 'Mostra conferma' }}
+          </button>
+        </div>
+
+        <div
+          *ngIf="hotspotForm.get('confirmPassword')?.value && !hotspotPasswordsMatch"
+          class="rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+        >
+          Le due password non coincidono.
+        </div>
+
+        <button
+          mat-stroked-button
+          type="submit"
+          class="!h-12 !w-full !rounded-2xl"
+          [disabled]="hotspotForm.invalid || !hotspotPasswordsMatch || isBusy"
+        >
+          Salva nuova password hotspot
+        </button>
+      </form>
+    </div>
+  </mat-card>
+
+  <!-- Area pericolosa -->
+  <mat-card class="rounded-3xl border border-rose-200 bg-rose-50 shadow-sm">
+    <div class="p-4">
+      <div class="mb-2 text-base font-semibold text-rose-700">
+        Ripristino Wi-Fi
+      </div>
+
+      <p class="mb-4 text-sm leading-5 text-rose-700/90">
+        Cancella la rete Wi-Fi salvata e riporta il dispositivo alla configurazione iniziale con hotspot attivo.
+      </p>
+
+      <button
+        mat-flat-button
+        class="!h-12 !w-full !rounded-2xl !bg-rose-600 !text-white"
+        (click)="factoryReset()"
+        [disabled]="isBusy"
+      >
+        Ripristina impostazioni Wi-Fi
+      </button>
+    </div>
+  </mat-card>
+</div>

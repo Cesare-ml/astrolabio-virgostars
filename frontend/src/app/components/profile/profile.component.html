@@ -1,0 +1,40 @@
+<div class="profile-container">
+  <h2>Il tuo profilo</h2>
+
+  @if (errorMessage) {
+    <div class="error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="success">{{ successMessage }}</div>
+  }
+
+  <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+    <div class="input-group">
+      <label for="full_name">Nome completo</label>
+      <input id="full_name" formControlName="full_name" type="text" />
+    </div>
+
+    <div class="input-group">
+      <label for="email">Email</label>
+      <input id="email" formControlName="email" type="email" />
+    </div>
+
+    <div class="input-group">
+      <label for="phone_number">Numero di telefono</label>
+      <input id="phone_number" formControlName="phone_number" type="text" />
+    </div>
+
+    <div class="input-group">
+      <label for="birth_date">Data di nascita</label>
+      <input id="birth_date" formControlName="birth_date" type="date" />
+    </div>
+
+    <button type="submit" [disabled]="userForm.invalid">Salva modifiche</button>
+  </form>
+
+  <div class="subscriptions">
+    <h3>Gestisci il tuo abbonamento</h3>
+    <!-- Aggiungi logica per gestire gli abbonamenti -->
+    <!-- Es. visualizzare lo stato dell'abbonamento e offrire opzioni per modificarlo -->
+  </div>
+</div>

@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>Angelic Clock Minimal</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body.skin-dark .frame {
+      background: #000;
+      color: #fff;
+    }
+
+    body.skin-light .frame {
+      background: #fff;
+      color: #000;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      overflow: hidden;
+      position: absolute;
+      box-sizing: border-box;
+      padding: 90px;
+      --ui-scale: 1;
+    }
+
+    .bg-texture {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.09;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body.skin-light .bg-texture {
+      filter: invert(1);
+      opacity: 0.07;
+    }
+
+    .dial {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .center-ui {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: translateY(calc(-4px * var(--ui-scale)));
+  width: 66%;
+}
+
+.day-angel-name,
+.current-hour-archangel,
+.day-angel-psalm {
+  font-family:
+    "Cormorant Garamond",
+    "EB Garamond",
+    "Garamond",
+    "Times New Roman",
+    serif;
+}
+.dial-archangel-label,
+.dial-time-label {
+  font-family:
+    "Cormorant Garamond",
+    "EB Garamond",
+    "Times New Roman",
+    serif;
+}
+.day-angel-name {
+  font-family:
+    "Cinzel",
+    "Trajan Pro",
+    "Cormorant Garamond",
+    serif;
+  font-size: calc(111px * var(--ui-scale));
+  font-weight: 700;
+  letter-spacing: calc(1px * var(--ui-scale));
+  line-height: 0.95;
+}
+
+.day-angel-name {
+  font-size: calc(111px * var(--ui-scale));
+  font-weight: 700;
+  letter-spacing: calc(0.5px * var(--ui-scale));
+  line-height: 0.95;
+}
+.day-angel-extra{
+    display: flex;
+    margin-bottom: calc(20px * var(--ui-scale));
+    justify-items: center;
+    align-items: center;
+}
+.day-angel-hebrew {
+  font-family:
+    "Noto Serif Hebrew",
+    "Noto Sans Hebrew",
+    "David",
+    "Times New Roman",
+    serif;
+  font-size: calc(99px * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.day-angel-psalm {
+  margin-left: calc(60px * var(--ui-scale));
+
+  font-family:
+    "Helvetica Neue",
+    "Arial",
+    sans-serif;
+
+  font-size: calc(38px * var(--ui-scale));
+  font-weight: 600;
+  letter-spacing: calc(1.2px * var(--ui-scale));
+
+  opacity: 0.65;
+  text-transform: uppercase;
+}
+
+.current-hour-row {
+  margin-top: calc(22px * var(--ui-scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8px * var(--ui-scale));
+  text-align: center;
+}
+
+.current-hour-clock {
+  font-size: calc(60px * var(--ui-scale));
+  opacity: 0.9;
+  line-height: 1;
+}
+
+.current-hour-archangel {
+  font-size: calc(77px * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.dial-time-label {
+  fill: currentColor;
+  opacity: 0.9;
+  font-weight: 700;
+  
+}
+
+.dial-archangel-label {
+  fill: currentColor;
+  opacity: 0.94;
+  font-weight: 700;
+}
+
+
+    .dial-marker {
+      stroke: currentColor;
+      stroke-linecap: round;
+      opacity: 0.22;
+    }
+
+    .dial-marker-current {
+      stroke: currentColor;
+      stroke-linecap: round;
+      opacity: 0.32;
+    }
+
+    .dial-marker-focus {
+      stroke: currentColor;
+      stroke-linecap: round;
+      opacity: 1;
+    }
+
+    .dial-sector-current {
+      fill: currentColor;
+      opacity: 0.16;
+    }
+
+    .clock-numeral {
+      fill: currentColor;
+      opacity: 0.78;
+      font-weight: 700;
+      font-size: 34px;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .current-hour-clock-svg {
+  width: calc(56px * var(--ui-scale));
+  height: calc(56px * var(--ui-scale));
+  display: block;
+  flex: none;
+}
+
+.clock-fill-circle {
+  fill: currentColor;
+  opacity: 0.95;
+}
+
+.clock-inner-hole {
+  fill: white;
+}
+
+body.skin-dark .clock-inner-hole {
+  fill: black;
+}
+
+.clock-hand {
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.clock-center-dot {
+  fill: currentColor;
+}
+.ring-guide {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0.18;
+}
+.hour-anchor-tick {
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="frame" class="frame">
+      <img id="bgTexture" class="bg-texture" alt="" />
+
+      <svg id="dial" class="dial" viewBox="0 0 1000 1000" aria-hidden="true">
+        <g id="planetarySectors"></g>
+        <g id="hourMarkers"></g>
+        <g id="focusMarkers"></g>
+        <g id="planetLabels"></g>
+        <g id="clockNumerals"></g>
+        <g id="ringGuides"></g>
+      </svg>
+
+      <div class="center-ui">
+        <div class="day-angel-extra">
+            <div id="dayAngelHebrew" class="day-angel-hebrew"></div>
+            <div id="dayAngelPsalm" class="day-angel-psalm"></div>
+        </div>
+        <div id="dayAngelName" class="day-angel-name"></div>
+
+        <div class="current-hour-row">
+        <svg class="current-hour-clock-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" class="clock-fill-circle"></circle>
+            <circle cx="50" cy="50" r="34" class="clock-inner-hole"></circle>
+            <line x1="50" y1="50" x2="50" y2="24" class="clock-hand"></line>
+            <line x1="50" y1="50" x2="69" y2="50" class="clock-hand"></line>
+            <circle cx="50" cy="50" r="4" class="clock-center-dot"></circle>
+        </svg>
+        <div id="currentHourArchangel" class="current-hour-archangel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+  function text(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = value || "";
+  }
+
+  function assetUrl(ctx, ref) {
+    const base = ctx?.assetsBase || "";
+    return (
+      base +
+      String(ref || "")
+        .replace(/^(\.\.\/)+/, "")
+        .replace(/^\/+/, "")
+        .replace(/^assets\//, "")
+    );
+  }
+
+  function setImage(el, src) {
+    if (!el) return;
+    if (src) {
+      el.src = src;
+      el.style.display = "";
+    } else {
+      el.removeAttribute("src");
+      el.style.display = "none";
+    }
+  }
+
+  function polarToCartesian(cx, cy, radius, angleDeg) {
+    const rad = (angleDeg * Math.PI) / 180;
+    return {
+      x: cx + radius * Math.cos(rad),
+      y: cy + radius * Math.sin(rad),
+    };
+  }
+
+  function createSvgEl(name, attrs = {}) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function readableTextRotation(angle) {
+    let rotation = angle + 90;
+    let normalized = rotation % 360;
+    if (normalized < 0) normalized += 360;
+
+    if (normalized > 0 && normalized < 180) {
+      rotation += 180;
+    }
+
+    return rotation;
+  }
+
+  function drawMarker(group, angle, opts = {}) {
+    const cx = 500;
+    const cy = 500;
+    const innerR = opts.innerR ?? 418;
+    const outerR = opts.outerR ?? 498;
+    const sw = opts.strokeWidth ?? 3;
+    const cls = opts.className || "dial-marker";
+
+    const p1 = polarToCartesian(cx, cy, innerR, angle);
+    const p2 = polarToCartesian(cx, cy, outerR, angle);
+
+    const line = createSvgEl("line", {
+      x1: p1.x,
+      y1: p1.y,
+      x2: p2.x,
+      y2: p2.y,
+      "stroke-width": sw,
+      class: cls,
+    });
+
+    group.appendChild(line);
+  }
+
+  function drawRotatedText(group, angle, radius, rotation, label, className, fontSize) {
+    const pos = polarToCartesian(500, 500, radius, angle);
+    const t = createSvgEl("text", {
+        x: pos.x,
+        y: pos.y,
+        class: className,
+        "font-size": fontSize,
+        transform: `rotate(${rotation} ${pos.x} ${pos.y})`,
+        "text-anchor": "middle",
+        "dominant-baseline": "middle",
+    });
+    t.textContent = label;
+    group.appendChild(t);
+    return t;
+  }
+
+  function describeRingSector(cx, cy, rOuter, rInner, startAngle, endAngle) {
+    const startOuter = polarToCartesian(cx, cy, rOuter, startAngle);
+    const endOuter = polarToCartesian(cx, cy, rOuter, endAngle);
+    const startInner = polarToCartesian(cx, cy, rInner, endAngle);
+    const endInner = polarToCartesian(cx, cy, rInner, startAngle);
+
+    const delta = ((endAngle - startAngle) % 360 + 360) % 360;
+    const largeArc = delta > 180 ? 1 : 0;
+
+    return [
+      "M", startOuter.x, startOuter.y,
+      "A", rOuter, rOuter, 0, largeArc, 1, endOuter.x, endOuter.y,
+      "L", startInner.x, startInner.y,
+      "A", rInner, rInner, 0, largeArc, 0, endInner.x, endInner.y,
+      "Z"
+    ].join(" ");
+  }
+
+  function renderRingGuides() {
+    const group = document.getElementById("ringGuides");
+    if (!group) return;
+
+    clearNode(group);
+
+    const innerClosingRing = createSvgEl("circle", {
+        cx: 500,
+        cy: 500,
+        r: 400,
+        class: "ring-guide",
+    });
+
+    group.appendChild(innerClosingRing);
+    }
+
+  function renderClockNumerals() {
+    const group = document.getElementById("clockNumerals");
+    if (!group) return;
+
+    clearNode(group);
+
+    const numerals = [
+        { label: "12", angle: -90, radius: 360 },
+        { label: "3", angle: 0, radius: 360 },
+        { label: "6", angle: 90, radius: 360 },
+        { label: "9", angle: 180, radius: 360 },
+    ];
+
+    for (const item of numerals) {
+        const pos = polarToCartesian(500, 500, item.radius, item.angle);
+        const t = createSvgEl("text", {
+        x: pos.x,
+        y: pos.y,
+        class: "clock-numeral",
+        });
+        t.textContent = item.label;
+        group.appendChild(t);
+
+        const tickInner = polarToCartesian(500, 500, 380, item.angle);
+        const tickOuter = polarToCartesian(500, 500, 400, item.angle);
+
+        const tick = createSvgEl("line", {
+        x1: tickInner.x,
+        y1: tickInner.y,
+        x2: tickOuter.x,
+        y2: tickOuter.y,
+        class: "hour-anchor-tick",
+        });
+
+        group.appendChild(tick);
+    }
+    }
+function renderAngelicClock(payload) {
+  const sectorsGroup = document.getElementById("planetarySectors");
+  const markerGroup = document.getElementById("hourMarkers");
+  const focusGroup = document.getElementById("focusMarkers");
+  const labelsGroup = document.getElementById("planetLabels");
+
+  clearNode(sectorsGroup);
+  clearNode(markerGroup);
+  clearNode(focusGroup);
+  clearNode(labelsGroup);
+
+  const sectors = Array.isArray(payload.dialSectors) ? payload.dialSectors : [];
+  if (!sectors.length) return;
+
+  for (const sector of sectors) {
+    const isCurrent = sector.isCurrent === true;
+
+    if (isCurrent) {
+      const fill = createSvgEl("path", {
+        d: describeRingSector(500, 500, 500, 400, sector.startAngle, sector.endAngle),
+        class: "dial-sector-current",
+      });
+      sectorsGroup.appendChild(fill);
+    }
+
+    drawMarker(markerGroup, sector.startAngle, {
+      innerR: 400,
+      outerR: 500,
+      strokeWidth: sector.isSunriseStart || sector.isSunsetStart ? 8 : 3,
+      className: sector.isSunriseStart || sector.isSunsetStart
+        ? "dial-marker-focus"
+        : (isCurrent ? "dial-marker-current" : "dial-marker"),
+    });
+
+    const angleTime = sector.startAngle + 2;
+    const angleName = sector.startAngle + 5;
+
+    const rotationTime = readableTextRotation(angleTime) + 90;
+    const rotationName = readableTextRotation(angleName) + 90;
+
+    if (sector.labelText) {
+  drawRotatedText(
+    labelsGroup,
+    sector.startAngle + 2,
+    448,
+    rotationTime,
+    sector.labelText,
+    "dial-time-label",
+    18
+  );
+}
+
+if (sector.archangelShort) {
+  drawRotatedText(
+    labelsGroup,
+    sector.startAngle + 5,
+    450, // 🔥 FIX
+    rotationName,
+    sector.archangelShort,
+    "dial-archangel-label",
+    19
+  );
+}
+  }
+}
+
+  window.renderTemplate = async function renderTemplate(payload, ctx) {
+    const frame = document.getElementById("frame");
+    const skinId = ctx?.SETTAGGI_CONFIG?.skin_id || "light-bn";
+
+    document.body.classList.remove("skin-dark", "skin-light");
+    document.body.classList.add(skinId === "dark-bn" ? "skin-dark" : "skin-light");
+
+    const leftPad = Number(ctx?.EINK_CONFIG?.imgPaddingLeftPx || 0);
+    const topPad = Number(ctx?.EINK_CONFIG?.imgPaddingTopPx || 0);
+    const scale = Number(ctx?.EINK_CONFIG?.imgScale || 1);
+    const rotate = Number(ctx?.EINK_CONFIG?.imgRotateDeg || 0);
+
+    frame.style.width = ctx.canvasWidth + "px";
+    frame.style.height = ctx.canvasHeight + "px";
+    frame.style.left = "50%";
+    frame.style.top = "50%";
+
+    const uiScale = ctx.canvasWidth / 1072;
+    frame.style.setProperty("--ui-scale", String(uiScale));
+
+    frame.style.transform = `
+      translate(-50%, -50%)
+      translateX(${leftPad}px)
+      translateY(${topPad}px)
+      scale(${scale})
+      rotate(${rotate}deg)
+    `;
+
+    text("dayAngelName", payload.dayAngelName || "");
+    text("dayAngelHebrew", payload.dayAngelHebrew || "");
+    text("dayAngelPsalm", payload.dayAngelPsalm || "");
+    text("currentHourClock", payload.currentHourClockSymbol || "");
+    text("currentHourArchangel", payload.currentHourArchangelShort || "");
+
+    setImage(
+      document.getElementById("bgTexture"),
+      assetUrl(ctx, "img/risuonatore-solare-vetro-satinato.png")
+    );
+
+    renderAngelicClock(payload);
+    renderClockNumerals();
+    renderRingGuides();
+
+    await Promise.all(
+      Array.from(document.images)
+        .filter(img => img.src)
+        .map(img => {
+          if (img.complete) return Promise.resolve();
+          return new Promise((resolve, reject) => {
+            img.onload = () => resolve();
+            img.onerror = () => reject(new Error("Errore caricamento immagine: " + img.src));
+          });
+        })
+    );
+  };
+</script>
+</body>
+</html>

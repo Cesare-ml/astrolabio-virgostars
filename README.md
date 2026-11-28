@@ -1,34 +1,55 @@
 # Astrolabio VirgoStars
 
-Repository indipendente del dispositivo **Astrolabio VirgoStars** (Raspberry Pi, display e-ink, backend Node/Express, frontend Angular e updater).
+Repository indipendente destinato al software dell'**Astrolabio VirgoStars**: dispositivo Raspberry Pi con display e-ink, frontend Angular, backend Express, rendering astrologico, controllo RTC/Wi-Fi e aggiornamenti.
 
-## Origine e stato
+## Stato
 
-- Sorgente storico: [`Cesare-ml/virgo-stars/astrolabio`](https://github.com/Cesare-ml/virgo-stars/tree/master/astrolabio).
-- Documentazione tecnica: `virgo-stars/docs/astrolabio/`.
-- Feed aggiornamenti, mantenuto separato: [`astrolabio-virgostars-updates`](https://github.com/Cesare-ml/astrolabio-virgostars-updates).
-- Baseline applicativa storica: **1.0.26**. La migrazione del codice non autorizza di per sé alcun incremento di versione né pubblicazione OTA.
+**Migrazione in corso (PR #1, non pronta alla produzione).** I primi sorgenti sono stati estratti dal monorepo [`virgo-stars`](https://github.com/Cesare-ml/virgo-stars/tree/master/astrolabio) senza rimuovere l'originale. Risultano trasferiti **118 dei 126 file del frontend storico**; gli 8 esclusi sono file IDE/ignore e vecchi componenti Wi-Fi. Backend e script principali sono presenti. I **sorgenti testuali** dei driver e-ink 6\"/7,8\"/13,3\" sono ora importati, ma i binari nativi, gli asset finali e parte del processo di build richiedono ancora verifica.
 
-## Obiettivo dell'estrazione
+La versione applicativa storica rimane **1.0.26**. Il repository pubblico [`astrolabio-virgostars-updates`](https://github.com/Cesare-ml/astrolabio-virgostars-updates) continua a gestire il feed OTA: **non pubblicare build nel canale stable prima di QA hardware, oldest-field e rollback verificato.**
 
-Questo repository deve diventare la **source of truth** esclusiva per backend, UI, renderer, build, driver, provisioning, documentazione e test Astrolabio. Il sito VirgoStars deve mantenere soltanto l'integrazione commerciale/documentale e link espliciti al prodotto, senza compilarne il firmware o contenere copie del runtime.
+## Sviluppo locale
 
-Il lavoro procede per gate; fino al collaudo e al cutover il repository storico resta la baseline di produzione. Non pubblicare pacchetti sul feed stable e non rimuovere file dal monorepo prima della verifica di equivalenza.
+Per questa fase è necessario il checkout del progetto autonomo [`astrological-charts`](https://github.com/Cesare-ml/astrological-charts) come directory sorella, perché `tsconfig.json` usa temporaneamente il suo `src/public-api.ts`:
 
-## Vincoli inderogabili
+```text
+workspace/
+  astrolabio-virgostars/
+  astrological-charts/
+```
 
-1. Preservare le configurazioni persistenti in `~/.vs-astrolabio/` e lo stato sotto `/opt/vs-astrolabio/shared/`.
-2. Preservare compatibilità dell'updater con il **più vecchio dispositivo supportato** (bridge legacy).
-3. Non modificare host/systemd/sudoers come effetto collaterale di una release applicativa v1.
-4. Mantenere `stable` inattivo finché la build non supera test software, bundle, canary Raspberry Pi, Wi-Fi, RTC, display, update e rollback.
-5. Non usare GitHub Actions per i processi di build/release. Eseguire build e collaudo in ambiente controllato.
+Controlli strutturali offline:
 
-## Roadmap
+```powershell
+node scripts/preflight-standalone.mjs --strict-charts
+node --test tests/import-from-virgo-stars.test.mjs
+```
 
-- [ ] **M1 · Porting dei sorgenti:** backend, frontend, renderer, driver, documentazione, script e asset necessari tracciati nel repository.
-- [ ] **M2 · Autonomia di build:** `package.json`, `angular.json`, asset, lockfile e pacchetti condivisi risolti senza path al monorepo.
-- [ ] **M3 · Parità funzionale:** test safety, build frontend, bundle 6\" e 7,8\"; confronto artefatti e secret scan.
-- [ ] **M4 · QA hardware:** canary + oldest-field + update/rollback, senza distribuire ancora stable.
-- [ ] **M5 · Cutover:** questa repo diventa l'unica fonte dei sorgenti; nel sito restano link/API/integrazioni senza duplicati.
+Il workspace Angular definisce `npm run build` e `npm run test:frontend`; il backend definisce `npm run test:safety` nella sua directory. **Nessuno di questi risultati è attestato** finché non vengono installate le dipendenze, creato il lockfile root e svolte le prove sul checkout isolato.
 
-Per il percorso di estrazione leggere `docs/MIGRATION.md`. Le future modifiche seguono PR piccole con test e rollback esplicito.
+## Organizzazione
+
+- `frontend/` — amministrazione e visualizzazione Angular
+- `backend/` — API, rendering, driver/script Raspberry Pi, test e packaging
+- `public/` — CSS/asset condivisi da ricostruire con manifest verificato
+- `scripts/` — preflight e importazione sicura dal vecchio repository
+- `docs/MIGRATION.md` — stato dettagliato, blocchi e criteri di cutover
+- `docs/astrolabio/` — documentazione di architettura e collaudo ereditata
+
+**Principio:** merged ≠ build riuscita ≠ pacchetto verificato ≠ test su hardware ≠ release pubblicata. Preferire QA locale, non GitHub Actions.
+
+## Pubblicazione open source
+
+Prima di rendere pubblico il repository, consultare [il gate di pubblicazione](docs/OPEN_SOURCE_READINESS.md) e [gli avvisi di terze parti](docs/THIRD_PARTY_NOTICES.md). Nessuna release OTA è autorizzata da questi commit.
+
+## Stampa 3D e microSD preinstallata
+
+- [Carica STL e specifiche hardware](hardware/stl/README.md) — nessuno STL pubblicato finora.
+- [Assemblaggio e distinta materiali](hardware/README.md) — configurazioni ancora da testare.
+- [Guida per distribuire un'immagine `.img.xz` avviabile](docs/BOOTABLE_IMAGE.md) — pipeline descritta, nessuna immagine rilasciata.
+- [Roadmap integrazione Assets/Ephemeris/Charts/Functions](docs/MODULE_INTEGRATIONS.md).
+- [Metadati/checksum per un'immagine candidata](images/README.md) — script locale, non un builder né uno strumento di pubblicazione.
+
+## File grandi (STL e immagine SD)
+
+GitHub Desktop e STL oltre 100 MB: [guida Git LFS](docs/LARGE_FILES_DISTRIBUTION.md). Immagini Raspberry Pi fino a 32 GB: [Cloudflare R2, upload multipart e checksum](docs/LARGE_FILES_DISTRIBUTION.md). Non premere *Commit anyway* per STL non convertiti in LFS.

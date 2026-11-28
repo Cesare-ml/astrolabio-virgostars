@@ -1,0 +1,39 @@
+
+<div class="flex justify-start items-center mb-2 gap-3">
+    <div class="flex">
+        @if(!soloPosizione){
+            <div class="border-r border-gray-300 pr-2">
+                <div id="data" class="capitalize">{{tema.data | date:'E, d MMMM y'}}</div>
+                <div>
+                {{tema.ora}}
+                <span class="gmt text-gray-500">GMT{{ getGMTVal(tema) }}</span>
+                <span class="dst text-gray-500">DST+{{ isDST(tema) ? 1 : 0 }}</span>
+                </div>
+            </div>
+        }
+        <div class="pl-2">
+            @if (
+                tema.posizione && !tema.posizione.usa_posizione_manuale
+                && tema?.posizione?.citta?.citta
+                && tema?.posizione?.citta?.stato
+            ) {
+            <div id="luogo"
+                >{{tema.posizione.citta.citta}}, {{tema.posizione.citta.stato}}
+            </div>
+            } @else if(
+            tema.posizione && tema.posizione.usa_posizione_manuale
+            && tema.posizione.posizione_manuale?.nome
+            ) {
+            <div id="luogo"
+                >{{tema.posizione.posizione_manuale.nome}}
+            </div>
+            }
+            <div class="coord text-xs text-gray-500 whitespace-nowrap">
+                ({{ getDegMinSec(tema.posizione.getLat()) }}
+                {{ tema.posizione.getLat() >= 0 ? 'N' : 'S' }},
+                {{ getDegMinSec(tema.posizione.getLng()) }}
+                {{ tema.posizione.getLng() >= 0 ? 'E' : 'O' }})
+            </div>
+        </div>
+    </div>
+</div>

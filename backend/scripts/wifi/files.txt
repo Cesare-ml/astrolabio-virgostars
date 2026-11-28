@@ -1,0 +1,26 @@
+/etc/astrolabio/network.conf
+/var/lib/astrolabio/network-state.env
+
+/usr/local/bin/astrolabio-net
+
+/usr/local/lib/astrolabio/net/ap-up.sh
+/usr/local/lib/astrolabio/net/status.sh
+/usr/local/bin/astrolabio-net
+
+/etc/systemd/system/astrolabio-hotspot.service
+
+
+
+# Parte "Domani"
+/usr/local/lib/astrolabio/net/test-inet.sh
+/usr/local/lib/astrolabio/net/rollback-ap.sh
+/usr/local/lib/astrolabio/net/sta-up.sh
+
+/usr/local/lib/astrolabio/net/bootstrap.sh
+
+
+# parte domani 2 x node
+/usr/local/lib/astrolabio/net/forget-client.sh 
+
+
+/usr/local/lib/astrolabio/net/factory-reset.sh

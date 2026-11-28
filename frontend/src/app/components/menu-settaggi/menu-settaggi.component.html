@@ -1,0 +1,392 @@
+
+<div class="w-full h-full flex flex-col">
+
+  <!-- Spinner di caricamento -->
+  <div *ngIf="loading" class="flex-1 flex items-center justify-center">
+    <mat-progress-spinner mode="indeterminate" diameter="60"></mat-progress-spinner>
+  </div>
+
+  <!-- Contenuto visibile solo quando i dati sono caricati -->
+  <div *ngIf="!loading" class="flex-1 flex flex-col relative">
+    <div class="flex items-center justify-between px-4 py-2">
+      <span class="text-lg font-semibold">
+        Impostazioni Grafico
+      </span>
+
+      <div class="flex items-center gap-2 text-sm">
+        <mat-icon *ngIf="saving">autorenew</mat-icon>
+        <span *ngIf="saving" class="text-gray-500">Salvataggio…</span>
+
+        <mat-icon *ngIf="!saving && lastSaveOk">check_circle</mat-icon>
+        <span *ngIf="!saving && lastSaveOk" class="text-green-600">Salvato</span>
+
+        <mat-icon *ngIf="!saving && lastSaveOk === false">error</mat-icon>
+        <span *ngIf="!saving && lastSaveOk === false" class="text-red-600">Errore</span>
+      </div>
+    </div>
+
+
+    <mat-tab-group mat-stretch-tabs>
+
+      <mat-tab label="Grafico">
+        <div class="p-4">
+          
+          <div *ngIf="liveClock as clock"
+     class="mb-3 rounded-xl border border-gray-200 bg-gradient-to-b from-white to-gray-50 px-3 py-2.5">
+
+  <div class="flex items-center justify-between gap-3">
+
+    <div class="min-w-0">
+      <div class="text-[10px] uppercase tracking-[0.14em] text-gray-400">
+        {{ clock.utcIso | date:'EEEE d MMMM y':clock.timeZone:'it-IT' }}
+      </div>
+
+      <div class="mt-1 text-[22px] leading-none font-semibold text-gray-900 font-mono">
+        {{ clock.utcIso | date:'HH:mm:ss':clock.timeZone:'it-IT' }}
+      </div>
+    </div>
+
+    <div class="flex flex-col items-end gap-1 shrink-0">
+
+      <div class="rounded-full bg-gray-100 px-2 py-1 text-[10px] font-mono text-gray-500">
+        {{ getUtcOffset(clock.timeZone) }}
+      </div>
+
+      <div class="flex items-center gap-1 text-[10px]"
+           [ngClass]="{
+             'text-emerald-600': clock.syncState === 'synced',
+             'text-amber-500': clock.syncState === 'drift',
+             'text-red-500': clock.syncState === 'error'
+           }">
+
+        <span
+          class="w-2 h-2 rounded-full"
+          [ngClass]="{
+            'bg-emerald-500': clock.syncState === 'synced',
+            'bg-amber-400': clock.syncState === 'drift',
+            'bg-red-500': clock.syncState === 'error'
+          }">
+        </span>
+
+        <span>
+          {{ clock.syncState === 'synced' ? 'orologio sincronizzato' :
+             clock.syncState === 'drift' ? 'leggermente sfasato' :
+             'verificare orario' }}
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+          <div class="bg-gray-100 p-3 py-4 mb-4 border-b">
+
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-gray-600 font-medium text-lg">
+                Posizione transiti
+              </span>
+            </div>
+
+            @if(configs.settaggi?.modalita_adesso_posizione){
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-gray-600 font-normal text-lg">
+                  {{configs.settaggi.modalita_adesso_posizione.citta?.label}}
+                </span>
+              </div>
+            }
+            <pre>{{configs.settaggi?.posizioneDefault | json}}</pre>
+          
+          
+            <button 
+              class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+              (click)="apriModalPosizioneTransiti()"
+            >Cambia Posizione</button>
+
+          </div>
+          
+
+          <!-- Modalita' grafico -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Tipo di grafico</mat-label>
+            <mat-select [(ngModel)]="configs.grafico.modalita"
+              (ngModelChange)="onSettaggiChange()"
+            >
+              <mat-option *ngFor="let m of modalitaGraficoList" [value]="m.id">
+                {{ m.label }}
+              </mat-option>
+            </mat-select>
+
+            <!--<mat-icon matSuffix matTooltip="La domificazione suddivide lo zodiaco in 12 case, ciascuna rappresentante un aspetto della vita.">info</mat-icon>-->
+          </mat-form-field>
+
+          @if(configs.grafico.modalita == 'radix+transiti') {
+            <div class="bg-gray-100 p-3 py-4 border-b mb-4">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-gray-600 font-medium text-lg">
+                  Tema Radix
+                </span>
+              </div>
+              
+              @if(configs.temaUtente.data && configs.temaUtente.ora) {
+
+                @if(configs.temaUtente?.nome){
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-gray-600 font-medium text-lg">
+                      {{configs.temaUtente.nome}}
+                    </span>
+                  </div>
+                }
+
+                <!-- Riferimento -->
+                <app-info-tema
+                  [tema]="configs.temaUtente"
+                ></app-info-tema>
+              
+                <button 
+                  class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+                  (click)="apriModalTemaRadix()"
+                >Cambia tema</button>
+
+              } @else {
+                <button 
+                  class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-100"
+                  (click)="apriModalTemaRadix()"
+                >Aggiungi</button>
+              }
+            </div>
+          }
+
+          <!-- Domificazione -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Domificazione</mat-label>
+            <mat-select [(ngModel)]="configs.settaggi.domificazione_selezionata"
+              (ngModelChange)="onSettaggiChange()"
+            >
+              <mat-option *ngFor="let d of domificazioni" [value]="d[0]">
+                {{ d[1] }}
+              </mat-option>
+            </mat-select>
+
+            <!--<mat-icon matSuffix matTooltip="La domificazione suddivide lo zodiaco in 12 case, ciascuna rappresentante un aspetto della vita.">info</mat-icon>-->
+          </mat-form-field>
+
+          <!-- Skin -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Tema</mat-label>
+            <mat-select [(ngModel)]="configs.settaggi.skin_id"
+              (ngModelChange)="onSettaggiChange()"
+            >
+              <mat-option *ngFor="let s of skins" [value]="s.id">
+                {{ s.label }}
+              </mat-option>
+            </mat-select>
+            <!--<mat-icon matSuffix matTooltip="La domificazione suddivide lo zodiaco in 12 case, ciascuna rappresentante un aspetto della vita.">info</mat-icon>-->
+          </mat-form-field>
+
+          <!-- Intervallo Refresh (update) -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Intervallo Refresh</mat-label>
+            <mat-select [(ngModel)]="configs.grafico.interval_sec"
+              (ngModelChange)="onSettaggiChange()"
+            >
+              <mat-option *ngFor="let int of interval_sec_options" [value]="int.id">
+                {{ int.label }}
+              </mat-option>
+            </mat-select>
+            <!--<mat-icon matSuffix matTooltip="La domificazione suddivide lo zodiaco in 12 case, ciascuna rappresentante un aspetto della vita.">info</mat-icon>-->
+          </mat-form-field>
+
+        </div>
+      </mat-tab>
+
+      <!-- Elementi celesti -->
+      <mat-tab label="Elementi Celesti">
+        <div class="space-y-4">
+          <div class="px-4 py-3 bg-gray-100 flex items-start gap-3 rounded">
+            <p class="text-sm leading-relaxed">
+              <mat-icon class="align-bottom text-center text-gray-500 text-sm">info_outline</mat-icon>
+              In questa sezione puoi scegliere quali <b>elementi celesti</b> visualizzare nel grafico astrologico.  
+              Per ogni pianeta puoi:
+              <br><br>
+
+              • <b>Attivarlo o disattivarlo</b> nel grafico.<br>
+              • Decidere se mostrare gli <b>aspetti</b> che forma con gli altri pianeti.<br>
+              • Impostare l'<b>orbita dell'aspetto</b>, cioè il numero di gradi entro cui l'aspetto è ancora considerato valido.
+
+              <br><br>
+
+              Un’orbita più grande mostra più aspetti;  
+              un’orbita più piccola rende il grafico più preciso e selettivo.
+            </p>
+          </div>
+
+          <div [ngClass]="{'bg-gray-100': !configs.settaggi.transaturnini_se_congiunti}"
+              class="flex flex-row items-center justify-between border-b p-4 rounded">
+            <div class="flex flex-col flex-grow gap-3 mb-2 sm:mb-0">
+
+              <mat-slide-toggle
+                                [(ngModel)]="configs.settaggi.transaturnini_se_congiunti"
+                                (ngModelChange)="onSettaggiChange()">
+
+                <span class="pl-4 font-normal text-lg flex items-center">
+                  Mostra transaturnini sempre quando in congiunzione con un pianeta
+                </span>
+              </mat-slide-toggle>
+            </div>
+          </div>
+          <div *ngFor="let ec of elementiCelesti">
+            
+            @if(!['Tolma','Nike','Eros','Hermes','Nemesi'].includes(ec[0])) {
+              <div class="flex flex-row items-center justify-between border-b p-4 rounded"
+                [ngClass]="{'bg-gray-100': !configs.settaggi.elementi_celesti[ec[0]].att}"
+              >
+                <!-- Colonna sinistra: icona + nome -->
+                <div class="flex flex-col flex-grow gap-3 mb-2 sm:mb-0">
+
+                  <mat-slide-toggle
+                                    [(ngModel)]="configs.settaggi.elementi_celesti[ec[0]].att"
+                                    (ngModelChange)="onSettaggiChange()">
+
+                    <span class="font-medium text-lg flex items-center truncate max-w-[150px]">
+                      <i class="astroi medium mono {{ astroiNomeToCodice(ec[0]) }} mr-2 ml-2"></i>
+                      {{ ec[1].n }}
+                    </span>
+                  </mat-slide-toggle>
+
+                  <mat-slide-toggle
+                                    [(ngModel)]="configs.settaggi.elementi_celesti[ec[0]].aspVerso"
+                                    [disabled]="!configs.settaggi.elementi_celesti[ec[0]].att"
+                                    (ngModelChange)="onSettaggiChange()">
+                    Aspetti
+                  </mat-slide-toggle>
+                </div>
+
+                <!-- Colonna destra: controlli -->
+                <div class="flex flex-col items-center gap-3 w-auto">
+
+                  <mat-form-field id="orbita-pianeta" appearance="outline">
+                    <mat-label>Orbita</mat-label>
+                    <mat-select
+                                [(ngModel)]="configs.settaggi.elementi_celesti[ec[0]].orb"
+                                (ngModelChange)="onSettaggiChange()">
+                      <mat-option *ngFor="let v of valoriOrb" [value]="v">
+                        {{ v }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+            }
+            </div>
+        </div>
+      </mat-tab>
+
+
+
+      <!-- Aspetti -->
+      <mat-tab label="Aspetti">
+        <div class="space-y-4">
+          <div class="px-4 py-3 bg-gray-100 flex items-start gap-3 rounded">
+            <p class="text-sm leading-relaxed">
+              <mat-icon class="align-bottom text-center text-gray-500 text-sm">info_outline</mat-icon>
+              In questa sezione puoi gestire quali <b>aspetti</b> mostrare nel grafico e definire la loro <b>orbita</b>.
+              <br><br>
+
+              • Puoi <b>attivare/disattivare</b> ogni aspetto (congiunzione, trigono, quadratura, ecc.).<br>
+              • Puoi impostare un’<b>orbita specifica per l’aspetto</b> (in gradi).<br>
+              • Se imposti un valore qui, questa orbita <b>ha priorità</b> e <b>sovrascrive</b> in fase di calcolo l’orbita impostata nei pianeti coinvolti nell'aspetto.
+
+              <br><br>
+
+              Se selezioni <b>Nessuno</b>, l’aspetto userà l’orbita definita nella tab <b>Elementi Celesti</b> (orbita del pianeta).
+            </p>
+          </div>
+
+          <div class="px-4">
+            <div *ngFor="let asp of aspetti" class="flex flex-col border rounded-xl p-3 mb-2">
+
+              <div class="flex items-center justify-between">
+                <span class="font-medium">{{ asp[1].n }}</span>
+
+                <mat-slide-toggle labelPosition="before"
+                                  [(ngModel)]="configs.settaggi.aspetti_attivi[asp[0]]"
+                                  (ngModelChange)="onSettaggiChange()"
+                >
+                  Attivo
+                </mat-slide-toggle>
+
+              </div>
+              <div class="flex items-center mt-2">
+                <span class="w-28">Orbita</span>
+
+                <mat-form-field appearance="outline" class="flex-1">
+                  <mat-label>Orbita</mat-label>
+                  <mat-select [(ngModel)]="configs.settaggi.aspetti_orbite[asp[0]]"
+                    (ngModelChange)="onSettaggiChange()"
+                  >
+                    <!-- opzione vuota -->
+                    <mat-option [value]="null">
+                      Nessuno
+                    </mat-option>
+
+                    <mat-option *ngFor="let v of valoriOrb" [value]="v">
+                      {{ v }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+
+    <!-- Footer 
+    <div class="p-4 flex justify-end space-x-2 border-t">
+      <button mat-stroked-button color="warn" (click)="reset()">Reset Default</button>
+    </div>-->
+  </div>
+</div>
+
+
+<!-- Template della dialog Posizione Transiti -->
+
+<ng-template #posizioneTransitiDialog class="">
+  <div class="p-6 py-2">
+    
+    <div class="flex justify-between  mt-3">
+      <h2 class="text-lg font-medium mb-3">Posizione Transiti</h2>
+      <button mat-button (click)="chiudiDialog()">Annulla</button>
+    </div>
+
+    <app-form-dati-tema
+      [soloPosizione]="true"
+      (onSalva)="onPosizioneDialogSalva($event)"
+    ></app-form-dati-tema>
+    <!--
+    <app-form-dati-tema
+      (onCalcola)="onTemaRadixDialogCalcola($event)"
+    ></app-form-dati-tema>-->
+
+  </div>
+</ng-template>
+
+<!-- Template della dialog Tema Radix -->
+<ng-template #temaRadixDialog class="">
+  <div class="p-6 py-2">
+    
+    <div class="flex justify-between  mt-3">
+      <h2 class="text-lg font-medium mb-3">Dati Tema Radix</h2>
+      <button mat-button (click)="chiudiDialog()">Annulla</button>
+    </div>
+    
+    <app-form-dati-tema
+      (onSalva)="onTemaRadixDialogSalva($event)"
+    ></app-form-dati-tema>
+
+  </div>
+</ng-template>

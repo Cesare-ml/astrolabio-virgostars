@@ -1,0 +1,216 @@
+<div class="px-4 py-4 sm:px-6 sm:py-6 space-y-4">
+
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <div class="text-xl font-semibold text-black/80 flex items-center gap-2">
+        <mat-icon class="!text-[22px]">system_update</mat-icon>
+        Aggiornamenti
+      </div>
+      <div class="text-sm text-black/60 mt-1">
+        Versione attuale: <span class="font-semibold text-black/70">{{ currentVersion }}</span>
+      </div>
+    </div>
+
+    <button mat-stroked-button (click)="refreshInfo()" [disabled]="loadingInfo || actionBusy">
+      <mat-icon>refresh</mat-icon>
+      Controlla
+    </button>
+  </div>
+
+  <mat-card *ngIf="feedError">
+    <div class="p-4 space-y-3">
+      <div class="flex items-start gap-3">
+        <mat-icon class="text-amber-700">cloud_off</mat-icon>
+        <div>
+          <div class="font-semibold text-black/80">Controllo online non disponibile</div>
+          <div class="text-sm text-black/60 mt-1">{{ feedError }}</div>
+        </div>
+      </div>
+
+      <div class="text-sm text-black/60">
+        L'Astrolabio continua a funzionare normalmente. Puoi riprovare più tardi oppure usare il caricamento manuale in caso di assistenza.
+      </div>
+
+      <a mat-stroked-button routerLink="/manual-update">
+        <mat-icon>upload_file</mat-icon>
+        Aggiornamento manuale
+      </a>
+    </div>
+  </mat-card>
+
+  <mat-card *ngIf="blockedReason">
+    <div class="p-4 flex items-start gap-3 bg-amber-50">
+      <mat-icon class="text-amber-700">warning</mat-icon>
+      <div>
+        <div class="font-semibold text-amber-900">Serve un aggiornamento ponte</div>
+        <div class="text-sm text-amber-900/80 mt-1">{{ blockedReason }}</div>
+      </div>
+    </div>
+  </mat-card>
+
+  <ng-container *ngIf="info?.ok">
+    <mat-card>
+      <div class="p-4 space-y-2">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-black/80">
+              Ultima versione: <span class="font-bold">{{ latestVersion }}</span>
+            </div>
+            <div class="text-sm text-black/70 truncate" *ngIf="info?.latest?.title">
+              {{ title }}
+            </div>
+            <div class="text-xs text-black/50" *ngIf="publishedAt">
+              Pubblicato: {{ publishedAt }}
+            </div>
+          </div>
+
+          <div class="shrink-0" *ngIf="info?.latest">
+            <span
+              class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"
+              [ngClass]="info?.updateAvailable ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-900 border border-emerald-200'"
+            >
+              <mat-icon class="mr-1">
+                {{ info?.updateAvailable ? 'new_releases' : 'check_circle' }}
+              </mat-icon>
+              {{ info?.updateAvailable ? 'Disponibile' : 'Già aggiornato' }}
+            </span>
+          </div>
+        </div>
+
+        <mat-divider class="!my-3"></mat-divider>
+
+        <div *ngIf="notes.length > 0" class="space-y-1">
+          <div class="text-sm font-semibold text-black/75">Novità</div>
+          <ul class="text-sm text-black/70 list-disc pl-5 space-y-1">
+            <li *ngFor="let n of notes">{{ n }}</li>
+          </ul>
+        </div>
+
+        <div *ngIf="!notes.length" class="text-sm text-black/60">
+          Nessuna nota disponibile.
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card>
+      <div class="p-4 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="text-sm font-semibold text-black/80">
+            Download
+            <span class="text-black/50 font-medium">• {{ downloadPhaseLabel }}</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              mat-flat-button
+              color="primary"
+              (click)="startDownload()"
+              [disabled]="!canStartDownload"
+            >
+              <mat-icon>download</mat-icon>
+              Scarica
+            </button>
+
+            <button
+              mat-stroked-button
+              color="warn"
+              (click)="cancelDownload()"
+              [disabled]="!canCancelDownload"
+            >
+              <mat-icon>close</mat-icon>
+              Annulla
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="download?.phase === 'error'" class="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
+          <div class="font-semibold">Errore download</div>
+          <div class="opacity-80">{{ download?.error || download?.message }}</div>
+        </div>
+
+        <div class="space-y-2">
+          <mat-progress-bar
+            *ngIf="download && (download.phase === 'downloading' || download.phase === 'verifying' || download.phase === 'downloaded')"
+            [mode]="download?.percent != null ? 'determinate' : 'indeterminate'"
+            [value]="downloadPercent"
+          ></mat-progress-bar>
+
+          <div class="text-sm text-black/70 flex flex-wrap gap-x-6 gap-y-1">
+            <div>
+              <span class="font-semibold">Scaricati:</span>
+              {{ downloadedLabel }} <span class="text-black/40">/</span> {{ totalLabel }}
+              <span *ngIf="download?.percent != null" class="text-black/50">({{ download?.percent }}%)</span>
+            </div>
+
+            <div><span class="font-semibold">Velocità:</span> {{ speedLabel }}</div>
+            <div><span class="font-semibold">ETA:</span> {{ etaLabel }}</div>
+          </div>
+
+          <div class="text-xs text-black/50" *ngIf="download?.message">
+            {{ download?.message }}
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button
+            mat-flat-button
+            color="accent"
+            (click)="install()"
+            [disabled]="!canInstall"
+          >
+            <mat-icon>system_update_alt</mat-icon>
+            Installa
+          </button>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card>
+      <div class="p-4 space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <div class="text-sm font-semibold text-black/80">Installazione</div>
+
+          <span
+            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border"
+            [ngClass]="
+              installState === 'ok' ? 'bg-emerald-100 text-emerald-900 border-emerald-200' :
+              installState === 'error' ? 'bg-rose-100 text-rose-900 border-rose-200' :
+              installState === 'running' ? 'bg-amber-100 text-amber-900 border-amber-200' :
+              'bg-slate-100 text-slate-700 border-slate-200'
+            "
+          >
+            <mat-icon class="mr-1">
+              {{
+                installState === 'ok' ? 'check_circle' :
+                installState === 'error' ? 'error' :
+                installState === 'running' ? 'hourglass_top' :
+                'info'
+              }}
+            </mat-icon>
+            {{
+              installState === 'ok' ? 'Completata' :
+              installState === 'error' ? 'Errore' :
+              installState === 'running' ? 'In corso' :
+              'In attesa'
+            }}
+          </span>
+        </div>
+
+        <div class="text-sm text-black/70">
+          {{ installMessage || 'Nessuna installazione in corso.' }}
+        </div>
+
+        <div class="text-xs text-black/40" *ngIf="installRaw?.ts">
+          Aggiornato: {{ installRaw.ts }}
+        </div>
+      </div>
+    </mat-card>
+  </ng-container>
+
+  <div class="pt-2 text-center">
+    <a routerLink="/manual-update" class="text-sm text-black/50 underline underline-offset-2">
+      Aggiornamento manuale / assistenza
+    </a>
+  </div>
+
+</div>

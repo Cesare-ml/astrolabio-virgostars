@@ -1,0 +1,236 @@
+<div class="space-y-4">
+
+  <!-- INFO -->
+  <mat-card class="rounded-2xl shadow-sm border border-black/5" *ngIf="!validationOk">
+    <div class="p-4 space-y-3">
+      <div class="flex items-center gap-2">
+        <mat-icon>system_update_alt</mat-icon>
+        <div class="text-base font-semibold">Aggiornamento</div>
+      </div>
+
+      <div class="text-sm text-black/70 leading-relaxed">
+        Carica un pacchetto di aggiornamento compatibile con questo Astrolabio.
+        Il dispositivo verificherà il pacchetto prima di consentire l’installazione.
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        <div>
+          <div class="text-black/50">Versione attuale</div>
+          <div class="font-semibold text-black/80">{{ currentVersion }}</div>
+        </div>
+
+        <div>
+          <div class="text-black/50">Modello dispositivo</div>
+          <div class="font-semibold text-black/80">{{ info?.device?.model || '—' }}</div>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- FILE SELECTION -->
+  <mat-card class="rounded-2xl shadow-sm border border-black/5" *ngIf="!validationOk">
+    <div class="p-4 space-y-4">
+      <div class="text-sm font-semibold text-black/80">Seleziona pacchetto</div>
+
+      <input
+        #fileInput
+        type="file"
+        class="hidden"
+        accept=".tar.gz,.tgz,application/gzip,application/x-gzip"
+        (change)="onFileSelected($event)"
+      />
+
+      <div class="flex flex-wrap gap-2">
+        <button mat-raised-button color="primary" type="button" (click)="fileInput.click()" [disabled]="actionBusy || uploading">
+          <mat-icon>upload_file</mat-icon>
+          Seleziona file
+        </button>
+
+        <button mat-stroked-button type="button" (click)="resetSelectedFile()" [disabled]="actionBusy || uploading">
+          <mat-icon>close</mat-icon>
+          Rimuovi
+        </button>
+
+        <button mat-flat-button color="accent" type="button" (click)="uploadAndValidate()" [disabled]="!canUploadAndValidate">
+          <mat-icon>verified</mat-icon>
+          Carica e verifica
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        <div>
+          <div class="text-black/50">File selezionato</div>
+          <div class="font-semibold text-black/80 break-all">{{ selectedFileName || '—' }}</div>
+        </div>
+
+        <div>
+          <div class="text-black/50">Dimensione</div>
+          <div class="font-semibold text-black/80">{{ selectedFileSizeLabel }}</div>
+        </div>
+      </div>
+
+      <div *ngIf="uploading" class="space-y-2">
+        <mat-progress-bar
+          [mode]="uploadPercent !== null ? 'determinate' : 'indeterminate'"
+          [value]="uploadPercent || 0"
+        ></mat-progress-bar>
+
+        <div class="text-sm text-black/60">
+          <ng-container *ngIf="uploadPercent !== null; else uploadingText">
+            Caricamento in corso... {{ uploadPercent }}%
+          </ng-container>
+          <ng-template #uploadingText>Caricamento in corso...</ng-template>
+        </div>
+      </div>
+
+      <div *ngIf="uploadError" class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
+        {{ uploadError }}
+      </div>
+
+      <div *ngIf="validationTried && validationMessage"
+           class="text-sm rounded-xl p-3 border"
+           [ngClass]="validationOk ? 'text-emerald-800 bg-emerald-50 border-emerald-200' : 'text-red-700 bg-red-50 border-red-200'">
+        {{ validationMessage }}
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- PACKAGE DETAILS -->
+  <mat-card *ngIf="validationOk && packageInfo" class="rounded-2xl shadow-sm border border-black/5">
+    <div class="p-4 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="text-base font-semibold">Pacchetto verificato</div>
+
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200">
+          <mat-icon class="mr-1">verified</mat-icon>
+          Valido
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div>
+          <div class="text-black/50">Versione pacchetto</div>
+          <div class="font-semibold text-black/80">{{ packageInfo?.version || '—' }}</div>
+        </div>
+
+        <div>
+          <div class="text-black/50">Compatibilità</div>
+          <div class="font-semibold text-black/80">{{ packageInfo?.model || '—' }}</div>
+        </div>
+
+        <div *ngIf="packageInfo?.title">
+          <div class="text-black/50">Titolo</div>
+          <div class="font-semibold text-black/80">{{ packageInfo?.title }}</div>
+        </div>
+
+        <div *ngIf="packageInfo?.publishedAt">
+          <div class="text-black/50">Pubblicato</div>
+          <div class="font-semibold text-black/80">{{ packageInfo?.publishedAt }}</div>
+        </div>
+
+        <div *ngIf="packageInfo?.estimatedInstallMinutes != null">
+          <div class="text-black/50">Tempo stimato</div>
+          <div class="font-semibold text-black/80">
+            circa {{ packageInfo?.estimatedInstallMinutes }} min
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="packageInfo?.notes?.length" class="space-y-2">
+        <div class="text-sm font-semibold text-black/80">Novità</div>
+        <ul class="list-disc pl-5 space-y-1 text-sm text-black/70">
+          <li *ngFor="let note of packageInfo?.notes">{{ note }}</li>
+        </ul>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="space-y-3">
+        <div class="text-sm text-black/70 leading-relaxed">
+          Il pacchetto è stato verificato correttamente.
+          Procedendo, l’Astrolabio installerà l’aggiornamento e potrebbe riavviarsi automaticamente.
+          Durante il processo l’interfaccia potrebbe temporaneamente non essere raggiungibile.
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button mat-raised-button color="primary" type="button" (click)="install()" [disabled]="!canInstall">
+            <mat-icon>system_update_alt</mat-icon>
+            Installa
+          </button>
+
+          <button mat-stroked-button type="button" (click)="resetSelectedFile()" [disabled]="installState === 'running'">
+            <mat-icon>upload_file</mat-icon>
+            Cambia pacchetto
+          </button>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- INSTALL STATUS -->
+  <mat-card class="rounded-2xl shadow-sm border border-black/5" *ngIf="installState !== 'idle'">
+    <div class="p-4 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="text-sm font-semibold text-black/80">Stato aggiornamento</div>
+
+        <span
+          class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border"
+          [ngClass]="
+            installState === 'ok' ? 'bg-emerald-100 text-emerald-900 border-emerald-200' :
+            installState === 'error' ? 'bg-rose-100 text-rose-900 border-rose-200' :
+            installState === 'running' ? 'bg-amber-100 text-amber-900 border-amber-200' :
+            'bg-slate-100 text-slate-700 border-slate-200'
+          "
+        >
+          <mat-icon class="mr-1">
+            {{
+              installState === 'ok' ? 'check_circle' :
+              installState === 'error' ? 'error' :
+              installState === 'running' ? 'hourglass_top' :
+              'info'
+            }}
+          </mat-icon>
+          {{
+            installState === 'ok' ? 'Completato' :
+            installState === 'error' ? 'Errore' :
+            installState === 'running' ? 'Aggiornamento in corso' :
+            'In attesa'
+          }}
+        </span>
+      </div>
+
+      <div *ngIf="installState !== 'idle'" class="space-y-2">
+        <mat-progress-bar
+          mode="determinate"
+          [value]="installProgress"
+        ></mat-progress-bar>
+
+        <div class="flex items-center justify-between text-sm">
+          <div class="font-semibold text-black/80">{{ installPhaseLabel }}</div>
+          <div class="text-black/50">{{ installProgress }}%</div>
+        </div>
+      </div>
+
+      <div class="text-sm text-black/70">
+        {{
+          installState === 'idle'
+            ? 'Nessuna installazione in corso.'
+            : installMessage
+        }}
+      </div>
+
+      <div
+        *ngIf="installWarning"
+        class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3"
+      >
+        <div class="font-semibold">Attenzione</div>
+        <div class="opacity-90">{{ installWarning }}</div>
+      </div>
+
+      <div class="text-xs text-black/40" *ngIf="installRaw?.ts">
+        Aggiornato: {{ installRaw.ts }}
+      </div>
+    </div>
+  </mat-card>
+
+</div>

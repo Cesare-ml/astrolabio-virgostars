@@ -1,0 +1,1036 @@
+/*****************************************************
+ * project imports
+ *****************************************************/
+//@import variables
+//@import mixins
+//@import _include-media
+/*****************************************************
+ * styles
+ *****************************************************/
+
+
+
+.ui-wrapper
+  position: absolute
+  *
+    z-index: 10
+    font-family: Roboto
+    color: white
+    font-weight: 400
+
+.ng-select
+  .ng-select-container
+    height: 100%
+    background: #fafafa
+    border-color: #b3b2b2 #ccc #d9d9d9
+    .ng-value-container
+      height: 100%
+      align-items: center
+      padding-left: 10px
+      .ng-placeholder
+        width: 100%
+      .ng-input
+        height: 100%
+        input
+          height: 100%
+
+.opzioni-container
+  position: relative
+  z-index: 2
+  &.left-container
+    .opzioni
+      margin-top: 30px
+  &.right-container
+    .opzioni
+      ul
+        float: right
+  .opzioni
+    margin-top: 60px
+    float: right
+
+    #data-luogo-info
+      padding-top: 15px
+
+    ul.bottoni
+      list-style: none
+      padding: 0
+      margin: 0
+      max-width: 155px
+
+      li:not(.spazio)
+        cursor: pointer
+        background: #4c403b
+        color: #ccc
+        border-radius: 2px
+
+        &.selezionato
+          background: #17a2b8
+          color: white
+
+        &.disattivato
+          background: #2e2621 !important
+          opacity: 0.3
+          cursor: not-allowed
+
+        &#settaggi
+          background: transparent!important
+          border: 0
+          padding: 0 15px
+          margin-bottom: 10px
+          font-size: 18px
+          text-transform: uppercase
+          font-weight: 100
+
+        &#settaggi>ul>li, &#settaggi>ul>li>ul>li
+          width: 200px
+        &#rivoluzioni
+          ul.testuale
+            left: 100%
+            right: inherit
+            padding-left: 5px
+
+      ul.testuale
+        display: none
+        left: inherit
+        top: 0
+        position: absolute
+        list-style: none
+        padding: 0
+
+      &#bottoni-gruppo-l1
+        li.selezionato, li:active
+          background: var(--orange)
+          background-image: linear-gradient(206deg, #dc3545d4, transparent)
+        li:not(.spazio):hover
+          background-image: linear-gradient(206deg, #dc3545d4, transparent)
+        li:not(.spazio)
+          border-color: var(--orange)
+
+        ul.testuale
+          left: 100%
+          right: inherit
+          padding-left: 4px
+
+      &#bottoni-gruppo-l2
+        li.selezionato, li:active
+          background: var(--blue)
+          background-image: linear-gradient(166deg, #9829ffeb, transparent)
+        li:not(.spazio):hover
+          background-image: linear-gradient(166deg, #9829ffeb, transparent)
+        li:not(.spazio)
+          border-color: var(--blue)
+
+        &>li>ul>li>ul>li
+          height: 36px
+          padding: 4px 18px
+
+      #aspetti,#aspetti-verso,#orbite,#elementi-celesti
+        >ul
+          max-height: 85vh
+          width: 100vw
+          overflow-y: auto
+          overflow-x: visible
+          >li
+            width: 210px
+
+      #domificazioni>ul
+        top: -100px
+      #aspetti>ul
+        top: -500px
+      #aspetti-verso>ul
+        top: -700px
+      #orbite>ul
+        top: -700px
+      #elementi-celesti>ul
+        top: -700px
+      #orbite-aspetti>ul
+        top: -620px
+
+      #chakram>ul
+        bottom: 0
+        top: inherit
+
+      &#bottoni-gruppo-r1
+        li.selezionato, li:active
+          //background: var(#17a2b8)
+          background-image: linear-gradient(26deg, #ccff12a8, transparent)
+          color: #131316
+        li:not(.spazio):hover
+          background-image: linear-gradient(26deg, #28a745, transparent)
+        li:not(.spazio)
+          border-color: #17a2b8
+
+      li:not(.spazio)
+        position: relative
+        padding: 6px 20px
+        margin-bottom: 2px
+
+        &>.testuale
+          right: 100%
+
+        &:hover:not(#ascendenze):not(#sinodi-radix):not(#lunazioni-ermetiche):not(#astrologia-oraria), &:active, &.selezionato:not(#tema-account):not(#rivoluzioni):not(#effemeridi)
+          color: white
+          border-color: white
+          >ul
+            display: block!important
+          >ul.assi
+            display: flex!important
+          >ul.selettore-valore-numerico
+            display: flex!important
+
+        ul.sub-menu
+          display: none
+          list-style: none
+          padding: 0
+          position: absolute
+          left: 100%
+          padding-left: 5px
+          padding-right: 5px
+          top: 0
+
+          li
+            ul.sub-menu
+              max-height: 70vh
+              width: 100vw
+              overflow-y: auto
+              overflow-x: visible
+
+        &:not(:hover) ul.selettore-valore-numerico li:not(.selezionato)
+          display: none
+
+        ul.selettore-valore-numerico
+          display: flex
+          padding: 0
+          list-style: none
+          position: absolute
+          left: 100%
+          padding-left: 5px
+          top: 0
+          li
+            margin-right: 5px
+            padding: 5px 15px
+
+        ul
+          li.loading
+            display: flex
+            align-content: center
+            justify-content: center
+            align-items: center
+            height: 45px
+            width: 45px
+
+        ul.elementi-celesti, ul.chakram
+          display: none
+          position: absolute
+          right: 100%
+          padding: 0 5px 0 0
+          list-style: none
+          top: 0
+          >li
+            padding: 0
+            i
+              display: block
+              height: 40px
+              width: 40px
+              margin: 3px
+              background-size: contain!important
+              background-repeat: no-repeat!important
+              background-position: center!important
+              margin: 0 auto
+            &.testo
+              text-align: center
+              text-transform: uppercase
+              padding: 10px
+
+            >ul.assi
+              display: none
+              padding: 0
+              list-style: none
+              position: absolute
+              right: 100%
+              top: 0
+              padding-right: 5px
+
+              >li
+                margin: 0
+                padding: 0px 10px
+
+        &#antisci,&#rivoluzioni,&#sinodi-lunari,&#kleros
+          ul
+            display: none
+            right: 100%
+            left: inherit
+            top: 0
+            position: absolute
+            list-style: none
+            padding: 0
+            padding-right: 8px
+
+          li
+            text-align: center
+            .inner-button
+
+        &#ascendenze
+          ul
+            li
+              ul
+                li
+                  margin-left: 2px
+
+        &#dodecatemori
+          padding: 0
+          .inner-button
+            padding: 10px 20px
+          &.attivo
+            ul
+              display: block
+
+        &#transiti-sinodici
+          >ul
+            position: absolute
+            left: 100%
+            top: 0
+            padding: 0
+        &#defletti-su-casa
+          ul.assi-case, ul.case
+            display: none
+            position: absolute
+            list-style: none
+            right: 100%
+            padding: 0
+            padding-right: 10px
+            top: 0px
+            li
+              text-align: center
+              padding: 2px 2px
+              color: white
+              font-weight: 600
+              i
+                display: block
+                height: 14px
+                width: 20px
+                margin: 9px
+                background-size: contain!important
+                background-repeat: no-repeat!important
+                background-position: center!important
+
+          &#defletti-su-casa
+            >ul
+              top: -116px
+
+          ul.elementi-celesti
+            padding-right: 71px
+            top: -250px
+
+
+        &#parti-arabe
+          >ul
+            display: none
+            right: 100%
+            left: inherit
+            top: 0
+            position: absolute
+            list-style: none
+            padding: 0
+            padding-right: 8px
+
+          .essenziali, .abumashar
+            ul
+              position: absolute
+              right: 100%
+              list-style: none
+              padding: 0
+              padding-right: 8px
+              top: 0
+
+            ul.formule
+              transform: translateY(-50%)
+              >li
+                text-align: left
+                padding: 5px 13px
+                width: 150px
+                font-weight: 400
+                .nome
+                  font-size: 14px
+                .descrizione
+                  opacity: 0.8
+                  font-size: 9px
+
+          .essenziali
+            ul.formule
+              //top: //-270px
+              top: 0
+
+          .abumashar
+            ul.case
+              display: none
+              position: absolute
+              list-style: none
+              right: 100%
+              padding: 0
+              padding-right: 10px
+              top: 50px
+              transform: translateY(-50%)
+              >li
+                text-align: center
+                padding: 2px 2px
+                color: white
+                font-weight: 600
+                >div>i
+                  display: block
+                  height: 14px
+                  width: 20px
+                  margin: 9px
+                  background-size: contain!important
+                  background-repeat: no-repeat!important
+                  background-position: center!important
+
+                ul.formule
+                  top: 0px
+
+          .crea
+            ul.assi-case
+              display: none
+              position: absolute
+              list-style: none
+              right: 100%
+              padding: 0
+              padding-right: 10px
+              top: 0px
+              transform: translateY(-50%)
+              li
+                text-align: center
+                padding: 2px 2px
+                color: white
+                font-weight: 600
+                i
+                  display: block
+                  height: 14px
+                  width: 20px
+                  margin: 9px
+                  background-size: contain!important
+                  background-repeat: no-repeat!important
+                  background-position: center!important
+
+            ul.elementi-celesti
+              display: none
+              transform: translateY(-50%)
+              right: calc(100% + 52px)
+            &.selezionato
+              ul.assi-case, ul.elementi-celesti
+                display: block
+
+      li.spazio
+        padding-top: 30px
+
+      li.disabled
+        background: #1e1e1e!important
+        border-color: #1f1a17!important
+        color: #5c5c5c!important
+        &:not(.spazio):hover>ul
+          display: none!important
+
+#elementi-opzioni
+  #mostra-dodecatemori
+    border: 2px solid #666
+    background: #444
+    position: absolute
+    bottom: 100px
+    left: 50%
+    transform: translateX(-400px)
+    font-size: 13px
+
+#focus-aspetti
+  position: absolute
+  left: calc(50% + 175px)
+  bottom: 0
+  transform: translateX(-50%)
+  opacity: 1
+  &:hover, &.selezionato
+    background: var(--red)
+    color: white
+
+#correzione-tema
+  position: absolute
+  left: 50%
+  bottom: 0
+  transform: translateX(-50%)
+  opacity: 1
+  &:hover, &.selezionato
+    background: var(--red)
+    color: white
+
+#mostra-info-pianeti
+  position: absolute
+  left: calc(50% - 195px)
+  bottom: 0
+  transform: translateX(-50%)
+  opacity: 1
+  &:hover, &.selezionato
+    background: var(--red)
+    color: white
+
+@keyframes background-lampeggio
+  0%
+    background: #4c403c
+  50%
+    background: #7a5b50
+  100%
+    background: #4c403c
+
+#lunazioni-ermetiche-layer
+  .wrapper
+    position: absolute
+    bottom: 301px
+    top: inherit
+    z-index: 5
+    text-align: center
+    i
+      display: inline-block
+      width: 33px
+      height: 33px
+      background-size: contain
+      background-repeat: no-repeat
+      background-position: center
+    .head
+      padding: 5px 10px
+    .content
+      //border: 1px solid white
+      //padding: 10px 10px
+      background: #333
+      ul
+        list-style: none
+        display: flex
+        flex-direction: column
+        padding: 0
+        margin: 0
+        li
+          padding: 3px 0
+          width: 125px
+          border-bottom: 1px solid #000
+          cursor: pointer
+          opacity: 1
+          &:hover
+            background: #ffffff52
+
+  &.layer-destra
+    .wrapper
+      right: 160px
+      .content
+        .prima-della-nascita
+          border-color: #c0f6ff
+          background: #c0f6ff
+          background-image: linear-gradient(206deg, #ecfcff, transparent)
+          ul li.selezionato
+            background: #a2e1ff
+
+        .dopo-della-nascita
+          border-color: orange
+          background: orange
+          background-image: linear-gradient(206deg, #dc3545d4, transparent)
+          ul li.selezionato
+            background: #dc3545d4
+
+        .nascita
+          .b-text
+            background: #dc3545d4
+  &.layer-sinistra
+    .wrapper
+      left: 200px
+      .content
+        border-color: orange
+        background: orange
+        background-image: linear-gradient(206deg, #dc3545d4, transparent)
+
+#astrologia-oraria-layer
+  position: absolute
+  right: 0
+  top: 0
+  max-width: 330px
+  z-index: 0
+  margin-top: 100px
+  margin-right: 10px
+
+  display: flex
+  flex-direction: column
+  align-items: center
+
+  .wrapper
+    i
+      width: 40px
+      height: 40px
+      display: block
+      background-size: contain
+      background-repeat: no-repeat
+      background-position: center
+
+  #opzioni-astrologia-oraria.wrapper
+    .salva
+      display: flex
+      flex-direction: column
+      align-items: center
+      padding-bottom: 30px
+      .nome
+        margin: 0 0 5px 0
+      .btn
+        background: #4c403b
+        color: white
+    .elementi-celesti
+      max-width: 250px
+      ul
+        display: flex
+        padding: 0 5px 0 0
+        margin: 0
+        list-style: none
+        flex-wrap: wrap
+        justify-content: center
+        >li
+          cursor: pointer
+          background: #4c403b
+          padding: 2px 4px
+          margin: 1px 1px
+          i
+            display: block
+            height: 40px
+            width: 40px
+            margin: 3px
+            background-size: contain!important
+            background-repeat: no-repeat!important
+            background-position: center!important
+            margin: 0 auto
+          &.selezionato, &:active
+            background-image: linear-gradient(26deg, #28a745, transparent)
+            color: #131316
+          &:not(.spazio):hover
+            background: var(#17a2b8)
+            background-image: linear-gradient(26deg, #ccff12a8, transparent)
+
+  #tabella-astrologia-oraria.wrapper
+    margin-top: 20px
+    display: inline-block
+    background: #4c403b
+    .head
+      padding: 15px 10px 5px
+      display: flex
+      justify-content: center
+    .loading
+      text-align: center
+    .footer
+      .btn
+    .content
+      padding: 10px 10px
+      ul
+        overflow-y: scroll
+        max-height: calc(100vh - 450px)
+        list-style: none
+        display: flex
+        flex-direction: column
+        padding: 0
+        margin: 0
+        li
+          display: flex
+          flex-wrap: nowrap
+          flex-direction: row
+          align-items: center
+          justify-content: flex-end
+          .data
+            margin-right: 17px
+          .el-celeste
+            display: flex
+            .valore
+              padding: 1px 2px
+            .radix
+              border-color: orange
+              background: orange
+              background-image: linear-gradient(206deg, #dc3545d4, transparent)
+            .transito
+              border-color: #c0f6ff
+              background: #c0f6ff
+              background-image: linear-gradient(206deg, #ecfcff, transparent)
+
+#menu-sinistra-layer2
+  left: 0
+  width: 300px
+  .bottone-chiusura
+    color: white
+    display: inline-block
+    padding: 5px 15px
+    cursor: pointer
+    border-top-right-radius: 10px
+    background: #4c403c
+    animation: background-lampeggio 2s linear
+    animation-iteration-count: infinite
+    animation-play-state: running
+
+  .menu-wrapper
+    display: flex
+    flex-direction: column
+    align-items: center
+    text-align: left
+    padding: 20px 0
+    border-radius: 37px
+    border-top-left-radius: 0
+    border-bottom-left-radius: 0
+    background: #302825
+    h3
+      margin-bottom: 20px
+
+    .anno-box
+      width: 100%
+      padding: 0 40px
+      input
+        width: 100%
+        height: 37px
+        margin-top: 3px
+        border-radius: 4px
+        border: 0
+        padding: 0 10px
+
+    .luogo-box
+      padding: 0 20px
+
+#menu-destra-layer2
+  right: 0
+  width: 300px
+  .menu-wrapper
+    display: flex
+    flex-direction: column
+    align-items: center
+
+    padding: 20px 0
+    border-radius: 37px
+    border-top-right-radius: 0
+    border-bottom-right-radius: 0
+    background: #302825
+
+    h3
+      margin-bottom: 25px
+
+    .luogo-box
+      padding: 20px
+
+  .bottone-chiusura
+    text-align: center
+    padding: 10px 20px
+    opacity: 0.6
+    cursor: pointer
+
+#menu-sinistra-layer2, #menu-destra-layer2
+  position: absolute
+  z-index: 2
+  top: 0
+  height: 100%
+  background: #1f1a17
+  padding: 60px 0px 0 0
+  .menu-wrapper
+    .luogo-box
+      .header
+        text-align: center
+        h2
+          font-size: 16px
+          margin-bottom: 0
+          span
+            display: block
+
+      .menu-inner-wrapper
+        padding: 14px 20px
+
+        #checkbox-usa-posizione-manuale
+          font-size: 16px
+          width: 100%
+          input
+            cursor: pointer
+            width: auto
+          label
+            display: inline
+            margin-left: 5px
+
+        .posizione-per-citta
+          .stato
+          .citta
+        .posizione-manuale
+          .longitude
+          .latitudine
+          .timezone
+        label
+          display: block
+          cursor: pointer
+          margin-bottom: 3px
+          margin-top: 7px
+        input, select
+          width: 100%
+          border-radius: 3px
+          padding: 6px
+          font-size: 14px
+          color: black
+          border: 0
+
+    .passi-di-movimento-box
+      width: 230px
+      //border: 1px solid
+      text-align: center
+      padding-top: 15px
+
+      .nav
+        display: flex
+        align-items: center
+        justify-content: center
+        align-content: center
+        .indietro,.avanti
+          flex-grow: 1
+          padding: 10px 0
+          color: white
+          cursor: pointer
+          box-shadow: inset -2px -3px 5px 0px #35333380
+        .indietro
+          background: #009688
+          border-top-left-radius: 2px
+          &:hover
+            //background: #f3407d
+          &:active
+            background: #00796d
+        .avanti
+          background: #e91e63
+          border-left: 1px solid #1c3d3a
+          //box-shadow: inset 2px -3px 5px 0px #35333380
+          border-top-right-radius: 2px
+          &:hover
+            //background: #04b6a5
+          &:active
+            background: #c80d4d
+      .box
+        display: flex
+        align-items: center
+        justify-content: center
+        align-content: center
+        border: 1px solid #4c403a
+        background: #4c403b
+        .inner-tempo
+          flex-grow: 1
+
+          .mins>div,.ore>div,.giorni>div
+            flex-grow: 1
+            padding: 5px 8px
+            border: 1px solid #231c19
+            border-left: 0
+            border-top: 0
+            cursor: pointer
+
+            &:hover
+              background: #685852
+
+            &.attivo
+              background: #fb7e2a
+              color: #fff
+              box-shadow: inset -2px -3px 5px 0px #00000042
+
+          .mins
+            display: flex
+            align-items: center
+            justify-content: center
+            align-content: center
+            &>div
+          .ore
+            display: flex
+            align-items: center
+            justify-content: center
+            align-content: center
+            &>div
+          .giorni
+            display: flex
+            align-items: center
+            justify-content: center
+            align-content: center
+            &>div
+              border-bottom: 0
+
+        .label
+          flex-grow: 1
+          align-self: flex-start
+          padding: 5px 0px
+          display: flex
+          align-content: space-between
+          flex-direction: column
+          justify-content: space-between
+          height: 100%
+          background: #3d332f
+          text-align: left
+
+          .min
+            padding: 0px 0 5px
+          .ore
+            padding: 5px 0
+            border-top: 1px solid #231c19
+          .giorni
+            padding: 5px 0 0
+            border-top: 1px solid #231c19
+          .min,.ore,.giorni
+            padding-left: 7px
+
+          & *:first-child.giorni
+            padding-top: 0
+            padding-bottom: 0
+            border: 0
+
+      .usa-data-ora-correnti
+        .button
+          background: #4c403c
+          padding: 6px
+          border-top: 1px solid #231c19
+          cursor: pointer
+          &:hover
+            background: #685852
+
+    .dataora-box
+      display: flex
+      //flex-direction: column
+      align-items: center
+      //border: 1px solid white
+
+
+      .data, .orario
+        display: flex
+        justify-content: center
+        align-items: center
+        .giorno, .mese, .anno, .ora, .minuto
+          //margin: 0 2px
+          width: 40px
+        .anno
+          width: 66px
+        input
+          width: 100%
+          text-align: center
+          padding: 0
+          border: 0
+          background: transparent
+          color: white
+          font-size: 20px
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button
+          -webkit-appearance: none
+
+        .aggiungi
+          //background: #009688
+
+        .sottrai
+          //background: #e91e63
+
+        .aggiungi, .sottrai
+          position: relative
+          width: 100%
+          height: 22px
+          cursor: pointer
+
+          &::after
+            position: absolute
+            content: " "
+            top: 50%
+            left: 50%
+            transform: translate(-50%,-50%)
+            width: 0
+            height: 0
+            border-left: 10px solid transparent
+            border-right: 10px solid transparent
+
+        .aggiungi::after
+          border-bottom: 14px solid #e91e63
+
+        .sottrai::after
+          border-top: 14px solid #009688
+
+    .bottoni-box
+      width: 100%
+      padding: 7px 18px
+      text-align: center
+      .bottone
+        cursor: pointer
+        text-align: center
+        font-size: 18px
+        margin-bottom: 5px
+        padding: 7px 0
+        background: #4c403b
+        border-radius: 2px
+
+        &:hover
+          background: #f97e38
+
+        &.selezionato
+          background: #f97e38
+
+.bottone-secondario
+  box-shadow: inset -2px 0px 6px 1px rgba(0, 0, 0, 0.45)
+  border-radius: 2px
+  opacity: 0.6
+  cursor: pointer
+  font-weight: 400
+  padding: 9px 20px
+  background: #4c3d3d
+  &.selezionato
+    background: white
+    color: #111
+
+
+.light-theme
+  #elementi-opzioni #mostra-dodecatemori
+    border-color: 2px solid #c8bbbb
+    background: #dcd9d9
+
+  .opzioni-container
+    .opzioni
+      ul.bottoni
+        li:not(.spazio)
+          background: #e4dedb
+          color: #4c4949
+
+          &#parti-arabe .crea ul.assi-case li
+            color: black
+
+        li.disabled
+          background: #ededed !important
+          border-color: #ffffff !important
+          color: #b7b7b7 !important
+
+        &#bottoni-gruppo-r1
+          li.selezionato, li:active
+            background: linear-gradient(26deg, #ccff12a8, #17a2b8)
+
+  .bottone-secondario
+    background: #cbbcbc
+    box-shadow: inset -2px 0px 6px 1px rgb(255 255 255 / 45%)
+
+  #menu-sinistra-layer2
+    .bottone-chiusura
+      background: #e7dbdb!important
+      color: #555
+  #menu-destra-layer2
+    .bottone-chiusura
+      //background: #e7dbdb!important
+      color: #555
+  #menu-sinistra-layer2, #menu-destra-layer2
+    background: #fafafa
+
+    .menu-wrapper
+      background: #f0e6e2
+      .dataora-box
+        .data, .orario
+          input
+            color: black
+
+      .passi-di-movimento-box
+        .box
+          border-color: #ffd9c9
+          background: #e6d0c7
+          .inner-tempo
+            .mins>div,.ore>div,.giorni>div
+              border-color: #c3b5ae
+              &:hover
+                background: #ddb5a6
+          .label
+            background: #cfbbb3
+            &.ore, &.giorni
+              border-color: #c3b5ae
+
+      .bottoni-box
+        .bottone
+          background: #ecd4ca

@@ -1,0 +1,58 @@
+<div class="relative w-full" 
+  [ngClass]="{'mb-4': isMobile}"
+>
+
+
+  <div [ngClass]="{'flex': !isMobile}">
+  <!--
+    <div class="flex-grow-1">
+
+      <div class="flex justify-center items-center bg-gray-50 relative"
+        [ngClass]="{'w-[80vh] max-w-[40vw]': !isMobile}"
+      >
+        @if(opzioni.settaggi) {
+          <select
+            class="skin-select"
+            [(ngModel)]="opzioni.settaggi.skin_id"
+            (change)="onSkinSelect($event.target.value)"
+          >
+            <option *ngFor="let skin of skins" [value]="skin.id">
+              {{ skin.label }}
+            </option>
+          </select>
+        }
+        <grafico-render
+          [temaRender]="lavagna.temaRenderRadix"
+          [temaRenderTransiti]="lavagna.temaRenderTransiti"
+          [temaRenderSinastria]="lavagna.temaRenderSinastria"
+          [graficoInUso]="'carta-astrale'"
+          [opzioni]="opzioni"
+        ></grafico-render>
+        
+        @if(initLoading) {
+          <div class="init-loading w-100 h-100 bg-[#ffffffaa] left-0 top-0 absolute flex justify-center items-center">
+            <mat-progress-spinner mode="indeterminate" diameter="30"></mat-progress-spinner>
+          </div>
+        }
+      </div>
+    </div>
+    -->
+    <div class="w-100"
+      [ngClass]="{'p-3': !isMobile}"
+    >
+      <!-- BARRA SOTTO IL GRAFICO 
+
+      <app-card-tema *ifAbove="'md'" [tema]="temaInUso"></app-card-tema>
+
+      <app-menu-modalita-astrolabio
+        [temaRadix]="temaInUso"
+        [(temaRenderRadix)]="temaInUsoRender"
+        [opzioni]="opzioni"
+      >
+      </app-menu-modalita-astrolabio>-->
+
+      <app-menu-settaggi #menuSettaggi id="menu-settaggi"></app-menu-settaggi>
+    </div>
+  </div>
+
+</div>

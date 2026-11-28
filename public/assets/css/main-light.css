@@ -1,0 +1,2576 @@
+.astroi.as.xsmall {
+  height: 13px;
+  width: 27.5717px;
+}
+
+.astroi.as.small {
+  height: 17px;
+  width: 36.0553px;
+}
+
+.astroi.as.large {
+  height: 48px;
+  width: 101.8032px;
+}
+
+.astroi.as.xlarge {
+  height: 72px;
+  width: 152.7048px;
+}
+
+.astroi.as {
+  height: 24px;
+  width: 50.9016px;
+  background-image: url("/assets/img/symbols/planets/light/AS.png");
+}
+
+.astroi.as.mono {
+  background-image: url("/assets/img/symbols/planets/black/AS.png");
+}
+
+.astroi.as.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/AS.png");
+}
+
+.astroi.ananke.xsmall {
+  height: 13px;
+  width: 15.1086px;
+}
+
+.astroi.ananke.small {
+  height: 17px;
+  width: 19.7574px;
+}
+
+.astroi.ananke.large {
+  height: 48px;
+  width: 55.7856px;
+}
+
+.astroi.ananke.xlarge {
+  height: 72px;
+  width: 83.6784px;
+}
+
+.astroi.ananke {
+  height: 24px;
+  width: 27.8928px;
+  background-image: url("/assets/img/symbols/planets/light/Ananke.png");
+}
+
+.astroi.ananke.mono {
+  background-image: url("/assets/img/symbols/planets/black/Ananke.png");
+}
+
+.astroi.ananke.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Ananke.png");
+}
+
+.astroi.basis.xsmall {
+  height: 13px;
+  width: 8.2251px;
+}
+
+.astroi.basis.small {
+  height: 17px;
+  width: 10.7559px;
+}
+
+.astroi.basis.large {
+  height: 48px;
+  width: 30.3696px;
+}
+
+.astroi.basis.xlarge {
+  height: 72px;
+  width: 45.5544px;
+}
+
+.astroi.basis {
+  height: 24px;
+  width: 15.1848px;
+  background-image: url("/assets/img/symbols/planets/light/Basis.png");
+}
+
+.astroi.basis.mono {
+  background-image: url("/assets/img/symbols/planets/black/Basis.png");
+}
+
+.astroi.basis.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Basis.png");
+}
+
+.astroi.chiron.xsmall {
+  height: 13px;
+  width: 6.0489px;
+}
+
+.astroi.chiron.small {
+  height: 17px;
+  width: 7.9101px;
+}
+
+.astroi.chiron.large {
+  height: 48px;
+  width: 22.3344px;
+}
+
+.astroi.chiron.xlarge {
+  height: 72px;
+  width: 33.5016px;
+}
+
+.astroi.chiron {
+  height: 24px;
+  width: 11.1672px;
+  background-image: url("/assets/img/symbols/planets/light/Chiron.png");
+}
+
+.astroi.chiron.mono {
+  background-image: url("/assets/img/symbols/planets/black/Chiron.png");
+}
+
+.astroi.chiron.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Chiron.png");
+}
+
+.astroi.chiron.xsmall.r {
+  height: 13px;
+  width: 11.0591px;
+}
+
+.astroi.chiron.small.r {
+  height: 17px;
+  width: 14.4619px;
+}
+
+.astroi.chiron.large.r {
+  height: 48px;
+  width: 40.8336px;
+}
+
+.astroi.chiron.xlarge.r {
+  height: 72px;
+  width: 61.2504px;
+}
+
+.astroi.chiron.r {
+  height: 24px;
+  width: 20.4168px;
+  background-image: url("/assets/img/symbols/planets/light/Chiron-r.png");
+}
+
+.astroi.chiron.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Chiron-r.png");
+}
+
+.astroi.chiron.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Chiron-r.png");
+}
+
+.astroi.ds.xsmall {
+  height: 13px;
+  width: 17.4863px;
+}
+
+.astroi.ds.small {
+  height: 17px;
+  width: 22.8667px;
+}
+
+.astroi.ds.large {
+  height: 48px;
+  width: 64.5648px;
+}
+
+.astroi.ds.xlarge {
+  height: 72px;
+  width: 96.8472px;
+}
+
+.astroi.ds {
+  height: 24px;
+  width: 32.2824px;
+  background-image: url("/assets/img/symbols/planets/light/DS.png");
+}
+
+.astroi.ds.mono {
+  background-image: url("/assets/img/symbols/planets/black/DS.png");
+}
+
+.astroi.ds.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/DS.png");
+}
+
+.astroi.daimon.xsmall {
+  height: 13px;
+  width: 7.5478px;
+}
+
+.astroi.daimon.small {
+  height: 17px;
+  width: 9.8702px;
+}
+
+.astroi.daimon.large {
+  height: 48px;
+  width: 27.8688px;
+}
+
+.astroi.daimon.xlarge {
+  height: 72px;
+  width: 41.8032px;
+}
+
+.astroi.daimon {
+  height: 24px;
+  width: 13.9344px;
+  background-image: url("/assets/img/symbols/planets/light/Daimon.png");
+}
+
+.astroi.daimon.mono {
+  background-image: url("/assets/img/symbols/planets/black/Daimon.png");
+}
+
+.astroi.daimon.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Daimon.png");
+}
+
+.astroi.eros.xsmall {
+  height: 13px;
+  width: 13px;
+}
+
+.astroi.eros.small {
+  height: 17px;
+  width: 17px;
+}
+
+.astroi.eros.large {
+  height: 48px;
+  width: 48px;
+}
+
+.astroi.eros.xlarge {
+  height: 72px;
+  width: 72px;
+}
+
+.astroi.eros {
+  height: 24px;
+  width: 24px;
+  background-image: url("/assets/img/symbols/planets/light/Eros.png");
+}
+
+.astroi.eros.mono {
+  background-image: url("/assets/img/symbols/planets/black/Eros.png");
+}
+
+.astroi.eros.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Eros.png");
+}
+
+.astroi.hermes.xsmall {
+  height: 13px;
+  width: 13px;
+}
+
+.astroi.hermes.small {
+  height: 17px;
+  width: 17px;
+}
+
+.astroi.hermes.large {
+  height: 48px;
+  width: 48px;
+}
+
+.astroi.hermes.xlarge {
+  height: 72px;
+  width: 72px;
+}
+
+.astroi.hermes {
+  height: 24px;
+  width: 24px;
+  background-image: url("/assets/img/symbols/planets/light/Hermes.png");
+}
+
+.astroi.hermes.mono {
+  background-image: url("/assets/img/symbols/planets/black/Hermes.png");
+}
+
+.astroi.hermes.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Hermes.png");
+}
+
+.astroi.ic.xsmall {
+  height: 13px;
+  width: 12.1485px;
+}
+
+.astroi.ic.small {
+  height: 17px;
+  width: 15.8865px;
+}
+
+.astroi.ic.large {
+  height: 48px;
+  width: 44.856px;
+}
+
+.astroi.ic.xlarge {
+  height: 72px;
+  width: 67.284px;
+}
+
+.astroi.ic {
+  height: 24px;
+  width: 22.428px;
+  background-image: url("/assets/img/symbols/planets/light/IC.png");
+}
+
+.astroi.ic.mono {
+  background-image: url("/assets/img/symbols/planets/black/IC.png");
+}
+
+.astroi.ic.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/IC.png");
+}
+
+.astroi.jupiter.xsmall {
+  height: 13px;
+  width: 9.048px;
+}
+
+.astroi.jupiter.small {
+  height: 17px;
+  width: 11.832px;
+}
+
+.astroi.jupiter.large {
+  height: 48px;
+  width: 33.408px;
+}
+
+.astroi.jupiter.xlarge {
+  height: 72px;
+  width: 50.112px;
+}
+
+.astroi.jupiter {
+  height: 24px;
+  width: 16.704px;
+  background-image: url("/assets/img/symbols/planets/light/Jupiter.png");
+}
+
+.astroi.jupiter.mono {
+  background-image: url("/assets/img/symbols/planets/black/Jupiter.png");
+}
+
+.astroi.jupiter.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Jupiter.png");
+}
+
+.astroi.jupiter.xsmall.r {
+  height: 13px;
+  width: 14.1453px;
+}
+
+.astroi.jupiter.small.r {
+  height: 17px;
+  width: 18.4977px;
+}
+
+.astroi.jupiter.large.r {
+  height: 48px;
+  width: 52.2288px;
+}
+
+.astroi.jupiter.xlarge.r {
+  height: 72px;
+  width: 78.3432px;
+}
+
+.astroi.jupiter.r {
+  height: 24px;
+  width: 26.1144px;
+  background-image: url("/assets/img/symbols/planets/light/Jupiter-r.png");
+}
+
+.astroi.jupiter.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Jupiter-r.png");
+}
+
+.astroi.jupiter.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Jupiter-r.png");
+}
+
+.astroi.mc.xsmall {
+  height: 13px;
+  width: 21.0548px;
+}
+
+.astroi.mc.small {
+  height: 17px;
+  width: 27.5332px;
+}
+
+.astroi.mc.large {
+  height: 48px;
+  width: 77.7408px;
+}
+
+.astroi.mc.xlarge {
+  height: 72px;
+  width: 116.6112px;
+}
+
+.astroi.mc {
+  height: 24px;
+  width: 38.8704px;
+  background-image: url("/assets/img/symbols/planets/light/MC.png");
+}
+
+.astroi.mc.mono {
+  background-image: url("/assets/img/symbols/planets/black/MC.png");
+}
+
+.astroi.mc.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/MC.png");
+}
+
+.astroi.mars.xsmall {
+  height: 13px;
+  width: 14.1271px;
+}
+
+.astroi.mars.small {
+  height: 17px;
+  width: 18.4739px;
+}
+
+.astroi.mars.large {
+  height: 48px;
+  width: 52.1616px;
+}
+
+.astroi.mars.xlarge {
+  height: 72px;
+  width: 78.2424px;
+}
+
+.astroi.mars {
+  height: 24px;
+  width: 26.0808px;
+  background-image: url("/assets/img/symbols/planets/light/Mars.png");
+}
+
+.astroi.mars.mono {
+  background-image: url("/assets/img/symbols/planets/black/Mars.png");
+}
+
+.astroi.mars.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Mars.png");
+}
+
+.astroi.mars.xsmall.r {
+  height: 13px;
+  width: 18.915px;
+}
+
+.astroi.mars.small.r {
+  height: 17px;
+  width: 24.735px;
+}
+
+.astroi.mars.large.r {
+  height: 48px;
+  width: 69.84px;
+}
+
+.astroi.mars.xlarge.r {
+  height: 72px;
+  width: 104.76px;
+}
+
+.astroi.mars.r {
+  height: 24px;
+  width: 34.92px;
+  background-image: url("/assets/img/symbols/planets/light/Mars-r.png");
+}
+
+.astroi.mars.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Mars-r.png");
+}
+
+.astroi.mars.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Mars-r.png");
+}
+
+.astroi.mercury.xsmall {
+  height: 13px;
+  width: 6.4467px;
+}
+
+.astroi.mercury.small {
+  height: 17px;
+  width: 8.4303px;
+}
+
+.astroi.mercury.large {
+  height: 48px;
+  width: 23.8032px;
+}
+
+.astroi.mercury.xlarge {
+  height: 72px;
+  width: 35.7048px;
+}
+
+.astroi.mercury {
+  height: 24px;
+  width: 11.9016px;
+  background-image: url("/assets/img/symbols/planets/light/Mercury.png");
+}
+
+.astroi.mercury.mono {
+  background-image: url("/assets/img/symbols/planets/black/Mercury.png");
+}
+
+.astroi.mercury.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Mercury.png");
+}
+
+.astroi.mercury.xsmall.r {
+  height: 13px;
+  width: 11.3178px;
+}
+
+.astroi.mercury.small.r {
+  height: 17px;
+  width: 14.8002px;
+}
+
+.astroi.mercury.large.r {
+  height: 48px;
+  width: 41.7888px;
+}
+
+.astroi.mercury.xlarge.r {
+  height: 72px;
+  width: 62.6832px;
+}
+
+.astroi.mercury.r {
+  height: 24px;
+  width: 20.8944px;
+  background-image: url("/assets/img/symbols/planets/light/Mercury-r.png");
+}
+
+.astroi.mercury.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Mercury-r.png");
+}
+
+.astroi.mercury.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Mercury-r.png");
+}
+
+.astroi.moon.xsmall {
+  height: 13px;
+  width: 11.4413px;
+}
+
+.astroi.moon.small {
+  height: 17px;
+  width: 14.9617px;
+}
+
+.astroi.moon.large {
+  height: 48px;
+  width: 42.2448px;
+}
+
+.astroi.moon.xlarge {
+  height: 72px;
+  width: 63.3672px;
+}
+
+.astroi.moon {
+  height: 24px;
+  width: 21.1224px;
+  background-image: url("/assets/img/symbols/planets/light/Moon.png");
+}
+
+.astroi.moon.mono {
+  background-image: url("/assets/img/symbols/planets/black/Moon.png");
+}
+
+.astroi.moon.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Moon.png");
+}
+
+.astroi.nemesi.xsmall {
+  height: 13px;
+  width: 13px;
+}
+
+.astroi.nemesi.small {
+  height: 17px;
+  width: 17px;
+}
+
+.astroi.nemesi.large {
+  height: 48px;
+  width: 48px;
+}
+
+.astroi.nemesi.xlarge {
+  height: 72px;
+  width: 72px;
+}
+
+.astroi.nemesi {
+  height: 24px;
+  width: 24px;
+  background-image: url("/assets/img/symbols/planets/light/Nemesi.png");
+}
+
+.astroi.nemesi.mono {
+  background-image: url("/assets/img/symbols/planets/black/Nemesi.png");
+}
+
+.astroi.nemesi.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Nemesi.png");
+}
+
+.astroi.neptune.xsmall {
+  height: 13px;
+  width: 10.6444px;
+}
+
+.astroi.neptune.small {
+  height: 17px;
+  width: 13.9196px;
+}
+
+.astroi.neptune.large {
+  height: 48px;
+  width: 39.3024px;
+}
+
+.astroi.neptune.xlarge {
+  height: 72px;
+  width: 58.9536px;
+}
+
+.astroi.neptune {
+  height: 24px;
+  width: 19.6512px;
+  background-image: url("/assets/img/symbols/planets/light/Neptune.png");
+}
+
+.astroi.neptune.mono {
+  background-image: url("/assets/img/symbols/planets/black/Neptune.png");
+}
+
+.astroi.neptune.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Neptune.png");
+}
+
+.astroi.neptune.xsmall.r {
+  height: 13px;
+  width: 14.9331px;
+}
+
+.astroi.neptune.small.r {
+  height: 17px;
+  width: 19.5279px;
+}
+
+.astroi.neptune.large.r {
+  height: 48px;
+  width: 55.1376px;
+}
+
+.astroi.neptune.xlarge.r {
+  height: 72px;
+  width: 82.7064px;
+}
+
+.astroi.neptune.r {
+  height: 24px;
+  width: 27.5688px;
+  background-image: url("/assets/img/symbols/planets/light/Neptune-r.png");
+}
+
+.astroi.neptune.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Neptune-r.png");
+}
+
+.astroi.neptune.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Neptune-r.png");
+}
+
+.astroi.nike.xsmall {
+  height: 13px;
+  width: 13px;
+}
+
+.astroi.nike.small {
+  height: 17px;
+  width: 17px;
+}
+
+.astroi.nike.large {
+  height: 48px;
+  width: 48px;
+}
+
+.astroi.nike.xlarge {
+  height: 72px;
+  width: 72px;
+}
+
+.astroi.nike {
+  height: 24px;
+  width: 24px;
+  background-image: url("/assets/img/symbols/planets/light/Nike.png");
+}
+
+.astroi.nike.mono {
+  background-image: url("/assets/img/symbols/planets/black/Nike.png");
+}
+
+.astroi.nike.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Nike.png");
+}
+
+.astroi.pluto.xsmall {
+  height: 13px;
+  width: 8.5072px;
+}
+
+.astroi.pluto.small {
+  height: 17px;
+  width: 11.1248px;
+}
+
+.astroi.pluto.large {
+  height: 48px;
+  width: 31.4112px;
+}
+
+.astroi.pluto.xlarge {
+  height: 72px;
+  width: 47.1168px;
+}
+
+.astroi.pluto {
+  height: 24px;
+  width: 15.7056px;
+  background-image: url("/assets/img/symbols/planets/light/Pluto.png");
+}
+
+.astroi.pluto.mono {
+  background-image: url("/assets/img/symbols/planets/black/Pluto.png");
+}
+
+.astroi.pluto.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Pluto.png");
+}
+
+.astroi.pluto.xsmall.r {
+  height: 13px;
+  width: 13.3055px;
+}
+
+.astroi.pluto.small.r {
+  height: 17px;
+  width: 17.3995px;
+}
+
+.astroi.pluto.large.r {
+  height: 48px;
+  width: 49.128px;
+}
+
+.astroi.pluto.xlarge.r {
+  height: 72px;
+  width: 73.692px;
+}
+
+.astroi.pluto.r {
+  height: 24px;
+  width: 24.564px;
+  background-image: url("/assets/img/symbols/planets/light/Pluto-r.png");
+}
+
+.astroi.pluto.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Pluto-r.png");
+}
+
+.astroi.pluto.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Pluto-r.png");
+}
+
+.astroi.saturn.xsmall {
+  height: 13px;
+  width: 9.0519px;
+}
+
+.astroi.saturn.small {
+  height: 17px;
+  width: 11.8371px;
+}
+
+.astroi.saturn.large {
+  height: 48px;
+  width: 33.4224px;
+}
+
+.astroi.saturn.xlarge {
+  height: 72px;
+  width: 50.1336px;
+}
+
+.astroi.saturn {
+  height: 24px;
+  width: 16.7112px;
+  background-image: url("/assets/img/symbols/planets/light/Saturn.png");
+}
+
+.astroi.saturn.mono {
+  background-image: url("/assets/img/symbols/planets/black/Saturn.png");
+}
+
+.astroi.saturn.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Saturn.png");
+}
+
+.astroi.saturn.xsmall.r {
+  height: 13px;
+  width: 13.8723px;
+}
+
+.astroi.saturn.small.r {
+  height: 17px;
+  width: 18.1407px;
+}
+
+.astroi.saturn.large.r {
+  height: 48px;
+  width: 51.2208px;
+}
+
+.astroi.saturn.xlarge.r {
+  height: 72px;
+  width: 76.8312px;
+}
+
+.astroi.saturn.r {
+  height: 24px;
+  width: 25.6104px;
+  background-image: url("/assets/img/symbols/planets/light/Saturn-r.png");
+}
+
+.astroi.saturn.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Saturn-r.png");
+}
+
+.astroi.saturn.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Saturn-r.png");
+}
+
+.astroi.sun.xsmall {
+  height: 13px;
+  width: 12.3773px;
+}
+
+.astroi.sun.small {
+  height: 17px;
+  width: 16.1857px;
+}
+
+.astroi.sun.large {
+  height: 48px;
+  width: 45.7008px;
+}
+
+.astroi.sun.xlarge {
+  height: 72px;
+  width: 68.5512px;
+}
+
+.astroi.sun {
+  height: 24px;
+  width: 22.8504px;
+  background-image: url("/assets/img/symbols/planets/light/Sun.png");
+}
+
+.astroi.sun.mono {
+  background-image: url("/assets/img/symbols/planets/black/Sun.png");
+}
+
+.astroi.sun.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Sun.png");
+}
+
+.astroi.tolma.xsmall {
+  height: 13px;
+  width: 13px;
+}
+
+.astroi.tolma.small {
+  height: 17px;
+  width: 17px;
+}
+
+.astroi.tolma.large {
+  height: 48px;
+  width: 48px;
+}
+
+.astroi.tolma.xlarge {
+  height: 72px;
+  width: 72px;
+}
+
+.astroi.tolma {
+  height: 24px;
+  width: 24px;
+  background-image: url("/assets/img/symbols/planets/light/Tolma.png");
+}
+
+.astroi.tolma.mono {
+  background-image: url("/assets/img/symbols/planets/black/Tolma.png");
+}
+
+.astroi.tolma.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Tolma.png");
+}
+
+.astroi.tyche.xsmall {
+  height: 13px;
+  width: 13px;
+}
+
+.astroi.tyche.small {
+  height: 17px;
+  width: 17px;
+}
+
+.astroi.tyche.large {
+  height: 48px;
+  width: 48px;
+}
+
+.astroi.tyche.xlarge {
+  height: 72px;
+  width: 72px;
+}
+
+.astroi.tyche {
+  height: 24px;
+  width: 24px;
+  background-image: url("/assets/img/symbols/planets/light/Tyche.png");
+}
+
+.astroi.tyche.mono {
+  background-image: url("/assets/img/symbols/planets/black/Tyche.png");
+}
+
+.astroi.tyche.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Tyche.png");
+}
+
+.astroi.uranus.xsmall {
+  height: 13px;
+  width: 8.2706px;
+}
+
+.astroi.uranus.small {
+  height: 17px;
+  width: 10.8154px;
+}
+
+.astroi.uranus.large {
+  height: 48px;
+  width: 30.5376px;
+}
+
+.astroi.uranus.xlarge {
+  height: 72px;
+  width: 45.8064px;
+}
+
+.astroi.uranus {
+  height: 24px;
+  width: 15.2688px;
+  background-image: url("/assets/img/symbols/planets/light/Uranus.png");
+}
+
+.astroi.uranus.mono {
+  background-image: url("/assets/img/symbols/planets/black/Uranus.png");
+}
+
+.astroi.uranus.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Uranus.png");
+}
+
+.astroi.uranus.xsmall.r {
+  height: 13px;
+  width: 13.2639px;
+}
+
+.astroi.uranus.small.r {
+  height: 17px;
+  width: 17.3451px;
+}
+
+.astroi.uranus.large.r {
+  height: 48px;
+  width: 48.9744px;
+}
+
+.astroi.uranus.xlarge.r {
+  height: 72px;
+  width: 73.4616px;
+}
+
+.astroi.uranus.r {
+  height: 24px;
+  width: 24.4872px;
+  background-image: url("/assets/img/symbols/planets/light/Uranus-r.png");
+}
+
+.astroi.uranus.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Uranus-r.png");
+}
+
+.astroi.uranus.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Uranus-r.png");
+}
+
+.astroi.venus.xsmall {
+  height: 13px;
+  width: 7.6726px;
+}
+
+.astroi.venus.small {
+  height: 17px;
+  width: 10.0334px;
+}
+
+.astroi.venus.large {
+  height: 48px;
+  width: 28.3296px;
+}
+
+.astroi.venus.xlarge {
+  height: 72px;
+  width: 42.4944px;
+}
+
+.astroi.venus {
+  height: 24px;
+  width: 14.1648px;
+  background-image: url("/assets/img/symbols/planets/light/Venus.png");
+}
+
+.astroi.venus.mono {
+  background-image: url("/assets/img/symbols/planets/black/Venus.png");
+}
+
+.astroi.venus.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/Venus.png");
+}
+
+.astroi.venus.xsmall.r {
+  height: 13px;
+  width: 12.6269px;
+}
+
+.astroi.venus.small.r {
+  height: 17px;
+  width: 16.5121px;
+}
+
+.astroi.venus.large.r {
+  height: 48px;
+  width: 46.6224px;
+}
+
+.astroi.venus.xlarge.r {
+  height: 72px;
+  width: 69.9336px;
+}
+
+.astroi.venus.r {
+  height: 24px;
+  width: 23.3112px;
+  background-image: url("/assets/img/symbols/planets/light/Venus-r.png");
+}
+
+.astroi.venus.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/Venus-r.png");
+}
+
+.astroi.venus.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/Venus-r.png");
+}
+
+.astroi.mean-apogee.xsmall {
+  height: 13px;
+  width: 13.9737px;
+}
+
+.astroi.mean-apogee.small {
+  height: 17px;
+  width: 18.2733px;
+}
+
+.astroi.mean-apogee.large {
+  height: 48px;
+  width: 51.5952px;
+}
+
+.astroi.mean-apogee.xlarge {
+  height: 72px;
+  width: 77.3928px;
+}
+
+.astroi.mean-apogee {
+  height: 24px;
+  width: 25.7976px;
+  background-image: url("/assets/img/symbols/planets/light/mean Apogee.png");
+}
+
+.astroi.mean-apogee.mono {
+  background-image: url("/assets/img/symbols/planets/black/mean Apogee.png");
+}
+
+.astroi.mean-apogee.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/mean Apogee.png");
+}
+
+.astroi.mean-node-sud.xsmall {
+  height: 13px;
+  width: 16.6907px;
+}
+
+.astroi.mean-node-sud.small {
+  height: 17px;
+  width: 21.8263px;
+}
+
+.astroi.mean-node-sud.large {
+  height: 48px;
+  width: 61.6272px;
+}
+
+.astroi.mean-node-sud.xlarge {
+  height: 72px;
+  width: 92.4408px;
+}
+
+.astroi.mean-node-sud {
+  height: 24px;
+  width: 30.8136px;
+  background-image: url("/assets/img/symbols/planets/light/mean Node Sud.png");
+}
+
+.astroi.mean-node-sud.mono {
+  background-image: url("/assets/img/symbols/planets/black/mean Node Sud.png");
+}
+
+.astroi.mean-node-sud.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/mean Node Sud.png");
+}
+
+.astroi.mean-node-sud.xsmall.r {
+  height: 13px;
+  width: 23.9486px;
+}
+
+.astroi.mean-node-sud.small.r {
+  height: 17px;
+  width: 31.3174px;
+}
+
+.astroi.mean-node-sud.large.r {
+  height: 48px;
+  width: 88.4256px;
+}
+
+.astroi.mean-node-sud.xlarge.r {
+  height: 72px;
+  width: 132.6384px;
+}
+
+.astroi.mean-node-sud.r {
+  height: 24px;
+  width: 44.2128px;
+  background-image: url("/assets/img/symbols/planets/light/mean Node Sud-r.png");
+}
+
+.astroi.mean-node-sud.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/mean Node Sud-r.png");
+}
+
+.astroi.mean-node-sud.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/mean Node Sud-r.png");
+}
+
+.astroi.mean-node.xsmall {
+  height: 13px;
+  width: 16.7336px;
+}
+
+.astroi.mean-node.small {
+  height: 17px;
+  width: 21.8824px;
+}
+
+.astroi.mean-node.large {
+  height: 48px;
+  width: 61.7856px;
+}
+
+.astroi.mean-node.xlarge {
+  height: 72px;
+  width: 92.6784px;
+}
+
+.astroi.mean-node {
+  height: 24px;
+  width: 30.8928px;
+  background-image: url("/assets/img/symbols/planets/light/mean Node.png");
+}
+
+.astroi.mean-node.mono {
+  background-image: url("/assets/img/symbols/planets/black/mean Node.png");
+}
+
+.astroi.mean-node.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/mean Node.png");
+}
+
+.astroi.mean-node.xsmall.r {
+  height: 13px;
+  width: 24.2086px;
+}
+
+.astroi.mean-node.small.r {
+  height: 17px;
+  width: 31.6574px;
+}
+
+.astroi.mean-node.large.r {
+  height: 48px;
+  width: 89.3856px;
+}
+
+.astroi.mean-node.xlarge.r {
+  height: 72px;
+  width: 134.0784px;
+}
+
+.astroi.mean-node.r {
+  height: 24px;
+  width: 44.6928px;
+  background-image: url("/assets/img/symbols/planets/light/mean Node-r.png");
+}
+
+.astroi.mean-node.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/mean Node-r.png");
+}
+
+.astroi.mean-node.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/mean Node-r.png");
+}
+
+.astroi.mean-perigee.xsmall {
+  height: 13px;
+  width: 13.9737px;
+}
+
+.astroi.mean-perigee.small {
+  height: 17px;
+  width: 18.2733px;
+}
+
+.astroi.mean-perigee.large {
+  height: 48px;
+  width: 51.5952px;
+}
+
+.astroi.mean-perigee.xlarge {
+  height: 72px;
+  width: 77.3928px;
+}
+
+.astroi.mean-perigee {
+  height: 24px;
+  width: 25.7976px;
+  background-image: url("/assets/img/symbols/planets/light/mean Perigee.png");
+}
+
+.astroi.mean-perigee.mono {
+  background-image: url("/assets/img/symbols/planets/black/mean Perigee.png");
+}
+
+.astroi.mean-perigee.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/mean Perigee.png");
+}
+
+.astroi.osc-apogee.xsmall {
+  height: 13px;
+  width: 7.7441px;
+}
+
+.astroi.osc-apogee.small {
+  height: 17px;
+  width: 10.1269px;
+}
+
+.astroi.osc-apogee.large {
+  height: 48px;
+  width: 28.5936px;
+}
+
+.astroi.osc-apogee.xlarge {
+  height: 72px;
+  width: 42.8904px;
+}
+
+.astroi.osc-apogee {
+  height: 24px;
+  width: 14.2968px;
+  background-image: url("/assets/img/symbols/planets/light/osc. Apogee.png");
+}
+
+.astroi.osc-apogee.mono {
+  background-image: url("/assets/img/symbols/planets/black/osc. Apogee.png");
+}
+
+.astroi.osc-apogee.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/osc. Apogee.png");
+}
+
+.astroi.osc-apogee.xsmall.r {
+  height: 13px;
+  width: 12.5892px;
+}
+
+.astroi.osc-apogee.small.r {
+  height: 17px;
+  width: 16.4628px;
+}
+
+.astroi.osc-apogee.large.r {
+  height: 48px;
+  width: 46.4832px;
+}
+
+.astroi.osc-apogee.xlarge.r {
+  height: 72px;
+  width: 69.7248px;
+}
+
+.astroi.osc-apogee.r {
+  height: 24px;
+  width: 23.2416px;
+  background-image: url("/assets/img/symbols/planets/light/osc. Apogee-r.png");
+}
+
+.astroi.osc-apogee.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/osc. Apogee-r.png");
+}
+
+.astroi.osc-apogee.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/osc. Apogee-r.png");
+}
+
+.astroi.osc-perigee.xsmall {
+  height: 13px;
+  width: 7.7441px;
+}
+
+.astroi.osc-perigee.small {
+  height: 17px;
+  width: 10.1269px;
+}
+
+.astroi.osc-perigee.large {
+  height: 48px;
+  width: 28.5936px;
+}
+
+.astroi.osc-perigee.xlarge {
+  height: 72px;
+  width: 42.8904px;
+}
+
+.astroi.osc-perigee {
+  height: 24px;
+  width: 14.2968px;
+  background-image: url("/assets/img/symbols/planets/light/osc. Perigee.png");
+}
+
+.astroi.osc-perigee.mono {
+  background-image: url("/assets/img/symbols/planets/black/osc. Perigee.png");
+}
+
+.astroi.osc-perigee.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/osc. Perigee.png");
+}
+
+.astroi.osc-perigee.xsmall.r {
+  height: 13px;
+  width: 12.805px;
+}
+
+.astroi.osc-perigee.small.r {
+  height: 17px;
+  width: 16.745px;
+}
+
+.astroi.osc-perigee.large.r {
+  height: 48px;
+  width: 47.28px;
+}
+
+.astroi.osc-perigee.xlarge.r {
+  height: 72px;
+  width: 70.92px;
+}
+
+.astroi.osc-perigee.r {
+  height: 24px;
+  width: 23.64px;
+  background-image: url("/assets/img/symbols/planets/light/osc. Perigee-r.png");
+}
+
+.astroi.osc-perigee.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/osc. Perigee-r.png");
+}
+
+.astroi.osc-perigee.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/osc. Perigee-r.png");
+}
+
+.astroi.true-node-sud.xsmall {
+  height: 13px;
+  width: 16.6907px;
+}
+
+.astroi.true-node-sud.small {
+  height: 17px;
+  width: 21.8263px;
+}
+
+.astroi.true-node-sud.large {
+  height: 48px;
+  width: 61.6272px;
+}
+
+.astroi.true-node-sud.xlarge {
+  height: 72px;
+  width: 92.4408px;
+}
+
+.astroi.true-node-sud {
+  height: 24px;
+  width: 30.8136px;
+  background-image: url("/assets/img/symbols/planets/light/true Node Sud.png");
+}
+
+.astroi.true-node-sud.mono {
+  background-image: url("/assets/img/symbols/planets/black/true Node Sud.png");
+}
+
+.astroi.true-node-sud.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/true Node Sud.png");
+}
+
+.astroi.true-node-sud.xsmall.r {
+  height: 13px;
+  width: 23.9486px;
+}
+
+.astroi.true-node-sud.small.r {
+  height: 17px;
+  width: 31.3174px;
+}
+
+.astroi.true-node-sud.large.r {
+  height: 48px;
+  width: 88.4256px;
+}
+
+.astroi.true-node-sud.xlarge.r {
+  height: 72px;
+  width: 132.6384px;
+}
+
+.astroi.true-node-sud.r {
+  height: 24px;
+  width: 44.2128px;
+  background-image: url("/assets/img/symbols/planets/light/true Node Sud-r.png");
+}
+
+.astroi.true-node-sud.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/true Node Sud-r.png");
+}
+
+.astroi.true-node-sud.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/true Node Sud-r.png");
+}
+
+.astroi.true-node.xsmall {
+  height: 13px;
+  width: 16.7336px;
+}
+
+.astroi.true-node.small {
+  height: 17px;
+  width: 21.8824px;
+}
+
+.astroi.true-node.large {
+  height: 48px;
+  width: 61.7856px;
+}
+
+.astroi.true-node.xlarge {
+  height: 72px;
+  width: 92.6784px;
+}
+
+.astroi.true-node {
+  height: 24px;
+  width: 30.8928px;
+  background-image: url("/assets/img/symbols/planets/light/true Node.png");
+}
+
+.astroi.true-node.mono {
+  background-image: url("/assets/img/symbols/planets/black/true Node.png");
+}
+
+.astroi.true-node.mono.inverted {
+  background-image: url("/assets/img/symbols/planets/white/true Node.png");
+}
+
+.astroi.true-node.xsmall.r {
+  height: 13px;
+  width: 24.2086px;
+}
+
+.astroi.true-node.small.r {
+  height: 17px;
+  width: 31.6574px;
+}
+
+.astroi.true-node.large.r {
+  height: 48px;
+  width: 89.3856px;
+}
+
+.astroi.true-node.xlarge.r {
+  height: 72px;
+  width: 134.0784px;
+}
+
+.astroi.true-node.r {
+  height: 24px;
+  width: 44.6928px;
+  background-image: url("/assets/img/symbols/planets/light/true Node-r.png");
+}
+
+.astroi.true-node.mono.r {
+  background-image: url("/assets/img/symbols/planets/black/true Node-r.png");
+}
+
+.astroi.true-node.mono.inverted.r {
+  background-image: url("/assets/img/symbols/planets/white/true Node-r.png");
+}
+
+.astroi.house-1.xsmall {
+  height: 13px;
+  width: 2.6351px;
+}
+
+.astroi.house-1.small {
+  height: 17px;
+  width: 3.4459px;
+}
+
+.astroi.house-1.large {
+  height: 48px;
+  width: 9.7296px;
+}
+
+.astroi.house-1.xlarge {
+  height: 72px;
+  width: 14.5944px;
+}
+
+.astroi.house-1 {
+  height: 24px;
+  width: 4.8648px;
+  background-image: url("/assets/img/symbols/houses/light/01.png");
+}
+
+.astroi.house-1.mono {
+  background-image: url("/assets/img/symbols/houses/black/01.png");
+}
+
+.astroi.house-1.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/01.png");
+}
+
+.astroi.house-2.xsmall {
+  height: 13px;
+  width: 8.6762px;
+}
+
+.astroi.house-2.small {
+  height: 17px;
+  width: 11.3458px;
+}
+
+.astroi.house-2.large {
+  height: 48px;
+  width: 32.0352px;
+}
+
+.astroi.house-2.xlarge {
+  height: 72px;
+  width: 48.0528px;
+}
+
+.astroi.house-2 {
+  height: 24px;
+  width: 16.0176px;
+  background-image: url("/assets/img/symbols/houses/light/02.png");
+}
+
+.astroi.house-2.mono {
+  background-image: url("/assets/img/symbols/houses/black/02.png");
+}
+
+.astroi.house-2.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/02.png");
+}
+
+.astroi.house-3.xsmall {
+  height: 13px;
+  width: 8.4396px;
+}
+
+.astroi.house-3.small {
+  height: 17px;
+  width: 11.0364px;
+}
+
+.astroi.house-3.large {
+  height: 48px;
+  width: 31.1616px;
+}
+
+.astroi.house-3.xlarge {
+  height: 72px;
+  width: 46.7424px;
+}
+
+.astroi.house-3 {
+  height: 24px;
+  width: 15.5808px;
+  background-image: url("/assets/img/symbols/houses/light/03.png");
+}
+
+.astroi.house-3.mono {
+  background-image: url("/assets/img/symbols/houses/black/03.png");
+}
+
+.astroi.house-3.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/03.png");
+}
+
+.astroi.house-4.xsmall {
+  height: 13px;
+  width: 15.8951px;
+}
+
+.astroi.house-4.small {
+  height: 17px;
+  width: 20.7859px;
+}
+
+.astroi.house-4.large {
+  height: 48px;
+  width: 58.6896px;
+}
+
+.astroi.house-4.xlarge {
+  height: 72px;
+  width: 88.0344px;
+}
+
+.astroi.house-4 {
+  height: 24px;
+  width: 29.3448px;
+  background-image: url("/assets/img/symbols/houses/light/04.png");
+}
+
+.astroi.house-4.mono {
+  background-image: url("/assets/img/symbols/houses/black/04.png");
+}
+
+.astroi.house-4.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/04.png");
+}
+
+.astroi.house-5.xsmall {
+  height: 13px;
+  width: 8.7048px;
+}
+
+.astroi.house-5.small {
+  height: 17px;
+  width: 11.3832px;
+}
+
+.astroi.house-5.large {
+  height: 48px;
+  width: 32.1408px;
+}
+
+.astroi.house-5.xlarge {
+  height: 72px;
+  width: 48.2112px;
+}
+
+.astroi.house-5 {
+  height: 24px;
+  width: 16.0704px;
+  background-image: url("/assets/img/symbols/houses/light/05.png");
+}
+
+.astroi.house-5.mono {
+  background-image: url("/assets/img/symbols/houses/black/05.png");
+}
+
+.astroi.house-5.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/05.png");
+}
+
+.astroi.house-6.xsmall {
+  height: 13px;
+  width: 8.4968px;
+}
+
+.astroi.house-6.small {
+  height: 17px;
+  width: 11.1112px;
+}
+
+.astroi.house-6.large {
+  height: 48px;
+  width: 31.3728px;
+}
+
+.astroi.house-6.xlarge {
+  height: 72px;
+  width: 47.0592px;
+}
+
+.astroi.house-6 {
+  height: 24px;
+  width: 15.6864px;
+  background-image: url("/assets/img/symbols/houses/light/06.png");
+}
+
+.astroi.house-6.mono {
+  background-image: url("/assets/img/symbols/houses/black/06.png");
+}
+
+.astroi.house-6.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/06.png");
+}
+
+.astroi.house-7.xsmall {
+  height: 13px;
+  width: 20.9911px;
+}
+
+.astroi.house-7.small {
+  height: 17px;
+  width: 27.4499px;
+}
+
+.astroi.house-7.large {
+  height: 48px;
+  width: 77.5056px;
+}
+
+.astroi.house-7.xlarge {
+  height: 72px;
+  width: 116.2584px;
+}
+
+.astroi.house-7 {
+  height: 24px;
+  width: 38.7528px;
+  background-image: url("/assets/img/symbols/houses/light/07.png");
+}
+
+.astroi.house-7.mono {
+  background-image: url("/assets/img/symbols/houses/black/07.png");
+}
+
+.astroi.house-7.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/07.png");
+}
+
+.astroi.house-8.xsmall {
+  height: 13px;
+  width: 8.3265px;
+}
+
+.astroi.house-8.small {
+  height: 17px;
+  width: 10.8885px;
+}
+
+.astroi.house-8.large {
+  height: 48px;
+  width: 30.744px;
+}
+
+.astroi.house-8.xlarge {
+  height: 72px;
+  width: 46.116px;
+}
+
+.astroi.house-8 {
+  height: 24px;
+  width: 15.372px;
+  background-image: url("/assets/img/symbols/houses/light/08.png");
+}
+
+.astroi.house-8.mono {
+  background-image: url("/assets/img/symbols/houses/black/08.png");
+}
+
+.astroi.house-8.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/08.png");
+}
+
+.astroi.house-9.xsmall {
+  height: 13px;
+  width: 8.4968px;
+}
+
+.astroi.house-9.small {
+  height: 17px;
+  width: 11.1112px;
+}
+
+.astroi.house-9.large {
+  height: 48px;
+  width: 31.3728px;
+}
+
+.astroi.house-9.xlarge {
+  height: 72px;
+  width: 47.0592px;
+}
+
+.astroi.house-9 {
+  height: 24px;
+  width: 15.6864px;
+  background-image: url("/assets/img/symbols/houses/light/09.png");
+}
+
+.astroi.house-9.mono {
+  background-image: url("/assets/img/symbols/houses/black/09.png");
+}
+
+.astroi.house-9.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/09.png");
+}
+
+.astroi.house-10.xsmall {
+  height: 13px;
+  width: 12.0718px;
+}
+
+.astroi.house-10.small {
+  height: 17px;
+  width: 15.7862px;
+}
+
+.astroi.house-10.large {
+  height: 48px;
+  width: 44.5728px;
+}
+
+.astroi.house-10.xlarge {
+  height: 72px;
+  width: 66.8592px;
+}
+
+.astroi.house-10 {
+  height: 24px;
+  width: 22.2864px;
+  background-image: url("/assets/img/symbols/houses/light/10.png");
+}
+
+.astroi.house-10.mono {
+  background-image: url("/assets/img/symbols/houses/black/10.png");
+}
+
+.astroi.house-10.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/10.png");
+}
+
+.astroi.house-11.xsmall {
+  height: 13px;
+  width: 14.7004px;
+}
+
+.astroi.house-11.small {
+  height: 17px;
+  width: 19.2236px;
+}
+
+.astroi.house-11.large {
+  height: 48px;
+  width: 54.2784px;
+}
+
+.astroi.house-11.xlarge {
+  height: 72px;
+  width: 81.4176px;
+}
+
+.astroi.house-11 {
+  height: 24px;
+  width: 27.1392px;
+  background-image: url("/assets/img/symbols/houses/light/11.png");
+}
+
+.astroi.house-11.mono {
+  background-image: url("/assets/img/symbols/houses/black/11.png");
+}
+
+.astroi.house-11.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/11.png");
+}
+
+.astroi.house-12.xsmall {
+  height: 13px;
+  width: 17.7268px;
+}
+
+.astroi.house-12.small {
+  height: 17px;
+  width: 23.1812px;
+}
+
+.astroi.house-12.large {
+  height: 48px;
+  width: 65.4528px;
+}
+
+.astroi.house-12.xlarge {
+  height: 72px;
+  width: 98.1792px;
+}
+
+.astroi.house-12 {
+  height: 24px;
+  width: 32.7264px;
+  background-image: url("/assets/img/symbols/houses/light/12.png");
+}
+
+.astroi.house-12.mono {
+  background-image: url("/assets/img/symbols/houses/black/12.png");
+}
+
+.astroi.house-12.mono.inverted {
+  background-image: url("/assets/img/symbols/houses/white/12.png");
+}
+
+.astroi.fire.xsmall {
+  height: 13px;
+  width: 15.5909px;
+}
+
+.astroi.fire.small {
+  height: 17px;
+  width: 20.3881px;
+}
+
+.astroi.fire.large {
+  height: 48px;
+  width: 57.5664px;
+}
+
+.astroi.fire.xlarge {
+  height: 72px;
+  width: 86.3496px;
+}
+
+.astroi.fire {
+  height: 24px;
+  width: 28.7832px;
+  background-image: url("/assets/img/symbols/elements/light/0.png");
+}
+
+.astroi.fire.mono {
+  background-image: url("/assets/img/symbols/elements/black/0.png");
+}
+
+.astroi.fire.mono.inverted {
+  background-image: url("/assets/img/symbols/elements/white/0.png");
+}
+
+.astroi.earth.xsmall {
+  height: 13px;
+  width: 15.5649px;
+}
+
+.astroi.earth.small {
+  height: 17px;
+  width: 20.3541px;
+}
+
+.astroi.earth.large {
+  height: 48px;
+  width: 57.4704px;
+}
+
+.astroi.earth.xlarge {
+  height: 72px;
+  width: 86.2056px;
+}
+
+.astroi.earth {
+  height: 24px;
+  width: 28.7352px;
+  background-image: url("/assets/img/symbols/elements/light/1.png");
+}
+
+.astroi.earth.mono {
+  background-image: url("/assets/img/symbols/elements/black/1.png");
+}
+
+.astroi.earth.mono.inverted {
+  background-image: url("/assets/img/symbols/elements/white/1.png");
+}
+
+.astroi.air.xsmall {
+  height: 13px;
+  width: 15.5909px;
+}
+
+.astroi.air.small {
+  height: 17px;
+  width: 20.3881px;
+}
+
+.astroi.air.large {
+  height: 48px;
+  width: 57.5664px;
+}
+
+.astroi.air.xlarge {
+  height: 72px;
+  width: 86.3496px;
+}
+
+.astroi.air {
+  height: 24px;
+  width: 28.7832px;
+  background-image: url("/assets/img/symbols/elements/light/2.png");
+}
+
+.astroi.air.mono {
+  background-image: url("/assets/img/symbols/elements/black/2.png");
+}
+
+.astroi.air.mono.inverted {
+  background-image: url("/assets/img/symbols/elements/white/2.png");
+}
+
+.astroi.water.xsmall {
+  height: 13px;
+  width: 15.5909px;
+}
+
+.astroi.water.small {
+  height: 17px;
+  width: 20.3881px;
+}
+
+.astroi.water.large {
+  height: 48px;
+  width: 57.5664px;
+}
+
+.astroi.water.xlarge {
+  height: 72px;
+  width: 86.3496px;
+}
+
+.astroi.water {
+  height: 24px;
+  width: 28.7832px;
+  background-image: url("/assets/img/symbols/elements/light/3.png");
+}
+
+.astroi.water.mono {
+  background-image: url("/assets/img/symbols/elements/black/3.png");
+}
+
+.astroi.water.mono.inverted {
+  background-image: url("/assets/img/symbols/elements/white/3.png");
+}
+
+.astroi.aries.xsmall {
+  height: 13px;
+  width: 15.0709px;
+}
+
+.astroi.aries.small {
+  height: 17px;
+  width: 19.7081px;
+}
+
+.astroi.aries.large {
+  height: 48px;
+  width: 55.6464px;
+}
+
+.astroi.aries.xlarge {
+  height: 72px;
+  width: 83.4696px;
+}
+
+.astroi.aries {
+  height: 24px;
+  width: 27.8232px;
+  background-image: url("/assets/img/symbols/signs/light/01.png");
+}
+
+.astroi.aries.mono {
+  background-image: url("/assets/img/symbols/signs/black/01.png");
+}
+
+.astroi.aries.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/01.png");
+}
+
+.astroi.taurus.xsmall {
+  height: 13px;
+  width: 8.8998px;
+}
+
+.astroi.taurus.small {
+  height: 17px;
+  width: 11.6382px;
+}
+
+.astroi.taurus.large {
+  height: 48px;
+  width: 32.8608px;
+}
+
+.astroi.taurus.xlarge {
+  height: 72px;
+  width: 49.2912px;
+}
+
+.astroi.taurus {
+  height: 24px;
+  width: 16.4304px;
+  background-image: url("/assets/img/symbols/signs/light/02.png");
+}
+
+.astroi.taurus.mono {
+  background-image: url("/assets/img/symbols/signs/black/02.png");
+}
+
+.astroi.taurus.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/02.png");
+}
+
+.astroi.gemini.xsmall {
+  height: 13px;
+  width: 11.1592px;
+}
+
+.astroi.gemini.small {
+  height: 17px;
+  width: 14.5928px;
+}
+
+.astroi.gemini.large {
+  height: 48px;
+  width: 41.2032px;
+}
+
+.astroi.gemini.xlarge {
+  height: 72px;
+  width: 61.8048px;
+}
+
+.astroi.gemini {
+  height: 24px;
+  width: 20.6016px;
+  background-image: url("/assets/img/symbols/signs/light/03.png");
+}
+
+.astroi.gemini.mono {
+  background-image: url("/assets/img/symbols/signs/black/03.png");
+}
+
+.astroi.gemini.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/03.png");
+}
+
+.astroi.cancer.xsmall {
+  height: 13px;
+  width: 14.9513px;
+}
+
+.astroi.cancer.small {
+  height: 17px;
+  width: 19.5517px;
+}
+
+.astroi.cancer.large {
+  height: 48px;
+  width: 55.2048px;
+}
+
+.astroi.cancer.xlarge {
+  height: 72px;
+  width: 82.8072px;
+}
+
+.astroi.cancer {
+  height: 24px;
+  width: 27.6024px;
+  background-image: url("/assets/img/symbols/signs/light/04.png");
+}
+
+.astroi.cancer.mono {
+  background-image: url("/assets/img/symbols/signs/black/04.png");
+}
+
+.astroi.cancer.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/04.png");
+}
+
+.astroi.leo.xsmall {
+  height: 13px;
+  width: 11.9847px;
+}
+
+.astroi.leo.small {
+  height: 17px;
+  width: 15.6723px;
+}
+
+.astroi.leo.large {
+  height: 48px;
+  width: 44.2512px;
+}
+
+.astroi.leo.xlarge {
+  height: 72px;
+  width: 66.3768px;
+}
+
+.astroi.leo {
+  height: 24px;
+  width: 22.1256px;
+  background-image: url("/assets/img/symbols/signs/light/05.png");
+}
+
+.astroi.leo.mono {
+  background-image: url("/assets/img/symbols/signs/black/05.png");
+}
+
+.astroi.leo.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/05.png");
+}
+
+.astroi.virgo.xsmall {
+  height: 13px;
+  width: 13.8489px;
+}
+
+.astroi.virgo.small {
+  height: 17px;
+  width: 18.1101px;
+}
+
+.astroi.virgo.large {
+  height: 48px;
+  width: 51.1344px;
+}
+
+.astroi.virgo.xlarge {
+  height: 72px;
+  width: 76.7016px;
+}
+
+.astroi.virgo {
+  height: 24px;
+  width: 25.5672px;
+  background-image: url("/assets/img/symbols/signs/light/06.png");
+}
+
+.astroi.virgo.mono {
+  background-image: url("/assets/img/symbols/signs/black/06.png");
+}
+
+.astroi.virgo.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/06.png");
+}
+
+.astroi.libra.xsmall {
+  height: 13px;
+  width: 10.5807px;
+}
+
+.astroi.libra.small {
+  height: 17px;
+  width: 13.8363px;
+}
+
+.astroi.libra.large {
+  height: 48px;
+  width: 39.0672px;
+}
+
+.astroi.libra.xlarge {
+  height: 72px;
+  width: 58.6008px;
+}
+
+.astroi.libra {
+  height: 24px;
+  width: 19.5336px;
+  background-image: url("/assets/img/symbols/signs/light/07.png");
+}
+
+.astroi.libra.mono {
+  background-image: url("/assets/img/symbols/signs/black/07.png");
+}
+
+.astroi.libra.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/07.png");
+}
+
+.astroi.scorpio.xsmall {
+  height: 13px;
+  width: 16.6933px;
+}
+
+.astroi.scorpio.small {
+  height: 17px;
+  width: 21.8297px;
+}
+
+.astroi.scorpio.large {
+  height: 48px;
+  width: 61.6368px;
+}
+
+.astroi.scorpio.xlarge {
+  height: 72px;
+  width: 92.4552px;
+}
+
+.astroi.scorpio {
+  height: 24px;
+  width: 30.8184px;
+  background-image: url("/assets/img/symbols/signs/light/08.png");
+}
+
+.astroi.scorpio.mono {
+  background-image: url("/assets/img/symbols/signs/black/08.png");
+}
+
+.astroi.scorpio.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/08.png");
+}
+
+.astroi.sagittarius.xsmall {
+  height: 13px;
+  width: 12.116px;
+}
+
+.astroi.sagittarius.small {
+  height: 17px;
+  width: 15.844px;
+}
+
+.astroi.sagittarius.large {
+  height: 48px;
+  width: 44.736px;
+}
+
+.astroi.sagittarius.xlarge {
+  height: 72px;
+  width: 67.104px;
+}
+
+.astroi.sagittarius {
+  height: 24px;
+  width: 22.368px;
+  background-image: url("/assets/img/symbols/signs/light/09.png");
+}
+
+.astroi.sagittarius.mono {
+  background-image: url("/assets/img/symbols/signs/black/09.png");
+}
+
+.astroi.sagittarius.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/09.png");
+}
+
+.astroi.capricorn.xsmall {
+  height: 13px;
+  width: 13.0221px;
+}
+
+.astroi.capricorn.small {
+  height: 17px;
+  width: 17.0289px;
+}
+
+.astroi.capricorn.large {
+  height: 48px;
+  width: 48.0816px;
+}
+
+.astroi.capricorn.xlarge {
+  height: 72px;
+  width: 72.1224px;
+}
+
+.astroi.capricorn {
+  height: 24px;
+  width: 24.0408px;
+  background-image: url("/assets/img/symbols/signs/light/10.png");
+}
+
+.astroi.capricorn.mono {
+  background-image: url("/assets/img/symbols/signs/black/10.png");
+}
+
+.astroi.capricorn.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/10.png");
+}
+
+.astroi.aquarius.xsmall {
+  height: 13px;
+  width: 16.4216px;
+}
+
+.astroi.aquarius.small {
+  height: 17px;
+  width: 21.4744px;
+}
+
+.astroi.aquarius.large {
+  height: 48px;
+  width: 60.6336px;
+}
+
+.astroi.aquarius.xlarge {
+  height: 72px;
+  width: 90.9504px;
+}
+
+.astroi.aquarius {
+  height: 24px;
+  width: 30.3168px;
+  background-image: url("/assets/img/symbols/signs/light/11.png");
+}
+
+.astroi.aquarius.mono {
+  background-image: url("/assets/img/symbols/signs/black/11.png");
+}
+
+.astroi.aquarius.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/11.png");
+}
+
+.astroi.pisces.xsmall {
+  height: 13px;
+  width: 9.8865px;
+}
+
+.astroi.pisces.small {
+  height: 17px;
+  width: 12.9285px;
+}
+
+.astroi.pisces.large {
+  height: 48px;
+  width: 36.504px;
+}
+
+.astroi.pisces.xlarge {
+  height: 72px;
+  width: 54.756px;
+}
+
+.astroi.pisces {
+  height: 24px;
+  width: 18.252px;
+  background-image: url("/assets/img/symbols/signs/light/12.png");
+}
+
+.astroi.pisces.mono {
+  background-image: url("/assets/img/symbols/signs/black/12.png");
+}
+
+.astroi.pisces.mono.inverted {
+  background-image: url("/assets/img/symbols/signs/white/12.png");
+}
+
+i.astroi {
+  background-size: contain;
+  background-repeat: no-repeat;
+  display: inline-block;
+  background-position: center;
+}
+
+.astroi.mercury {
+  margin-top: -3px;
+}
+
+.astroi.aries {
+  padding: 0 3px;
+}
+
+.astroi.gemini {
+  padding: 0 3px;
+}
+
+.astroi.sagittarius {
+  padding: 0 3px;
+}
+
+.astroi.pisces {
+  padding: 0 3px;
+}

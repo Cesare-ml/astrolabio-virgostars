@@ -1,0 +1,57 @@
+# Local and secret state
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.key
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.angular/
+.vscode/
+
+# Device-generated assets; do not version user data or build outputs
+backend/exports/
+backend/routines/exports/
+backend/node-cache/
+backend/pre-builds-rpi/
+backend/scripts/e-ink-updater/**/pic/*.bmp
+backend/scripts/e-ink-updater/**/pic/*.png
+frontend/.angular/
+*.log
+.DS_Store
+
+# Device state, private credentials, compiled e-ink artifacts
+**/.npmrc
+**/id_rsa
+**/id_ed25519
+**/credentials.json
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.so
+**/*.o
+**/*.a
+backend/scripts/e-ink-updater/**/bin/
+backend/scripts/e-ink-updater/**/epd6
+backend/scripts/e-ink-updater/**/epd7_8
+
+# Raw SD images and release candidates stay out of Git history
+/images/**/*.img
+/images/**/*.img.xz
+/images/**/*.iso
+/images/**/*.zip
+/images/**/*.xz
+/images/releases/
+/images/release-metadata/
+
+# Exclude all bootable SD disk images regardless of their directory
+*.img
+*.img.xz
+*.iso
+*.img.gz
+*.img.zst
+*.img.zip
