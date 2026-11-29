@@ -2,7 +2,7 @@
 
 ## Obiettivo
 
-Astrolabio VirgoStars è una appliance **offline-first**: il core deve avviarsi, calcolare e renderizzare grafici, salvare temi localmente e comandare il display senza il sito `virgo-stars` e senza login cloud. Le interfacce dei quattro progetti indipendenti saranno versionate e integrate a poco a poco. **Il funzionamento autonomo della migrazione non è ancora dimostrato da build/hardware QA.**
+Astrolabio VirgoStars è una appliance **offline-first**: il core deve avviarsi, calcolare e renderizzare grafici, salvare temi localmente e comandare il display senza dipendenze dal sito web e senza login cloud. Le interfacce dei quattro progetti indipendenti saranno versionate e integrate a poco a poco. **Il funzionamento autonomo della migrazione non è ancora dimostrato da build/hardware QA.**
 
 | Modulo indipendente | Repository | Ruolo richiesto | Dipendenza attuale da sostituire |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ La separazione desiderata: `ephemeris` restituisce **posizioni e velocità astro
 
 ## Ordine di integrazione
 
-1. **Stabilizzare l'esistente**: test offline e build indipendente, lockfile, rimozione dei riferimenti al monorepo, fixture condivise. Definire il comportamento legacy atteso prima di sostituire algoritmi.
+1. **Stabilizzare l'esistente**: test offline e build indipendente, lockfile, risoluzione delle dipendenze di sviluppo, fixture condivise. Definire il comportamento legacy atteso prima di sostituire algoritmi.
 2. **Assets**: manifesto verificato, subset e-ink ottimizzato, possibilità di fallback senza Internet. Non includere immagini e font con diritto di redistribuzione non verificato.
 3. **Charts**: dipendenza/versione pin, API compatibile front/back, adapter headless. Provare rendering 6/7.8/13.3 senza modificare le API del device.
 4. **Ephemeris + Functions**: mappare tutte le API effettivamente richiamate dal backend e dalla UI; creare adapter con i nomi e le forme dei risultati legacy, fixture su date/coordinate/zone e confronto numerico entro tolleranze dichiarate. Verificare che Node ARM64 e WASM funzionino davvero offline.
