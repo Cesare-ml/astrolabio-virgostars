@@ -5,7 +5,7 @@
 - **Git normale:** codice e documentazione.
 - **Git LFS:** tutti gli STL nel repository, tramite `.gitattributes`. Git LFS gestisce binari come oggetti esterni con piccoli puntatori Git.
 - **GitHub Releases:** ZIP STL per release (ogni asset <2 GiB), se si vuole ridurre il consumo LFS per chi scarica solo i pezzi.
-- **Cloudflare R2:** immagini Raspberry Pi `.img.xz` più grandi di 2 GiB, con **multipart upload** tramite `rclone`, checksum SHA-256 e un eventuale dominio pubblico dedicato.
+- **Cloudflare R2 (opzione da valutare, non destinazione definitiva):** immagini Raspberry Pi `.img.xz` più grandi di 2 GiB, con **multipart upload** tramite `rclone`, checksum SHA-256 e un eventuale dominio pubblico dedicato.
 - Mai committare `.iso`, `.img` o `.img.xz` nel repository e mai versionare chiavi Cloudflare.
 
 ## Sblocco degli STL già visibili in GitHub Desktop
@@ -19,11 +19,13 @@ git add --renormalize -- hardware/stl
 git lfs ls-files
 ```
 
-Assicurati che i 10 STL compaiano nella lista LFS prima del commit/push. Se la branch locale ha già commit non caricati, evita di forzare il pull senza prima esaminare `git status` e il grafico dei commit. Le modifiche remote a `.gitattributes` sono già nella PR #1; i file STL restano sul computer fino al tuo push.
+Assicurati che i 10 STL compaiano nella lista LFS prima del commit/push. Se la branch locale ha già commit non caricati, evita di forzare il pull senza prima esaminare `git status` e il grafico dei commit. Le modifiche remote a `.gitattributes` sono già su `main`; i file STL restano sul computer fino al tuo push.
 
 GitHub Free/Pro: limite per singolo file LFS 2 GB e quota inclusa 10 GiB storage / 10 GiB banda per mese (dati della documentazione GitHub verificati al 15/11/2026). I download molto popolari possono esaurire rapidamente la banda; è utile pubblicare i pezzi per stampa anche in ZIP via release o R2.
 
 ## Dove mettere l'immagine da 32 GB
+
+Il proprietario dispone già di un'immagine da 32 GB di un Raspberry Pi configurato per la produzione. Il download pubblico è in attesa della scelta di un hosting gratuito e affidabile. R2 è una delle opzioni, ma non è necessariamente gratuito per file di queste dimensioni; la procedura seguente è una possibilità, non un servizio già attivato.
 
 L'immagine di una microSD Raspberry Pi dovrebbe essere una **raw disk image** `.img`, eventualmente compressa `.img.xz`; chiamarla "ISO" colloquialmente non la rende avviabile. Una vera `.iso` installer PC non è intercambiabile con un'immagine SD. Prima di distribuire occorre un'immagine sanificata e collaudata su Raspberry Pi, non la copia privata di una SD già usata.
 
