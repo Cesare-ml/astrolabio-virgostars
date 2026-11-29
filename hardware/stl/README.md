@@ -1,30 +1,30 @@
-# STL — parti stampabili dell'Astrolabio
+# STL — printable Astrolabio parts
 
-**Cartella pronta: nessun STL è stato ancora caricato.** Puoi usare **Add file → Upload files** su GitHub, selezionando questa directory nel branch appropriato, oppure con `git add hardware/stl/`.
+**Directory ready: no STL files have been uploaded yet.** Use **Add file → Upload files** on GitHub for appropriately sized files in this directory on the correct branch, or use `git add hardware/stl/`.
 
-## Come organizzare le revisioni
+## Organizing revisions
 
-- `rpi5-6p/v1/` — esempio di nome *soltanto* quando esiste un modello testato per questo hardware.
-- `rpi5-7_8p/v1/` — possibile famiglia distinta.
-- `rpi5-13_3p/v1/` — possibile famiglia distinta.
+- `rpi5-6p/v1/` — example name, *only* when a tested model exists for this hardware.
+- `rpi5-7_8p/v1/` — possible separate family.
+- `rpi5-13_3p/v1/` — possible separate family.
 
-Nessuna di queste famiglie è dichiarata compatibile finché non vengono caricate e testate. Per ogni set aggiungere `README.md` con hardware supportato, dimensioni effettive, BOM, numero di pezzi, materiale, layer height, supporti, infill, orientamento, eventuale scala e test d'incastro. Preferire nomi `front-cover.stl`, `back-cover.stl`, `stand.stl`, `button.stl` *solo se esistono davvero*.
+None of these families is declared compatible until its files are uploaded and tested. Add a `README.md` for each set with supported hardware, actual dimensions, BOM, number of parts, material, layer height, supports, infill, orientation, scaling if applicable and fit tests. Prefer filenames such as `front-cover.stl`, `back-cover.stl`, `stand.stl` and `button.stl` *only if those files actually exist*.
 
-**Non unire STL di varianti incompatibili** e non modificare un `v1` già usato dagli utenti: creare `v2` e riportare il changelog. Una futura release dovrà associare chiaramente una revisione meccanica all'immagine microSD.
+**Do not combine STL files for incompatible variants** or modify a `v1` already used by users: create `v2` and document the changes. A future release must clearly associate each mechanical revision with its microSD image.
 
-### Licenza
+### Licensing
 
-Il codice e gli STL possono avere licenze distinte. Prima di pubblicare gli STL, decidere quale licenza open-hardware/Creative Commons appropriata attribuire ai propri progetti CAD/STL; non assumere che la licenza del software si applichi automaticamente a disegni e modelli. Verificare i diritti sui componenti di terzi.
+Software and STL files may have different licenses. Before publishing STL files, select an appropriate open-hardware or Creative Commons license for the original CAD/STL designs. Do not assume the software license automatically applies to designs and models. Verify third-party component rights.
 
-## File STL grandi (GitHub Desktop)
+## Large STL files (GitHub Desktop)
 
-GitHub **blocca il normale push** di file Git sopra i 100 MiB. Tutti i file `.stl` vengono ora gestiti con Git LFS tramite `/.gitattributes` (non basta aggiungere i file allo stage).
+GitHub **blocks ordinary Git pushes** containing files larger than 100 MiB. All `.stl` files are now managed by Git LFS through `/.gitattributes` (staging the files alone is not enough).
 
-**Prima di fare il commit dei 10 STL locali**:
+**Before committing the 10 local STL files:**
 
-1. In GitHub Desktop scegli `Repository > Open in Terminal` e verifica di essere sul branch di lavoro aggiornato a `main`.
-2. Se hai solo modifiche STL locali e nessun commit locale in uscita, usa `Fetch origin` / `Pull origin` per ricevere `.gitattributes`. Se Git segnala conflitti, **non forzare né eliminare i file STL**: salva una copia locale e risolvi prima il pull.
-3. Nel terminale del repository esegui:
+1. In GitHub Desktop, select `Repository > Open in Terminal` and check that your working branch is up to date with `main`.
+2. If you have only local STL modifications and no outgoing local commits, use `Fetch origin` / `Pull origin` to receive `.gitattributes`. If Git reports conflicts, **do not force the operation or delete the STL files**: save a local copy and resolve the pull first.
+3. In the repository terminal, run:
 
 ```powershell
 git lfs install
@@ -34,12 +34,12 @@ git add --renormalize -- hardware/stl
 git lfs ls-files
 ```
 
-`git check-attr` deve riportare `filter: lfs` per i file `.stl`. `git lfs ls-files` deve elencare gli STL aggiunti; se non succede, **non fare commit/push** finché la conversione non è stata corretta. GitHub Desktop può quindi eseguire Commit e Push normalmente.
+`git check-attr` must report `filter: lfs` for `.stl` files. `git lfs ls-files` must list the added STL files; otherwise, **do not commit or push** until the conversion is correct. GitHub Desktop can then commit and push normally.
 
-Se hai **già committato** STL superiori a 100 MiB nel normale Git, aggiungere `.gitattributes` non ripulisce la storia: interrompi il push e migra il commit con una procedura separata, senza riscrivere rami condivisi alla cieca.
+If you have **already committed** STL files larger than 100 MiB using ordinary Git, adding `.gitattributes` does not clean up the history: stop the push and migrate the commit separately, without blindly rewriting shared branches.
 
-### Costi e distribuzione pubblica
+### Costs and public distribution
 
-GitHub Free/Pro (alla verifica del 15/11/2026): 10 GiB di storage e 10 GiB di download LFS inclusi, con possibili costi/blocchi superata la quota. Gli STL di parecchie centinaia di MB e molti download pubblici possono consumare la banda. Per i pacchetti destinati alla stampa conviene **anche** allegare uno ZIP della versione verificata a una GitHub Release (singolo asset <2 GiB) o caricarlo su R2, lasciando i sorgenti CAD/versionamento in LFS. Non caricare 32 GB di immagini SD in LFS.
+GitHub Free/Pro (checked November 15, 2026): 10 GiB of LFS storage and 10 GiB of LFS download bandwidth included, with potential charges or restrictions beyond the quota. STL files several hundred MB in size and many public downloads can consume the bandwidth. For printing packages, consider **also** attaching a ZIP of the verified version to a GitHub Release (each asset <2 GiB) or uploading it to R2, while retaining CAD source/versioning in LFS. Do not upload 32 GB SD images to LFS.
 
-Eventuali file CAD originali `.step`, `.3mf`, `.blend` non vengono automaticamente gestiti con LFS da queste regole: valutarne dimensione e diritti prima dell'aggiunta. LFS e i download di release sono meccanismi distinti.
+Original CAD files such as `.step`, `.3mf` and `.blend` are not automatically managed by these LFS rules: assess size and rights before adding them. LFS and release downloads are separate mechanisms.
