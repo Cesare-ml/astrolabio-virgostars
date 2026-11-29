@@ -1,84 +1,78 @@
-# Astrolabio — RTC e gestione del tempo
+# Astrolabio — RTC and time management
 
-Ultima revisione: **11 agosto 2026**
+Last revised: **August 11, 2026**
 
-Questa cartella contiene i **sorgenti degli helper host** usati dall'Astrolabio per leggere/impostare system clock, NTP e RTC.
+This directory contains the **host helper sources** used by Astrolabio to read/set the system clock, NTP and RTC.
 
-La documentazione tecnica canonica e la strategia di correzione del problema di precisione osservato sul campo sono in:
+See [configuration](../../../docs/astrolabio/CONFIGURATION.md). The dedicated historical RTC correction and operations documents are not currently included in this checkout.
 
-- [`../../../../docs/astrolabio/TIME_RTC_AND_HOST_UPDATES.md`](../../../../docs/astrolabio/TIME_RTC_AND_HOST_UPDATES.md)
-- [`../../../../docs/astrolabio/CONFIGURATION.md`](../../../../docs/astrolabio/CONFIGURATION.md)
-- [`../../../../docs/astrolabio/OPERATIONS.md`](../../../../docs/astrolabio/OPERATIONS.md)
+## Key point: source and installed copies are different
 
-## Punto fondamentale: sorgente e copia installata sono differenti
-
-I file in questa cartella sono sorgenti Git:
+These files are Git sources:
 
 ```text
-astrolabio/backend/scripts/rtc/
+backend/scripts/rtc/
 ```
 
-Sul Raspberry il backend usa copie installate sotto:
+On the Raspberry Pi, the backend uses copies installed under:
 
 ```text
 /usr/local/bin/
 ```
 
-e unit/config host sotto `/etc`.
+and host units/configuration under `/etc`.
 
-Il normale OTA applicativo v1 sostituisce `/opt/vs-astrolabio/current`, ma **non aggiorna automaticamente** queste copie host.
+Normal v1 application OTA replaces `/opt/vs-astrolabio/current` but **does not automatically update** these host copies. Editing a script here does not fix devices already delivered. The planned evolution uses `hostSchemaVersion` and signed host migrations.
 
-Quindi modificare uno script in questa cartella non significa aver corretto gli Astrolabi già consegnati. Per questo è prevista l'evoluzione verso `hostSchemaVersion` e host migrations firmate.
+## Time model
 
-## Modello del tempo
+Astrolabio uses:
 
-L'Astrolabio usa:
+1. **Linux system clock** — time used by the runtime;
+2. **Raspberry Pi 5 hardware RTC** — continuity while the device is powered off/offline;
+3. **NTP** — online correction;
+4. **Manual setting** — user-controlled fallback.
 
-1. **system clock Linux** — tempo usato dal runtime;
-2. **RTC hardware Raspberry Pi 5** — continuità quando il device è spento/offline;
-3. **NTP** — correzione online;
-4. **impostazione manuale** — fallback controllato dall'utente.
-
-Flusso concettuale offline:
+Offline conceptual flow:
 
 ```text
-RTC -> system clock -> calcoli/render Astrolabio
+RTC -> system clock -> Astrolabio calculations/rendering
 ```
 
-Flusso concettuale online:
+Online conceptual flow:
 
 ```text
 RTC -> system clock
 NTP -> system clock
-system clock -> RTC secondo policy
+system clock -> RTC according to policy
 ```
 
-### Cosa NON garantisce l'RTC da solo
+### What RTC alone does NOT guarantee
 
-La presenza della batteria RTC non implica una precisione sub-secondo perfetta né assenza di drift nel tempo.
+An RTC battery does not imply perfect sub-second accuracy or no drift over time.
 
-Sono problemi differenti:
+Distinct issues include:
 
-- fase/quantizzazione del secondo durante lettura/scrittura;
-- eventuali scritture `system -> RTC` in momenti non controllati;
-- troncamenti applicativi;
-- drift fisico dell'oscillatore su ore/giorni.
+- second phase/quantization during reading and writing;
+- possible `system -> RTC` writes at uncontrolled times;
+- application truncation;
+- physical oscillator drift over hours/days.
 
-Non applicare compensazioni fisse come `+0.5s` senza misure su hardware.
+Do not apply fixed offsets such as `+0.5s` without hardware measurements.
 
-## Script sorgente
+## Source scripts
 
 ### `astrolabio-time-status.sh`
 
-Legge lo stato del tempo e produce coppie `key=value` consumate da `time.controller.js`.
+Reads time status and emits `key=value` pairs consumed by `time.controller.js`.
 
-La copia installata attesa è:
+Expected installed copy:
 
 ```text
 /usr/local/bin/astrolabio-time-status
 ```
 
-Campi usati dal backend includono:
+Fields used by the backend include:
 
 ```text
 system_utc_iso
@@ -90,89 +84,71 @@ rtc_device
 rtc_raw
 ```
 
-### Limite di precisione corrente
+### Current precision limitation
 
-`system_unix_ms` è costruito dai secondi Unix moltiplicati per `1000`; non contiene quindi una misura reale dei millisecondi.
-
-Questo script non è sufficiente a diagnosticare scarti RTC sub-secondo.
-
----
+`system_unix_ms` is constructed from Unix seconds multiplied by `1000`; it does not contain actual millisecond measurements. This script is insufficient for diagnosing sub-second RTC offsets.
 
 ### `astrolabio-set-time.sh`
 
-Copia installata:
+Installed copy:
 
 ```text
 /usr/local/bin/astrolabio-set-time
 ```
 
-Uso logico:
+Logical usage:
 
 ```bash
 sudo astrolabio-set-time "2026-08-11T14:30:00Z"
 ```
 
-La catena corrente normalizza l'input a precisione del secondo.
+The current chain normalizes input to second precision.
 
-Azioni attese:
+Expected actions:
 
-1. disabilita NTP;
-2. imposta system clock;
-3. scrive system clock nel RTC.
+1. disable NTP;
+2. set system clock;
+3. write system clock to RTC.
 
-Questa operazione cambia la sorgente autorevole del tempo e non deve essere chiamata automaticamente come tentativo di “correggere” un piccolo drift non misurato.
-
----
+This changes the authoritative time source; do not invoke it automatically to "correct" a small unmeasured drift.
 
 ### `astrolabio-set-time-auto.sh`
 
-Copia installata:
+Installed copy:
 
 ```text
 /usr/local/bin/astrolabio-set-time-auto
 ```
 
-Riattiva NTP tramite `timedatectl`.
-
-L'attivazione NTP non significa sincronizzazione istantanea: verificare separatamente `NTPSynchronized`/stato API.
-
----
+Re-enables NTP through `timedatectl`. Enabling NTP does not imply immediate synchronization: check `NTPSynchronized`/API status separately.
 
 ### `astrolabio-save-system-to-rtc.sh`
 
-Copia installata:
+Installed copy:
 
 ```text
 /usr/local/bin/astrolabio-save-system-to-rtc
 ```
 
-Esegue la scrittura system → RTC, tipicamente tramite:
+Writes system → RTC, typically through:
 
 ```bash
 hwclock --systohc
 ```
 
-È un'operazione esplicita. Evitare di usarla ripetutamente senza una policy perché una scrittura in una fase arbitraria del secondo è una delle aree da misurare nel problema RTC attuale.
-
----
+This is explicit. Avoid repeated use without a policy, because writes at arbitrary phases of the second are one area requiring measurement.
 
 ### `astrolabio-sync-system-to-rtc.sh`
 
-Helper pensato per attendere una sincronizzazione NTP valida e poi salvare il system clock nell'RTC.
-
-La logica generale è corretta, ma il comportamento temporale reale di `hwclock --systohc` e del driver RTC deve essere misurato su hardware prima di introdurre compensazioni.
-
----
+Helper intended to wait for valid NTP synchronization and then save the system clock to RTC. The general logic is correct, but actual timing behavior of `hwclock --systohc` and the RTC driver must be measured on hardware before introducing compensation.
 
 ### `astrolabio-sync-system-to-rtc.service.sh`
 
-Non è semplicemente un unit file statico: è sorgente/installer che genera o installa il servizio systemd relativo alla sincronizzazione.
+Not merely a static unit file: this is the source/installer that generates or installs the relevant systemd service. Changes therefore belong to the **host layer**, not just the application release.
 
-Questo significa che una sua modifica appartiene al **livello host**, non soltanto alla release applicativa.
+## Implemented APIs
 
-## API già implementate
-
-Il backend espone realmente:
+The backend actually exposes:
 
 ```text
 GET  /time/now
@@ -182,86 +158,80 @@ POST /time/auto
 POST /time/save-rtc
 ```
 
-Non sono più soltanto “API suggerite”.
+These are not merely proposed APIs.
 
-Via Caddy, sul device:
+Through Caddy on the device:
 
 ```text
 /api/time/...
 ```
 
-## Provider del backend
+## Backend providers
 
-`controllers/time.controller.js` usa due provider:
+`controllers/time.controller.js` uses two providers:
 
 ```text
 system
 mock
 ```
 
-`system` viene scelto quando tutti gli helper richiesti esistono.
+The historical behavior selected `system` when all required helpers existed and `mock` in explicit development, on Windows, or on Linux when a required helper was absent. Verify the current fail-closed production behavior rather than relying on the historical fallback.
 
-`mock` viene scelto:
-
-- in sviluppo esplicito;
-- su Windows;
-- anche su Linux se manca uno degli helper richiesti.
-
-### Diagnostica obbligatoria sul Raspberry
+### Mandatory Raspberry Pi diagnosis
 
 ```bash
 curl -fsS http://127.0.0.1:3000/time/status | jq '.data.provider'
 ```
 
-Output atteso:
+Expected output:
 
 ```text
 "system"
 ```
 
-Se un device reale risponde `mock`, il sottosistema tempo è mal provisionato anche se l'API restituisce `ok: true`.
+If a real device returns `mock`, time provisioning is incorrect even if the API returns `ok: true`.
 
-## UI orario
+## Time UI
 
-La pagina `/rtc`/`/time`:
+The `/rtc`/`/time` page:
 
-- mostra stato system/NTP/RTC;
-- può impostare UTC manualmente;
-- può riattivare NTP;
-- può salvare system → RTC;
-- confronta il tempo Astrolabio con il browser.
+- shows system/NTP/RTC status;
+- can set UTC manually;
+- can re-enable NTP;
+- can save system → RTC;
+- compares Astrolabio time with browser time.
 
-Il confronto browser:
+Browser comparison:
 
-1. chiama `/time/now` una volta;
-2. calcola un offset rispetto a `Date.now()`;
-3. fa avanzare il clock localmente.
+1. calls `/time/now` once;
+2. calculates an offset relative to `Date.now()`;
+3. advances the clock locally.
 
-Soglie UI correnti:
+Current UI thresholds:
 
 ```text
-< 5 s   -> allineato
+< 5 s   -> aligned
 < 60 s  -> drift
->= 60 s -> errore
+>= 60 s -> error
 ```
 
-Questa è diagnostica utente grossolana, non una misura metrologica. Non usarla per validare correzioni da centinaia di millisecondi.
+This is coarse user diagnosis, not metrological measurement. Do not use it to validate corrections of hundreds of milliseconds.
 
-## Requisiti host
+## Host requirements
 
 Hardware:
 
 - Raspberry Pi 5;
-- batteria RTC collegata al connettore BAT.
+- RTC battery connected to BAT connector.
 
 Software:
 
-- Raspberry Pi OS compatibile;
+- compatible Raspberry Pi OS;
 - systemd;
 - `timedatectl`;
-- `hwclock` quando richiesto.
+- `hwclock` when required.
 
-Verifiche:
+Checks:
 
 ```bash
 which hwclock
@@ -269,58 +239,54 @@ ls -l /dev/rtc*
 timedatectl
 ```
 
-Su sistemi in cui `hwclock` non è disponibile verificare il package corretto per la distribuzione in uso prima di installare pacchetti ad hoc.
+Where `hwclock` is unavailable, identify the correct package for the distribution before installing ad hoc packages.
 
-## Privilegi
+## Privileges
 
-Il backend non deve ricevere root generale.
-
-Il modello attuale usa `sudo -n` verso helper specifici e una sudoers limitata.
-
-Regola:
+The backend must not receive general root privileges. The current model uses `sudo -n` for specific helpers and restricted sudoers.
 
 ```text
-UI -> Express non privilegiato -> helper allowlisted -> operazione root minima
+UI -> unprivileged Express -> allowlisted helper -> minimal root operation
 ```
 
-Non allargare la sudoers per risolvere rapidamente un problema di provisioning.
+Do not expand sudoers to quickly resolve provisioning issues.
 
-## Piano corretto per il problema RTC osservato
+## Correct plan for the observed RTC issue
 
-Prima della correzione definitiva:
+Before a definitive fix:
 
-1. device di sviluppo, non cliente;
-2. misura ad alta risoluzione del realtime e monotonic;
-3. traccia letture/scritture RTC;
-4. almeno ~30 reboot offline controllati;
-5. test power cycle;
-6. test NTP online;
-7. misura drift su ore/giorni;
-8. separazione errore di fase vs drift fisico.
+1. use a development device, not a customer device;
+2. measure realtime and monotonic clocks at high resolution;
+3. trace RTC reads/writes;
+4. perform at least ~30 controlled offline reboots;
+5. test power cycles;
+6. test online NTP;
+7. measure drift over hours/days;
+8. distinguish phase error from physical drift.
 
-Soltanto dopo fissare una soglia di accettazione e la soluzione tecnica.
+Only then define an acceptance threshold and technical solution.
 
-## Distribuzione della correzione ai device esistenti
+## Distributing corrections to existing devices
 
-Due livelli possibili:
+Two possible levels:
 
-### Fase applicativa
+### Application phase
 
-Se il runtime `vs` può leggere `/dev/rtc0`, valutare una misura/correzione applicativa distribuibile con l'OTA corrente, senza modificare subito il system clock.
+If runtime user `vs` can read `/dev/rtc0`, evaluate application-level measurement/correction distributable through current OTA, without immediately changing the system clock.
 
-### Fase host definitiva
+### Definitive host phase
 
-Dopo bootstrap updater v2, installare un servizio host versionato che gestisca:
+After updater v2 bootstrap, install a versioned host service managing:
 
-- boot offline;
+- offline boot;
 - NTP;
 - RTC;
-- qualità della sorgente;
+- source quality;
 - phase/drift calibration;
-- diagnostica;
-- policy di scrittura RTC.
+- diagnostics;
+- RTC write policy.
 
-Target dati:
+Target data:
 
 ```text
 timeSource
@@ -330,13 +296,13 @@ rtcDriftPpm
 lastRtcCalibrationAt
 ```
 
-## Regole di modifica
+## Change rules
 
-- non promettere precisione non misurata;
-- non assumere che `hwclock --systohc` sia neutro rispetto alla fase del secondo;
-- non aggiornare soltanto questi sorgenti pensando di aver aggiornato i device installati;
-- non usare fallback mock in produzione come stato sano;
-- non ampliare privilegi sudo;
-- non registrare dati sensibili;
-- testare offline, online, reboot e power cycle;
-- coordinare ogni modifica host con la strategia `hostSchemaVersion`.
+- Do not promise unmeasured precision.
+- Do not assume `hwclock --systohc` is neutral relative to second phase.
+- Do not confuse updating sources with updating installed devices.
+- Do not treat production mock fallback as healthy.
+- Do not expand sudo privileges.
+- Do not log sensitive data.
+- Test offline, online, reboot and power cycles.
+- Coordinate all host changes with the `hostSchemaVersion` strategy.
