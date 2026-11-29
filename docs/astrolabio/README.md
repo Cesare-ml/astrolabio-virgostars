@@ -1,135 +1,109 @@
-# Astrolabio Virgo Stars
+# Astrolabio VirgoStars
 
-Ultima revisione: **11 agosto 2026**
+Last revised: **August 11, 2026** (technical baseline)
 
-Documentazione tecnica canonica del sottosistema `astrolabio/`.
+Canonical technical documentation for the Astrolabio subsystem.
 
-L'Astrolabio è già un prodotto autonomo e vendibile senza IA. La fase corrente è:
+Astrolabio is already a standalone product that can be sold without AI. The current phase is:
 
 ```text
-consolidamento
-→ aggiornabilità dei device già consegnati
-→ bug fix
-→ QA hardware
-→ produzione sostenibile
-→ impostazioni utili
+consolidation
+→ update capability for delivered devices
+→ bug fixes
+→ hardware QA
+→ sustainable production
+→ useful settings
 ```
 
-Principio permanente:
+Permanent principle:
 
-> una release non è pronta finché non esiste un percorso verificato per il più vecchio Astrolabio ancora supportato.
+> A release is not ready until there is a verified upgrade path for the oldest Astrolabio still supported.
 
----
+## Documentation
 
-## Da leggere adesso
-
-| Documento | Scopo |
+| Document | Purpose |
 |---|---|
-| [BRIDGE_CANDIDATE_1_0_27.md](BRIDGE_CANDIDATE_1_0_27.md) | checklist eseguibile della prima bridge candidate; `1.0.27` resta nome di lavoro finché non supera hardware test |
-| [ROADMAP.md](ROADMAP.md) | ordine operativo dal consolidamento al micro-lotto |
-| [AUTOMATIC_UPDATE_AND_LEGACY_COMPATIBILITY.md](AUTOMATIC_UPDATE_AND_LEGACY_COMPATIBILITY.md) | feed remoto, bridge applicativa, oldest field baseline e compatibilità futura |
-| [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | separa OPEN, fixed-on-master e verified-on-field |
-| [PRODUCT_CONSOLIDATION_PRODUCTION_AND_PRICING.md](PRODUCT_CONSOLIDATION_PRODUCTION_AND_PRICING.md) | produzione, BOM, micro-lotti e pricing 899/999 |
-| [TESTING_AND_ACCEPTANCE.md](TESTING_AND_ACCEPTANCE.md) | QA software/hardware e collaudo per unità |
+| [AUTOMATIC_UPDATE_AND_LEGACY_COMPATIBILITY.md](AUTOMATIC_UPDATE_AND_LEGACY_COMPATIBILITY.md) | Remote feed, application bridge, oldest field baseline and future compatibility |
+| [TESTING_AND_ACCEPTANCE.md](TESTING_AND_ACCEPTANCE.md) | Software/hardware QA and per-unit acceptance |
+| [CODE_MAP.md](CODE_MAP.md) | Code and runtime boundaries |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Device architecture |
+| [CONFIGURATION.md](CONFIGURATION.md) | Configuration and persistence |
+| [Standalone development and release readiness](../MIGRATION.md) | Build and release gates |
 
-Documenti di architettura/operazioni:
-
-- [CODE_MAP.md](CODE_MAP.md)
-- [DEVICE_LIFECYCLE.md](DEVICE_LIFECYCLE.md)
-- [ARCHITECTURE.md](ARCHITECTURE.md)
-- [CONFIGURATION.md](CONFIGURATION.md)
-- [API.md](API.md)
-- [RENDERING.md](RENDERING.md)
-- [UPDATES_AND_RECOVERY.md](UPDATES_AND_RECOVERY.md)
-- [TIME_RTC_AND_HOST_UPDATES.md](TIME_RTC_AND_HOST_UPDATES.md)
-- [RTC_TEST_LOG_2026-08-11.md](RTC_TEST_LOG_2026-08-11.md)
-- [OPERATIONS.md](OPERATIONS.md)
-- [HARDWARE_AND_DISPLAY_MATRIX.md](HARDWARE_AND_DISPLAY_MATRIX.md)
-- [FIELD_SUPPORT_AND_FLEET.md](FIELD_SUPPORT_AND_FLEET.md)
-- [HOST_MIGRATIONS_V2_DESIGN.md](HOST_MIGRATIONS_V2_DESIGN.md)
-
-`PRODUCT_INTEGRATION_AND_EVOLUTION.md` resta materiale futuro e non è parte del percorso critico corrente.
-
----
+Additional historical bridge-candidate, roadmap, known-issues, production, pricing (899/999), device-lifecycle, API, rendering, recovery, RTC test-log, operations, display-matrix, field-support and host-migration documents are not currently included in this checkout. Future product integration and evolution remain outside the critical path.
 
 ## Baseline
 
-`astrolabio/backend/package.json` resta volutamente:
+`backend/package.json` deliberately remains:
 
 ```text
 version = 1.0.26
 channel = stable
 ```
 
-Non viene incrementato solo perché le modifiche sono mergeate. Il nome **Bridge Candidate 1.0.27** diventa una versione reale soltanto dopo build e hardware E2E.
+Do not increment it merely because changes have been merged. **Bridge Candidate 1.0.27** becomes an actual version only after build and hardware E2E verification.
 
----
+## Consolidation status in source
 
-## Stato del consolidamento su `master`
+### Persistence and runtime
 
-Sono già presenti nel sorgente:
-
-### Persistence e runtime
-
-- write JSON atomico;
-- backup `.bak` last-known-good;
-- recovery da config corrotta;
-- config lette dentro il recovery boundary del loop;
-- intervallo refresh validato;
-- heartbeat reale del loop;
+- atomic JSON writes;
+- last-known-good `.bak` backup;
+- recovery from corrupt configuration;
+- configurations read within the loop's recovery boundary;
+- validated refresh interval;
+- actual loop heartbeat;
 - `GET /health/loop`;
-- invio driver e-ink tramite `execFile` senza interpolazione shell.
+- e-paper driver execution through `execFile` without shell interpolation.
 
-### Device/config
+### Device/configuration
 
-- fix first-init e-ink;
-- normalizzazione alias display ai boundary principali;
-- coordinate 0 valide;
-- ricerca località ripulita;
-- label E/O corrette;
-- provider time fail-closed in produzione se il provisioning host è incompleto;
-- proxy dev riallineato alla porta `3000`.
+- e-paper first-init fix;
+- display-alias normalization at principal boundaries;
+- valid zero coordinates;
+- cleaned-up location search;
+- corrected E/W labels;
+- fail-closed time provider in production when host provisioning is incomplete;
+- development proxy aligned with port `3000`.
 
 ### Update
 
-- `/update` remoto attivo;
+- remote `/update`;
 - `/manual-update` fallback;
-- check feed dalla UI;
-- download dal device con resume/progress/cancel;
-- validazione outer package + inner payload;
-- compatibilità modello/versione/minimo;
-- shell installer compatibile con alias 7,8";
-- wrapper build compatibile con `current`;
-- script di preparazione feed/CDN.
+- feed checks from UI;
+- device download with resume/progress/cancel;
+- outer package and inner payload validation;
+- model/version/minimum-version compatibility;
+- shell installer compatible with 7.8-inch aliases;
+- build wrapper compatible with `current`;
+- feed/CDN preparation script.
 
 ### Feed
 
-Il repository metadata pubblico usa:
+The public metadata repository uses:
 
 ```text
 astrolabio-updates.virgostars.it
 ```
 
-I vecchi mock sono stati rimossi e il canale pubblico oggi è volutamente:
+The old mocks were removed and the documented public-channel baseline is deliberately:
 
 ```text
 stable/6p/latest.json   → latest: null
 stable/7.8p/latest.json → latest: null
 ```
 
-Nessun utente vede un aggiornamento finché non esiste una release vera e testata.
+No user should see an update until a real, tested release exists. Verify the live feed before making release claims.
 
----
+## Renderer heartbeat
 
-## Heartbeat del renderer
-
-Il loop scrive uno stato tecnico sanitizzato in:
+The loop writes sanitized technical status to:
 
 ```text
 ~/.vs-astrolabio/runtime/loop-health.json
 ```
 
-Contiene soltanto metadata tecnici come:
+It contains only technical metadata such as:
 
 ```text
 lastSuccessAt
@@ -138,10 +112,10 @@ lastDisplayUpdateAt
 mode
 display
 intervalSec
-lastError tecnico
+lastError (technical)
 ```
 
-Non contiene tema, coordinate o contenuti astrologici.
+It contains no chart, coordinates or astrological content.
 
 Endpoint:
 
@@ -149,31 +123,29 @@ Endpoint:
 GET /health/loop
 ```
 
-- `200` → ultimo risultato recente e riuscito;
-- `503` → heartbeat assente/stale o failure più recente del success.
+- `200` → recent successful result;
+- `503` → missing/stale heartbeat or failure more recent than success.
 
-Il normale `/health` **non dipende** dal loop, per mantenere compatibilità con l'updater v1 che controlla backend/UI prima di avviare `vs-loop`.
+Ordinary `/health` **does not depend** on the loop, preserving compatibility with updater v1, which checks backend/UI before starting `vs-loop`.
 
----
+## The legacy problem has two separate parts
 
-## Il problema legacy resta diviso in due
+### Application bridge
 
-### Bridge applicativa
-
-Serve portare gli Astrolabi esistenti a una release contenente:
+Bring existing Astrolabio devices to a release containing:
 
 ```text
 remote update
-persistence robusta
+robust persistence
 heartbeat
-bug fix applicativi
+application bug fixes
 ```
 
-Può richiedere un ultimo update manuale/assistito sulle unità più vecchie.
+Older units may require a final manual/assisted update.
 
-### Bootstrap host
+### Host bootstrap
 
-L'OTA v1 non sostituisce automaticamente:
+OTA v1 does not automatically replace:
 
 ```text
 /usr/local/bin
@@ -183,53 +155,37 @@ L'OTA v1 non sostituisce automaticamente:
 /etc/astrolabio
 ```
 
-Per correggere in futuro RTC/rete/systemd/updater host serviranno firma release + `hostSchemaVersion` + migration runner + bootstrap legacy.
+Future RTC/network/systemd/host-updater fixes will require release signing, `hostSchemaVersion`, a migration runner and legacy bootstrap.
 
----
+## Next actual gate
 
-## Prossimo gate reale
-
-Il repository da solo non può completare i prossimi step.
-
-Ora servono:
+The repository alone cannot complete these steps:
 
 ```text
-1. inventario versioni/stato dei device consegnati
-2. completamento test RTC
+1. inventory versions/status of delivered devices
+2. complete RTC tests
 3. npm run test:safety
 4. frontend production build
-5. build candidate 6"
-6. build candidate 7,8"
-7. artifact su CDN + feed LAB
-8. E2E su Astrolabio 6"
-9. E2E su Astrolabio 7,8"
+5. 6-inch candidate build
+6. 7.8-inch candidate build
+7. artifact on CDN + LAB feed
+8. E2E on 6-inch Astrolabio
+9. E2E on 7.8-inch Astrolabio
 10. oldest-field → bridge
 ```
 
-La sequenza completa con comandi e criteri è in [BRIDGE_CANDIDATE_1_0_27.md](BRIDGE_CANDIDATE_1_0_27.md).
+## Test status
 
----
-
-## Stato test
-
-Sono presenti test per:
-
-- package update/compatibilità;
-- persistence/recovery;
-- loop heartbeat.
-
-Comando:
+Tests exist for update packages/compatibility, persistence/recovery and loop heartbeat.
 
 ```bash
-cd astrolabio/backend
+cd backend
 npm run test:safety
 ```
 
-GitHub Actions continua a non avviare i runner per un blocco billing/spending limit dell'account; non va confuso con un test applicativo fallito.
+Historical GitHub Actions runners were blocked by account billing/spending limits; this is not an application-test failure. Use controlled local testing.
 
----
-
-## Principio operativo
+## Operational principle
 
 ```text
 merged
@@ -239,4 +195,4 @@ merged
 ≠ installed on field
 ```
 
-La bridge sarà realmente completata quando almeno una baseline field rappresentativa sarà stata portata alla nuova release e avrà ottenuto il nuovo percorso di update remoto senza perdere configurazioni o funzionalità.
+The bridge is complete only when at least one representative field baseline has been upgraded and acquired the new remote update path without losing configurations or functionality.
