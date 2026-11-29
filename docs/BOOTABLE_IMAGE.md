@@ -1,66 +1,66 @@
-# Distribuire un Astrolabio VirgoStars installabile su microSD
+# Distributing Astrolabio VirgoStars as a bootable microSD image
 
-**Stato:** esiste un'immagine da 32 GB di un Raspberry Pi configurato per l'utilizzo in produzione, come confermato dal proprietario. Non è ancora disponibile pubblicamente: si sta valutando una soluzione di hosting affidabile e gratuita. La verifica dell'immagine specifica per redistribuzione e compatibilità hardware resta da documentare.
+**Status:** a 32 GB image of a Raspberry Pi configured for production use exists, as confirmed by the owner. It is not yet publicly available: reliable free hosting is being evaluated. Redistribution and hardware compatibility checks for the specific image still need to be documented.
 
-## .img.xz, non ISO
+## .img.xz, not ISO
 
-Su Raspberry Pi si distribuisce normalmente l'immagine intera del disco `.img`, comprimendola in `.img.xz` per il download. `.iso` è il formato usuale degli installer PC e non è il formato appropriato come percorso principale di distribuzione di una microSD Raspberry Pi. L'utente potrà scegliere **Use Custom / Usa immagine personalizzata** in [Raspberry Pi Imager](https://www.raspberrypi.com/software/), selezionare la scheda SD e scrivere l'immagine. **La scrittura cancella tutti i dati della scheda scelta.**
+Raspberry Pi images are normally distributed as full disk images (`.img`), compressed as `.img.xz` for download. ISO is the usual PC installer format and is not the preferred format for a Raspberry Pi microSD. Users can choose **Use Custom** in [Raspberry Pi Imager](https://www.raspberrypi.com/software/), select the SD card and write the image. **Writing the image erases all data on the selected card.**
 
-## Come costruire l'immagine mantenibile
+## Building a maintainable image
 
-**Preferito:** build riproducibile da un'immagine ufficiale Raspberry Pi OS 64-bit con [rpi-image-gen](https://github.com/raspberrypi/rpi-image-gen), o una pipeline equivalente locale in ambiente Linux isolato. Non pubblicare una clonazione di una microSD usata per lavoro/cliente.
+**Preferred:** reproducible build from an official 64-bit Raspberry Pi OS image using [rpi-image-gen](https://github.com/raspberrypi/rpi-image-gen), or an equivalent local pipeline in an isolated Linux environment. Do not publish a clone of a work or customer microSD.
 
-1. Fissare per la variante: Raspberry Pi (attualmente architettura principalmente Pi 5), revisione del display (6p/7.8p/13.3p), Raspberry Pi OS, versione del kernel, checksum della base, commit/tag del software, dipendenze e versione dei driver.
-2. Preparare offline o in una build machine controllata il root filesystem: OS, driver hardware, dipendenze native, UI Angular compilata, server, renderer, browser headless, Caddy, NetworkManager, RTC, systemd e configurazioni **di default non personali**. Non copiare credenziali o database reali dal produttore.
-3. Integrare un **first-boot setup idempotente**: creazione utente/password o accesso locale sicuro, chiavi SSH host nuove per dispositivo se SSH è abilitato, machine-id univoco, parametri di rete univoci, stato hotspot pulito, inizializzazione display guidata, timezone/luogo inseriti dall'utente, espansione filesystem alla capienza della scheda se supportata.
-4. Evitare utenti condivisi con password predefinite, token precaricati, SSID/password del produttore, chiavi di firma e log personali. Convalidare la superficie API HTTP locale (oggi non autenticata da Caddy) prima di connettere a una rete non fidata.
-5. Abilitare soltanto i servizi host necessari; verificare persistenza separata delle configurazioni. Provare reboot, assenza Internet, cambio rete, pannello con VCOM corretto, RTC, fallback AP, pulsante, aggiornamento e rollback.
-6. Generare l'immagine finalizzata in ambiente di build pulito con tabella partizioni/boot verificati, controllare che si adatti alla **capacità effettiva minima** dichiarata delle microSD (due schede con la stessa etichetta nominale possono differire per settori), e provarla su una SD **diversa** da quella di sviluppo.
-7. Eseguire un controllo di segreti e dati personali **dentro il filesystem dell'immagine e nei suoi layer di build**; produrre SBOM/licenze/avvisi e approvazione formale. In particolare eliminare ogni dipendenza incompatibile con la licenza scelta, inclusa Swiss Ephemeris se si intende utilizzare soltanto la propria libreria ephemeris.
-8. Comprimere, calcolare checksum, pubblicare una release preliminare **solo dopo** i gate, quindi provarne l'installazione da download sulla stessa variante di hardware.
+1. Pin the variant: Raspberry Pi (currently primarily Pi 5), display revision (6p/7.8p/13.3p), Raspberry Pi OS, kernel version, base checksum, software commit/tag, dependencies and driver versions.
+2. Prepare the root filesystem offline or on a controlled build machine: OS, hardware drivers, native dependencies, compiled Angular UI, server, renderer, headless browser, Caddy, NetworkManager, RTC, systemd and **non-personal defaults**. Do not copy the manufacturer's real credentials or databases.
+3. Integrate an **idempotent first-boot setup**: user/password creation or secure local access, new per-device SSH host keys if enabled, unique machine-id, unique network parameters, clean hotspot state, guided display initialization, user-provided timezone/location and filesystem expansion where supported.
+4. Avoid shared users with default passwords, preloaded tokens, manufacturer SSIDs/passwords, signing keys and personal logs. Validate the local HTTP API surface (currently not authenticated by Caddy) before connecting to an untrusted network.
+5. Enable only necessary host services; verify separate configuration persistence. Test reboot, offline operation, network changes, correct panel VCOM, RTC, AP fallback, button, update and rollback.
+6. Generate the finalized image in a clean build environment with verified partition table and boot setup. Check that it fits the **actual minimum capacity** of the specified microSD cards (cards with the same nominal capacity may differ in sector count), and test on an SD card **different** from the development card.
+7. Scan for secrets and personal data **inside the image filesystem and its build layers**; produce SBOM, licenses/notices and formal approval. Remove any dependency incompatible with the chosen license, including Swiss Ephemeris if only the project's own ephemeris library is intended.
+8. Compress, calculate checksums, publish a preliminary release **only after** the gates, then test installation from the download on the same hardware variant.
 
-Esempio di compressione **di un file immagine già creato, sanificato e collaudato** su Linux (non legge né modifica schede fisiche):
+Example compression of an **already created, sanitized and tested image file** on Linux (does not read or modify physical cards):
 
 ```bash
 xz -T0 -9 -k astrolabio-virgostars-rpi5-6p.img
 ```
 
-Questa operazione non crea il sistema operativo né ne certifica l'avviabilità. Per generare i metadati, da un checkout del progetto:
+This operation does not create the operating system or certify bootability. To generate metadata from a project checkout:
 
 ```bash
 node scripts/create-image-release-metadata.mjs \
-  --image /percorso/astrolabio-virgostars-rpi5-6p.img.xz \
+  --image /path/astrolabio-virgostars-rpi5-6p.img.xz \
   --model rpi5 \
   --display 6p \
   --version 0.0.0-candidate \
   --commit FULL_GIT_COMMIT_SHA \
-  --out /percorso/output-metadati
+  --out /path/metadata-output
 ```
 
-Lo script produce `SHA256SUMS` e `image-manifest.json` marcati **candidate/unverified**; non scansiona il contenuto dell'immagine, non pubblica e non effettua alcun flash. Non pubblicare finché build, license scan e QA non sono documentate.
+The script generates `SHA256SUMS` and `image-manifest.json` marked **candidate/unverified**; it does not scan the image contents, publish or flash anything. Do not publish until build, license scan and QA are documented.
 
-## Cosa scarica e fa l'utente
+## What users download and do
 
-1. Sceglie l'hardware e stampa gli STL compatibili da `hardware/stl/`. Assembla secondo `hardware/assembly/`.
-2. Scarica dalla **Release** il file `.img.xz`, `SHA256SUMS` e le note della variante. Verifica SHA-256 del download.
-3. Apre Raspberry Pi Imager, sceglie il modello, poi **Use Custom**, e seleziona l'immagine compatibile. Sceglie la microSD corretta e conferma l'operazione distruttiva.
-4. Inserisce la microSD nel Raspberry, collega schermo/alimentazione, avvia e completa la configurazione iniziale **senza credenziali condivise**.
-5. Verifica UI, ora, località, configurazione e-ink e avvio offline. Un'immagine funzionale deve usare defaults sicuri ma richiederà l'inserimento delle informazioni specifiche di display, fuso e luogo.
+1. Choose hardware and print compatible STL files from `hardware/stl/`. Assemble according to `hardware/assembly/`.
+2. Download the `.img.xz` file, `SHA256SUMS` and variant notes from the **Release**. Verify the download's SHA-256.
+3. Open Raspberry Pi Imager, choose the model, then **Use Custom**, and select the compatible image. Choose the correct microSD card and confirm the destructive write.
+4. Insert the microSD in the Raspberry Pi, connect the display and power supply, boot and complete initial setup **without shared credentials**.
+5. Verify UI, time, location, e-paper configuration and offline boot. A functional image must have safe defaults but requires display-specific settings, timezone and location.
 
-## Dove pubblicarla
+## Hosting options
 
-Nessun servizio è stato scelto definitivamente. L'obiettivo è offrire il download gratuito anche per un file di grandi dimensioni; valutare dimensione compressa, costi di archiviazione e traffico prima di scegliere.
+No service has been definitively selected. The aim is free downloads even for a large file; evaluate compressed size, storage costs and bandwidth before choosing.
 
-- **GitHub Releases**, quando ogni singolo asset è inferiore a **2 GiB** (limite di GitHub verificato al 15/11/2026), insieme a checksum e note; il codice e gli STL possono restare sullo stesso tag. Non confondere la release dell'OS con il feed OTA.
-- Se l'archivio supera il limite, usare storage oggetti/CDN con URL di download diretto, integrità SHA-256 e dichiarazione trasparente della versione; in alternativa, un hosting adatto ad asset grandi.
-- In seguito, si potrà offrire un **repository JSON V4 per Raspberry Pi Imager 2** con dispositivi, compatibilità, URL, dimensioni, SHA-256 e `init_format` coerente col *vero* first boot. Non inventare compatibilità o supporto a cloud-init: va implementato e testato.
+- **GitHub Releases**, when each asset is smaller than **2 GiB** (GitHub limit checked November 15, 2026), with checksums and notes. Code and STL files may remain on the same tag. Do not confuse OS releases with the OTA feed.
+- If the archive exceeds the limit, use object storage/CDN with a direct download URL, SHA-256 integrity and transparent version information, or another hosting service suitable for large assets.
+- A **V4 JSON repository for Raspberry Pi Imager 2** could later provide devices, compatibility, URLs, sizes, SHA-256 and an `init_format` matching the *actual* first boot. Do not claim compatibility or cloud-init support before implementation and testing.
 
-## Compatibilità prevista — da verificare
+## Planned compatibility — pending verification
 
-| Variante | Driver presente nel sorgente | Immagine pubblicata per la variante | Collaudo documentato |
+| Variant | Driver source available | Image published for variant | Documented testing |
 | --- | --- | --- | --- |
-| Pi 5 + display 6p | Sorgenti C IT8951 | No | Da eseguire |
-| Pi 5 + display 7.8p | Sorgenti C IT8951 | No | Da eseguire |
-| Pi 5 + display 13.3p | Sorgenti Python; librerie native non revisionate | No | Da eseguire |
+| Pi 5 + 6p display | IT8951 C sources | No | Pending |
+| Pi 5 + 7.8p display | IT8951 C sources | No | Pending |
+| Pi 5 + 13.3p display | Python sources; native libraries not reviewed | No | Pending |
 
-Non estendere la compatibilità ad altri Pi, display e tagli di SD senza prove reali. L'Astrolabio standalone deve funzionare senza account VirgoStars e senza dipendere dalla rete cloud per grafici/calcoli; le funzioni cloud future saranno **opzionali**.
+Do not extend compatibility to other Pi models, displays or SD sizes without real tests. Standalone Astrolabio must work without a VirgoStars account or cloud network for charts/calculations; future cloud features will be **optional**.
