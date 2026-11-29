@@ -1,39 +1,39 @@
-# Astrolabio indipendente: integrazione graduale dei moduli VirgoStars
+# Standalone Astrolabio: gradual integration of VirgoStars modules
 
-## Obiettivo
+## Objective
 
-Astrolabio VirgoStars è una appliance **offline-first**: il core deve avviarsi, calcolare e renderizzare grafici, salvare temi localmente e comandare il display senza dipendenze dal sito web e senza login cloud. Le interfacce dei quattro progetti indipendenti saranno versionate e integrate a poco a poco. **Il funzionamento autonomo della migrazione non è ancora dimostrato da build/hardware QA.**
+Astrolabio VirgoStars is an **offline-first** appliance: the core must boot, calculate and render charts, store charts locally and control the display without relying on a website or cloud login. The interfaces of the four independent projects will be versioned and gradually integrated. **Independent operation of this source tree has not yet been demonstrated by build/hardware QA.**
 
-| Modulo indipendente | Repository | Ruolo richiesto | Dipendenza attuale da sostituire |
+| Independent module | Repository | Required role | Current dependency to replace |
 | --- | --- | --- | --- |
-| Assets | [astrological-assets](https://github.com/Cesare-ml/astrological-assets) | Simboli, texture, font, manifest asset con licenze approvate | Copie in `backend/node-cache`, `views/assets`, `public` |
-| Ephemeris | [VirgoStars-Ephemeris](https://github.com/Cesare-ml/VirgoStars-Ephemeris) | Calcolo astronomico deterministico e offline, con API Node/Rust WASM o N-API verificata su ARM64 | `swisseph` nel backend e funzioni Swiss legacy |
-| Charts | [astrological-charts](https://github.com/Cesare-ml/astrological-charts) | Renderer grafici/UI e headless per e-ink | Alias TypeScript `../astrological-charts/src/public-api.ts` e `../../../shared` nello script build |
-| Functions | [astrological-functions](https://github.com/Cesare-ml/astrological-functions) | Calcoli astrologici puri: case, aspetti, dignità, ore planetarie, sinodi e altri risultati supportati | Funzioni duplicate in `backend/services/astrology`, helpers e frontend |
+| Assets | [astrological-assets](https://github.com/Cesare-ml/astrological-assets) | Symbols, textures, fonts and an asset manifest with approved licenses | Copies in `backend/node-cache`, `views/assets`, `public` |
+| Ephemeris | [VirgoStars-Ephemeris](https://github.com/Cesare-ml/VirgoStars-Ephemeris) | Deterministic offline astronomical computation, with Node/Rust WASM or N-API verified on ARM64 | Backend `swisseph` and legacy Swiss functions |
+| Charts | [astrological-charts](https://github.com/Cesare-ml/astrological-charts) | Graphical/UI and headless e-paper renderer | TypeScript alias `../astrological-charts/src/public-api.ts` and `../../../shared` in the build script |
+| Functions | [astrological-functions](https://github.com/Cesare-ml/astrological-functions) | Pure astrological calculations: houses, aspects, dignities, planetary hours, synodic cycles and other supported results | Duplicate functions in `backend/services/astrology`, helpers and frontend |
 
-La separazione desiderata: `ephemeris` restituisce **posizioni e velocità astronomiche**, `functions` implementa **regole astrologiche**, `charts` rende **modelli di dati**, `assets` fornisce **risorse revisionate**. L'Astrolabio coordina i quattro moduli e i driver hardware.
+The intended separation: `ephemeris` returns **astronomical positions and velocities**, `functions` implements **astrological rules**, `charts` renders **data models**, and `assets` supplies **reviewed resources**. Astrolabio coordinates these four modules and the hardware drivers.
 
-## Ordine di integrazione
+## Integration order
 
-1. **Stabilizzare l'esistente**: test offline e build indipendente, lockfile, risoluzione delle dipendenze di sviluppo, fixture condivise. Definire il comportamento legacy atteso prima di sostituire algoritmi.
-2. **Assets**: manifesto verificato, subset e-ink ottimizzato, possibilità di fallback senza Internet. Non includere immagini e font con diritto di redistribuzione non verificato.
-3. **Charts**: dipendenza/versione pin, API compatibile front/back, adapter headless. Provare rendering 6/7.8/13.3 senza modificare le API del device.
-4. **Ephemeris + Functions**: mappare tutte le API effettivamente richiamate dal backend e dalla UI; creare adapter con i nomi e le forme dei risultati legacy, fixture su date/coordinate/zone e confronto numerico entro tolleranze dichiarate. Verificare che Node ARM64 e WASM funzionino davvero offline.
-5. Quando l'equivalenza è provata, rimuovere gli import Swiss e `swisseph` dalle dipendenze e **rigenerare lockfile e SBOM**; verificare il bundle completo e l'assenza di materiale Swiss. Non confondere rimozione nominale da `package.json` con rimozione effettiva dal prodotto.
-6. Build riproducibile ed immagine Raspberry Pi a **versioni bloccate** per tutti i componenti; canary e test di regressione con utenti senza account cloud.
+1. **Stabilize the existing implementation:** offline tests, independent build, lockfile, development dependency resolution and shared fixtures. Define expected legacy behavior before replacing algorithms.
+2. **Assets:** verified manifest, optimized e-paper subset and offline fallbacks. Do not include images or fonts with unverified redistribution rights.
+3. **Charts:** pinned dependency/version, compatible frontend/backend API and headless adapter. Test rendering for 6/7.8/13.3-inch displays without changing device APIs.
+4. **Ephemeris + Functions:** map all APIs actually called by the backend and UI; create adapters matching legacy names and result shapes, fixtures covering dates/coordinates/time zones, and numerical comparisons within declared tolerances. Verify that Node ARM64 and WASM work offline.
+5. Once equivalence is proven, remove Swiss imports and `swisseph` from dependencies and **regenerate the lockfile and SBOM**; verify the full bundle and absence of Swiss material. Removing a dependency name from `package.json` is not the same as removing it from the product.
+6. Reproducible build and Raspberry Pi image with **pinned versions** for all components; canary and regression tests with users who have no cloud account.
 
-## Interfacce da definire in un contratto versionato
+## Interfaces to define in a versioned contract
 
-- `AstroInput`: data/ora UTC (precisa), località + lat/lng, timezone e opzioni.
-- `EphemerisOutput`: corpo, longitudine/latitudine, velocità, frame e riferimenti temporali espliciti.
-- `AstrologicalChartData`: radix/transiti, case, aspetti, configurazione e varianti.
-- `AssetManifest`: identificatore/versione/checksum, licenza del singolo asset, DPI/dimensione e fallback.
-- `DeviceCapabilities`: raspberry, display, driver, formato/resoluzione, RTC, refresh modes.
+- `AstroInput`: precise UTC date/time, location and latitude/longitude, time zone and options.
+- `EphemerisOutput`: body, longitude/latitude, velocity, explicit reference frame and time references.
+- `AstrologicalChartData`: natal chart/transits, houses, aspects, configuration and variants.
+- `AssetManifest`: identifier/version/checksum, per-asset license, DPI/size and fallback.
+- `DeviceCapabilities`: Raspberry Pi, display, driver, format/resolution, RTC, refresh modes.
 
-Nessuna API inventata va considerata già implementata. Aprire contratti soltanto contro le funzioni pubbliche verificate dei progetti indipendenti.
+Do not treat proposed APIs as already implemented. Define contracts only against verified public functions of the independent projects.
 
-## Licenze e distribuzione
+## Licensing and distribution
 
-“Completamente libero” significa **nessuna dipendenza proprietaria non autorizzata**, possibilità di riprodurre la build, licenze open source **compatibili e rispettate**, notice/sorgenti quando richiesto, ed eventuali driver firmware redistribuibili secondo le loro condizioni. Il software libero *ha comunque delle licenze*; i diritti di Swiss Ephemeris, librerie native, font e assets devono essere verificati separatamente. L'immagine pronta è un **derivato completo dell'OS**: include anche licenze e avvisi di Raspberry Pi OS, Debian, browser, librerie e firmware.
+“Completely free” means **no unauthorized proprietary dependencies**, reproducible builds, **compatible and respected** open-source licenses, notices/source code where required, and firmware drivers redistributable under their respective terms. Free software *still has licenses*; Swiss Ephemeris, native libraries, fonts and assets require separate rights review. The prepared image is a **complete OS derivative**: it also includes licenses and notices for Raspberry Pi OS, Debian, browsers, libraries and firmware.
 
-Il bridge cloud VirgoStars deve restare opzionale e separato da accesso offline, con consenso esplicito alla sincronizzazione dei temi.
+The VirgoStars cloud bridge must remain optional and separate from offline access, with explicit consent for chart synchronization.
