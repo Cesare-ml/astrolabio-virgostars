@@ -14,7 +14,7 @@ Nessuna di queste famiglie è dichiarata compatibile finché non vengono caricat
 
 ### Licenza
 
-Il codice e gli STL possono avere licenze distinte. Prima di rendere pubblico il repository, decidere quale licenza open-hardware/Creative Commons appropriata attribuire ai propri progetti CAD/STL; non assumere che la licenza del software si applichi automaticamente a disegni e modelli. Verificare i diritti sui componenti di terzi.
+Il codice e gli STL possono avere licenze distinte. Prima di pubblicare gli STL, decidere quale licenza open-hardware/Creative Commons appropriata attribuire ai propri progetti CAD/STL; non assumere che la licenza del software si applichi automaticamente a disegni e modelli. Verificare i diritti sui componenti di terzi.
 
 ## File STL grandi (GitHub Desktop)
 
@@ -22,7 +22,7 @@ GitHub **blocca il normale push** di file Git sopra i 100 MiB. Tutti i file `.st
 
 **Prima di fare il commit dei 10 STL locali**:
 
-1. In GitHub Desktop scegli `Repository > Open in Terminal` e verifica di essere sul branch `migration/extract-core-from-virgo-stars`.
+1. In GitHub Desktop scegli `Repository > Open in Terminal` e verifica di essere sul branch di lavoro aggiornato a `main`.
 2. Se hai solo modifiche STL locali e nessun commit locale in uscita, usa `Fetch origin` / `Pull origin` per ricevere `.gitattributes`. Se Git segnala conflitti, **non forzare né eliminare i file STL**: salva una copia locale e risolvi prima il pull.
 3. Nel terminale del repository esegui:
 
