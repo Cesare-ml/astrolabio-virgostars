@@ -1,70 +1,66 @@
-# Testing, collaudo e criteri di accettazione dell'Astrolabio
+# Astrolabio testing and acceptance criteria
 
-Ultima revisione: **11 agosto 2026**
+Last revised: **August 11, 2026**
 
-## Scopo
+## Purpose
 
-L'Astrolabio è un prodotto hardware/software. Il fatto che frontend e backend compilino non è sufficiente per dichiarare una release pronta o un'unità pronta per la consegna.
+Astrolabio is a hardware/software product. Successful frontend and backend compilation is not sufficient to declare a release or physical unit ready for delivery.
 
-Questo documento definisce una strategia di test su quattro livelli:
+This document defines four testing levels:
 
-1. test software ripetibili senza hardware;
-2. test del bundle/release;
-3. test su Raspberry Pi di sviluppo/canary;
-4. collaudo finale della singola unità fisica.
+1. repeatable software tests without hardware;
+2. bundle/release tests;
+3. development/canary Raspberry Pi tests;
+4. final acceptance of each physical unit.
 
-L'obiettivo è ridurre regressioni su display, RTC, Wi-Fi, configurazioni persistenti e updater, cioè sulle aree che possono lasciare un dispositivo remoto inutilizzabile.
+The goal is to reduce display, RTC, Wi-Fi, persistent configuration and updater regressions that could leave remote devices unusable.
 
----
+## Test the product, not just the Node process
 
-## Principio: testare il prodotto, non soltanto il processo Node
-
-Le superfici principali sono:
+Principal surfaces:
 
 ```text
-UI locale
-API locale
-configurazione persistente
-motore astrologico
+local UI
+local API
+persistent configuration
+astrological engine
 renderer
-browser headless
-file immagine
-pannello e-ink
+headless browser
+image file
+e-paper panel
 Wi-Fi / captive portal
 RTC / NTP / system clock
-pulsante / LED
+button / LED
 systemd
 updater / rollback
 filesystem / power loss
 ```
 
-Una release può essere corretta in una superficie e rotta in un'altra.
+A release may work on one surface and fail on another.
 
----
+## Level 1 — software tests without hardware
 
-## Livello 1 — test software senza hardware
+These tests must run on a development machine or controlled test environment.
 
-Questi test devono poter girare su una macchina di sviluppo o in CI.
+### Configuration
 
-### Configurazioni
+Verify at least:
 
-Verificare almeno:
+- missing file → initialization from `.example`;
+- valid JSON;
+- empty JSON;
+- corrupt JSON;
+- extra legacy properties;
+- configuration from a previous release;
+- simulated interrupted write;
+- schema migration when introduced;
+- preservation of absent/present `temaUtente`.
 
-- file assente → inizializzazione da `.example`;
-- JSON valido;
-- JSON vuoto;
-- JSON corrotto;
-- proprietà aggiuntive legacy;
-- configurazione di una release precedente;
-- scrittura interrotta simulata;
-- migrazione schema quando verrà introdotta;
-- preservazione di `temaUtente` assente/presente.
-
-Il bug corrente di `/configs/eink/init` dimostra che il caso "prima inizializzazione" deve avere un test dedicato.
+The historical `/configs/eink/init` bug demonstrates why first initialization needs a dedicated test.
 
 ### API
 
-Testare:
+Test:
 
 ```text
 GET /health
@@ -75,25 +71,18 @@ POST /configs/eink/init
 GET /astrolabio
 POST /astrolabio/config
 GET /posizioni/*
-GET/POST /wifi/* in mock
-GET/POST /time/* in mock
-GET/POST /manual-update/* in modalità sviluppo
+GET/POST /wifi/* in mock mode
+GET/POST /time/* in mock mode
+GET/POST /manual-update/* in development mode
 ```
 
-Per ogni endpoint verificare:
-
-- status HTTP;
-- forma della risposta;
-- body invalido;
-- input mancante;
-- errori sanitizzati;
-- nessuna password/token nei log.
+For each endpoint check HTTP status, response shape, invalid body, missing input, sanitized errors and absence of passwords/tokens in logs.
 
 ### Renderer
 
-Ogni renderer dovrebbe essere invocabile con un comando `render-once` o test equivalente, evitando di dover avviare un loop infinito.
+Each renderer should be invocable through `render-once` or an equivalent test without an infinite loop.
 
-Modalità correnti:
+Current modes:
 
 - `orologio`;
 - `radix+transiti`;
@@ -102,115 +91,74 @@ Modalità correnti:
 - `orologio-portali`;
 - `ore-angeliche`.
 
-Casi minimi:
+Minimum cases:
 
-- località valida;
-- località mancante;
-- timezone diversa da Europe/Rome;
-- cambio giorno;
-- emisfero nord/sud;
-- tema utente assente/presente quando rilevante;
-- configurazione custom assente;
+- valid location;
+- missing location;
+- timezone other than Europe/Rome;
+- day change;
+- northern/southern hemisphere;
+- absent/present user chart when relevant;
+- absent custom configuration;
 - `changed=true`;
 - `changed=false`;
-- browser headless non disponibile;
-- output path non scrivibile.
+- headless browser unavailable;
+- unwritable output path.
 
-### Orologio dei Portali
+### Portal Clock
 
-A input temporale fissato verificare:
+At a fixed time input verify actual time, minute portal, second portal if enabled, date numerology, exclusion of zeros from the sum as implemented, lunar phase, Sun/Moon, planetary hour, day planet, year planet/cycle, timezone and coordinates.
 
-- ora reale;
-- portale minuto;
-- portale secondo se abilitato;
-- numerologia data;
-- zeri esclusi dalla sommatoria come previsto dal codice corrente;
-- fase lunare;
-- Sole/Luna;
-- ora planetaria;
-- pianeta del giorno;
-- pianeta/ciclo dell'anno;
-- timezone e coordinate.
-
-Sono particolarmente importanti test di boundary a:
+Important boundary tests:
 
 ```text
-xx:xx:59 -> minuto successivo
-23:59:59 -> giorno successivo
-fine mese
-fine anno
-cambio ora legale
+xx:xx:59 -> next minute
+23:59:59 -> next day
+month end
+year end
+daylight-saving transition
 ```
 
-### Orologio Angelico
+### Angelic Clock
 
-A snapshot astrologico fissato verificare:
+At a fixed astrological snapshot verify the angel derived from solar longitude, archangel derived from hour planet, planetary-hour sectors, labels and rotations, and stable output for identical input.
 
-- angelo derivato dalla longitudine solare;
-- arcangelo derivato dal pianeta dell'ora;
-- settori delle ore planetarie;
-- etichette e rotazioni;
-- output stabile a input identico.
+### Golden image tests
 
-### Golden test grafici
-
-Per quadranti visualmente complessi introdurre immagini golden intenzionali e chiaramente separate dagli export runtime.
-
-Regola:
+For visually complex dials, introduce intentional golden images clearly separated from runtime exports.
 
 ```text
-fixture sorgente != output runtime != golden approvato
+source fixture != runtime output != approved golden
 ```
 
-Un golden deve specificare:
+Each golden must specify renderer/version, size, location, UTC datetime, timezone, configuration, optional chart and image checksum.
 
-- renderer/versione;
-- dimensione;
-- località;
-- datetime UTC;
-- timezone;
-- configurazione;
-- eventuale tema;
-- checksum dell'immagine.
+## Level 2 — bundle tests
 
----
+Test the package actually produced by `backend/scripts/crea-bundle-rpi.sh`, not just the working tree.
 
-## Livello 2 — test del bundle
+### Static verification
 
-Il test deve partire dal pacchetto realmente prodotto da:
+For each model:
 
-```text
-astrolabio/backend/scripts/crea-bundle-rpi.sh
-```
+- valid `update-manifest.json`;
+- valid semver;
+- correct model;
+- consistent `minSupportedVersion`;
+- correct SHA-256 and size;
+- extractable `payload.tar.gz`;
+- executable `start.sh` and `start-server.sh`;
+- valid `Caddyfile`;
+- UI present;
+- `bundle/package.json` present;
+- ARM64 Node present;
+- Playwright browser present;
+- required drivers present;
+- no unexpected operational `.env`, token, password, private key or QR code in the payload.
 
-Non basta testare la working tree.
+### Mandatory secret scan
 
-### Verifiche statiche
-
-Per ogni modello:
-
-- `update-manifest.json` valido;
-- semver valida;
-- modello corretto;
-- `minSupportedVersion` coerente;
-- SHA256 corretto;
-- size corretta;
-- `payload.tar.gz` estraibile;
-- `start.sh` eseguibile;
-- `start-server.sh` eseguibile;
-- `Caddyfile` valido;
-- UI presente;
-- `bundle/package.json` presente;
-- Node ARM64 presente;
-- browser Playwright presente;
-- driver necessari presenti;
-- nessun `.env`, token, password, chiave privata o QR operativo inatteso nel payload.
-
-### Secret scan obbligatorio
-
-La scansione va fatta **sul payload finale**, non soltanto sulla working tree.
-
-Da cercare almeno:
+Scan the **final payload**, not just the working tree. Look for at least:
 
 ```text
 .env
@@ -225,37 +173,30 @@ github token patterns
 JWT-like strings
 ```
 
-I falsi positivi vanno classificati; non disattivare genericamente la scansione.
+Classify false positives; do not disable scanning indiscriminately.
 
-### Smoke del bundle
+### Bundle smoke test
 
-Quando possibile eseguire la release estratta con:
+Where possible run the extracted release with a temporary/test backend port, servable UI, simulated rendering without `RPI_MODE=true` and isolated temporary configuration.
 
-- backend su porta temporanea/test;
-- UI servibile;
-- render simulato senza `RPI_MODE=true`;
-- configurazioni temporanee isolate.
+## Level 3 — development / canary Raspberry Pi
 
----
-
-## Livello 3 — Raspberry Pi di sviluppo / canary
-
-Prima di qualsiasi rollout su unità cliente una release che tocca Astrolabio deve passare da almeno un dispositivo non critico rappresentativo.
+Before rollout to customer units, every Astrolabio release must pass on at least one representative non-critical device.
 
 ### Boot
 
-Verificare:
+Verify:
 
 - `astrolabio-device-init.service`;
 - `vs-backend.service`;
 - `vs-ui.service`;
 - `vs-loop-prestart.service`;
 - `vs-loop.service`;
-- eventuale button service;
-- nessun restart loop continuo;
-- primo frame raggiunto;
-- marker ready generato;
-- LED passa dallo stato boot a pronto.
+- button service if applicable;
+- no continuous restart loop;
+- first frame reached;
+- ready marker generated;
+- LED changes from boot to ready.
 
 ### Backend/UI
 
@@ -265,11 +206,11 @@ curl -fsS http://127.0.0.1/api/health
 curl -I http://127.0.0.1/
 ```
 
-Controllare che la versione restituita sia quella attesa.
+Check that the reported version is expected.
 
-### Configurazione persistente
+### Persistent configuration
 
-Prima e dopo update confrontare checksum/semantica di:
+Compare checksums/semantics before and after update:
 
 ```text
 /home/vs/.vs-astrolabio/settaggi.config.json
@@ -278,245 +219,204 @@ Prima e dopo update confrontare checksum/semantica di:
 /home/vs/.vs-astrolabio/e-ink.config.json
 ```
 
-Non confrontare i segreti della rete in log pubblici.
+Do not compare network secrets in public logs.
 
 ### Display
 
-Per ogni modalità supportata:
+For each supported mode:
 
-1. impostare configurazione controllata;
-2. attendere il render;
-3. verificare output file;
-4. verificare refresh fisico;
-5. verificare orientamento e crop;
-6. verificare assenza di aggiornamenti inutili quando `changed=false`;
-7. osservare ghosting/anomalie visive.
+1. set controlled configuration;
+2. wait for render;
+3. verify output file;
+4. verify physical refresh;
+5. verify orientation and crop;
+6. verify no unnecessary updates when `changed=false`;
+7. observe ghosting/visual anomalies.
 
 ### Wi-Fi
 
-Testare:
-
-- boot in AP;
-- accesso captive portal;
-- scansione;
-- connessione a rete client;
-- reboot con rete salvata;
-- Internet assente ma LAN disponibile;
-- forget client;
-- ritorno AP;
-- toggle Wi-Fi dal pulsante;
-- factory reset Wi-Fi con sequenza fisica.
+Test AP boot, captive portal, scanning, client connection, reboot with saved network, Internet unavailable but LAN available, forget client, return to AP, button Wi-Fi toggle and physical Wi-Fi factory-reset sequence.
 
 ### Time provider
 
-Su un device produttivo il provider deve essere:
+Production device must use:
 
 ```text
 system
 ```
 
-Un provider `mock` su Raspberry Pi va trattato come errore di provisioning/host, non come normale fallback.
+A Raspberry Pi reporting `mock` has a provisioning/host error, not a normal fallback.
 
-Verificare:
+Verify `/time/status`, RTC presence, consistent NTP enabled/synced state, manual time setting, RTC save, return to automatic mode, offline reboot and offline power cycle.
 
-- `/time/status`;
-- presenza RTC;
-- NTP enabled/synced coerente;
-- impostazione manuale;
-- salvataggio RTC;
-- ritorno automatico;
-- reboot offline;
-- power cycle offline.
+### Sub-second RTC
 
-### RTC sub-secondo
+The UI is not a measurement instrument. Follow the measurement plan in the [RTC guide](../../backend/scripts/rtc/README.md). The historical dedicated RTC test log is not included in this checkout. Do not introduce fixed compensation based on one sample.
 
-La UI non è lo strumento di misura.
+## Updater tests
 
-Usare la procedura in:
-
-- [TIME_RTC_AND_HOST_UPDATES.md](TIME_RTC_AND_HOST_UPDATES.md);
-- [RTC_TEST_LOG_2026-08-11.md](RTC_TEST_LOG_2026-08-11.md).
-
-Non introdurre compensazioni fisse sulla base di un singolo campione.
-
----
-
-## Test updater
-
-L'updater è una parte safety-critical del prodotto.
+The updater is safety-critical.
 
 ### Happy path
 
-Verificare:
+Verify:
 
 1. upload;
 2. validate;
 3. install;
 4. staging;
-5. stop servizi;
-6. switch `current`;
+5. service stop;
+6. `current` switch;
 7. backend/UI health;
 8. loop;
 9. reboot;
 10. watchdog;
 11. commit `last_good_version`;
-12. rimozione `pending_update`.
+12. remove `pending_update`.
 
-### Errori obbligatori
+### Mandatory failure cases
 
-Simulare almeno:
+Simulate:
 
-- SHA errato;
-- manifest invalido;
-- modello errato;
-- versione <= corrente;
-- `minSupportedVersion` non soddisfatta;
-- `start.sh` mancante;
-- Caddyfile invalido;
-- backend nuovo non parte;
-- UI nuova non parte;
-- spazio disco insufficiente;
-- update lock già acquisito.
+- wrong SHA;
+- invalid manifest;
+- wrong model;
+- version <= current;
+- unmet `minSupportedVersion`;
+- missing `start.sh`;
+- invalid Caddyfile;
+- new backend fails to start;
+- new UI fails to start;
+- insufficient disk space;
+- update lock already held.
 
 ### Power-loss matrix
 
-Su device di sviluppo simulare perdita di alimentazione o kill controllato almeno in questi punti:
+On a development device simulate power loss or controlled process termination at least:
 
 ```text
-prima dello staging
-durante estrazione
-prima dello switch current
-subito dopo switch current
-prima di pending_update
-con pending_update presente
-prima del reboot
-durante il primo boot della nuova release
+before staging
+during extraction
+before current switch
+immediately after current switch
+before pending_update
+with pending_update present
+before reboot
+during first boot of new release
 ```
 
-Dopo ogni caso il dispositivo deve risultare:
+After each case the device must boot, be reachable, have a consistent `current`, retain a valid release and have no corrupted personal configuration.
 
-- avviabile;
-- raggiungibile;
-- con `current` coerente;
-- con una release valida;
-- senza configurazioni personali corrotte.
+## Host Migrations v2 tests
 
----
+When implemented, host migrations require a separate suite.
 
-## Test Host Migrations v2
-
-Quando verranno implementate, le migrazioni host richiederanno una suite separata.
-
-Per ogni migration:
+For every migration:
 
 - pristine host;
-- host già migrato;
-- esecuzione doppia;
-- file target modificato manualmente;
-- versione host precedente;
-- power loss a metà;
-- rollback disponibile/non disponibile;
-- verifica firma fallita;
-- checksum file fallito;
-- permessi/sudoers validati;
-- `systemd-analyze verify` sugli unit file;
-- nessun cambiamento ai dati utente.
+- already migrated host;
+- double execution;
+- manually modified target file;
+- previous host version;
+- power loss midway;
+- rollback available/unavailable;
+- failed signature verification;
+- failed file checksum;
+- validated permissions/sudoers;
+- `systemd-analyze verify` on unit files;
+- no changes to user data.
 
-Vedere [HOST_MIGRATIONS_V2_DESIGN.md](HOST_MIGRATIONS_V2_DESIGN.md).
+See the host migration requirements in [architecture](ARCHITECTURE.md) and [automatic updates](AUTOMATIC_UPDATE_AND_LEGACY_COMPATIBILITY.md).
 
----
+## Level 4 — final acceptance of each unit
 
-## Collaudo finale di una singola unità
+Run this checklist **on the actual Astrolabio being physically delivered**, not an equivalent specimen.
 
-Questa checklist va eseguita **sull'Astrolabio che verrà fisicamente consegnato**, non su un esemplare equivalente.
+### Identity and hardware
 
-### Identità e hardware
+- [ ] device ID generated and recorded internally;
+- [ ] hardware revision recorded;
+- [ ] Raspberry Pi model verified;
+- [ ] display model verified;
+- [ ] VCOM verified;
+- [ ] RTC battery present;
+- [ ] button verified;
+- [ ] LED verified;
+- [ ] power supply verified;
+- [ ] storage/free space verified.
 
-- [ ] device ID generato e registrato internamente;
-- [ ] hardware revision registrata;
-- [ ] modello Raspberry Pi verificato;
-- [ ] modello display verificato;
-- [ ] VCOM verificato;
-- [ ] batteria RTC presente;
-- [ ] pulsante verificato;
-- [ ] LED verificato;
-- [ ] alimentatore verificato;
-- [ ] storage/spazio libero verificati.
+### System
 
-### Sistema
-
-- [ ] boot pulito senza errori critici;
-- [ ] tutti i service necessari attivi;
-- [ ] `provider=system` per il tempo;
+- [ ] clean boot without critical errors;
+- [ ] all required services active;
+- [ ] `provider=system` for time;
 - [ ] `/health` 200;
-- [ ] UI raggiungibile;
-- [ ] captive portal raggiungibile in AP;
-- [ ] device config leggibile;
-- [ ] JSON persistenti validi.
+- [ ] UI reachable;
+- [ ] captive portal reachable in AP;
+- [ ] device configuration readable;
+- [ ] persistent JSON valid.
 
 ### Display
 
-- [ ] primo frame corretto;
-- [ ] orientamento corretto;
-- [ ] padding corretto;
-- [ ] scala corretta;
-- [ ] nessun difetto evidente del pannello;
-- [ ] almeno un render per ogni modalità venduta/abilitata;
-- [ ] no refresh continuo anomalo.
+- [ ] correct first frame;
+- [ ] correct orientation;
+- [ ] correct padding;
+- [ ] correct scale;
+- [ ] no obvious panel defect;
+- [ ] at least one render per sold/enabled mode;
+- [ ] no abnormal continuous refresh.
 
-### Ora
+### Time
 
-- [ ] ora locale visualizzata coerente con località configurata;
-- [ ] confronto con browser entro la policy del prodotto;
-- [ ] RTC rilevato;
-- [ ] reboot offline riuscito;
-- [ ] power-off di prova e riaccensione senza perdita grossolana dell'ora;
-- [ ] eventuale NTP sincronizza correttamente;
-- [ ] nessun provider mock.
+- [ ] displayed local time consistent with configured location;
+- [ ] browser comparison within product policy;
+- [ ] RTC detected;
+- [ ] offline reboot successful;
+- [ ] test power-off and restart without substantial time loss;
+- [ ] NTP synchronizes correctly where applicable;
+- [ ] no mock provider.
 
-### Rete
+### Networking
 
-- [ ] AP generato;
-- [ ] credenziale iniziale conforme alla policy;
+- [ ] AP generated;
+- [ ] initial credential complies with policy;
 - [ ] captive portal;
-- [ ] scansione reti;
-- [ ] connessione client;
-- [ ] reboot e riconnessione;
-- [ ] recupero AP;
-- [ ] nessuna credenziale del collaudo lasciata sul device se non prevista.
+- [ ] network scanning;
+- [ ] client connection;
+- [ ] reboot and reconnection;
+- [ ] AP recovery;
+- [ ] no test credentials left unless intended.
 
-### Pulsante
+### Button
 
-- [ ] click breve → shutdown;
+- [ ] short click → shutdown;
 - [ ] hold 5 s → Wi-Fi toggle;
-- [ ] multi-click → factory reset Wi-Fi;
-- [ ] input ignorato durante boot;
-- [ ] LED coerente.
+- [ ] multi-click → Wi-Fi factory reset;
+- [ ] input ignored during boot;
+- [ ] consistent LED state.
 
 ### Update/recovery
 
-- [ ] release/versione registrata;
-- [ ] `last_good_version` valida;
-- [ ] update path verificato almeno sulla stessa hardware revision;
-- [ ] nessun `pending_update` residuo;
-- [ ] nessun `update.lock` anomalo;
-- [ ] spazio sufficiente per un aggiornamento futuro.
+- [ ] release/version recorded;
+- [ ] valid `last_good_version`;
+- [ ] update path verified on at least the same hardware revision;
+- [ ] no residual `pending_update`;
+- [ ] no abnormal `update.lock`;
+- [ ] sufficient free space for future update.
 
-### Consegna
+### Delivery
 
-- [ ] configurazione cliente prevista presente;
-- [ ] dati di test rimossi;
-- [ ] log diagnostici non contengono segreti superflui;
-- [ ] materiale utente coerente con la versione;
-- [ ] data QA registrata;
-- [ ] versione software registrata;
-- [ ] eventuali limitazioni note annotate internamente.
+- [ ] intended customer configuration present;
+- [ ] test data removed;
+- [ ] diagnostic logs contain no unnecessary secrets;
+- [ ] user material matches version;
+- [ ] QA date recorded;
+- [ ] software version recorded;
+- [ ] known limitations recorded internally.
 
----
+## Release READY criterion
 
-## Criterio release READY
-
-Una release Astrolabio è `READY` soltanto quando:
+An Astrolabio release is `READY` only when:
 
 ```text
 software checks PASS
@@ -534,14 +434,14 @@ known issues reviewed
 release notes complete
 ```
 
-Per una modifica confinata e a basso rischio alcune prove fisiche possono essere ridotte, ma la decisione va motivata nel release record.
+For a confined low-risk change, some physical tests may be reduced, but the decision must be justified in the release record.
 
-Una modifica a questi componenti richiede sempre hardware QA:
+Changes to these components always require hardware QA:
 
 ```text
 scripts/e-ink-updater
 routines/astrolabio.js
-renderer headless/browser
+headless/browser renderer
 scripts/wifi
 scripts/rtc
 scripts/button
@@ -551,11 +451,9 @@ Caddyfile generation
 config schema/display calibration
 ```
 
----
-
 ## Release record
 
-Ogni release dovrebbe produrre un record del tipo:
+Each release should produce a record such as:
 
 ```yaml
 version: 1.x.y
@@ -580,4 +478,4 @@ knownLimitations: []
 approvedAt: <utc>
 ```
 
-Il record non deve contenere password Wi-Fi, tema natale del cliente o altri dati personali non necessari.
+The record must not contain Wi-Fi passwords, customer birth charts or other unnecessary personal data.
