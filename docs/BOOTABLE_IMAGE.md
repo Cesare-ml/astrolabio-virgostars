@@ -1,6 +1,6 @@
 # Distribuire un Astrolabio VirgoStars installabile su microSD
 
-**Stato: procedura progettata, nessuna immagine avviabile testata o pubblicata.**
+**Stato:** esiste un'immagine da 32 GB di un Raspberry Pi configurato per l'utilizzo in produzione, come confermato dal proprietario. Non è ancora disponibile pubblicamente: si sta valutando una soluzione di hosting affidabile e gratuita. La verifica dell'immagine specifica per redistribuzione e compatibilità hardware resta da documentare.
 
 ## .img.xz, non ISO
 
@@ -49,13 +49,15 @@ Lo script produce `SHA256SUMS` e `image-manifest.json` marcati **candidate/unver
 
 ## Dove pubblicarla
 
+Nessun servizio è stato scelto definitivamente. L'obiettivo è offrire il download gratuito anche per un file di grandi dimensioni; valutare dimensione compressa, costi di archiviazione e traffico prima di scegliere.
+
 - **GitHub Releases**, quando ogni singolo asset è inferiore a **2 GiB** (limite di GitHub verificato al 15/11/2026), insieme a checksum e note; il codice e gli STL possono restare sullo stesso tag. Non confondere la release dell'OS con il feed OTA.
 - Se l'archivio supera il limite, usare storage oggetti/CDN con URL di download diretto, integrità SHA-256 e dichiarazione trasparente della versione; in alternativa, un hosting adatto ad asset grandi.
 - In seguito, si potrà offrire un **repository JSON V4 per Raspberry Pi Imager 2** con dispositivi, compatibilità, URL, dimensioni, SHA-256 e `init_format` coerente col *vero* first boot. Non inventare compatibilità o supporto a cloud-init: va implementato e testato.
 
 ## Compatibilità prevista — da verificare
 
-| Variante | Driver presente nel sorgente | Immagine pronta | Collaudo |
+| Variante | Driver presente nel sorgente | Immagine pubblicata per la variante | Collaudo documentato |
 | --- | --- | --- | --- |
 | Pi 5 + display 6p | Sorgenti C IT8951 | No | Da eseguire |
 | Pi 5 + display 7.8p | Sorgenti C IT8951 | No | Da eseguire |
