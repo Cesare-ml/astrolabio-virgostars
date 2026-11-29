@@ -1,46 +1,36 @@
-# Astrolabio — aggiornamenti automatici e compatibilità legacy
+# Astrolabio — automatic updates and legacy compatibility
 
-Ultima revisione: **11 agosto 2026**
+Last revised: **August 11, 2026**
 
-## Regola fondamentale
+## Fundamental rule
 
-Ogni nuova release deve essere progettata considerando gli Astrolabi già consegnati.
+Design every release with already delivered Astrolabio devices in mind. A release is not ready until a verified path brings the oldest still-supported device to the new version without full reinstallation or, except for hardware failure, physical return of the Raspberry Pi.
 
-Una release non è pronta finché non esiste un percorso verificato che porti il più vecchio device ancora supportato alla nuova versione senza reinstallazione completa e, salvo guasto hardware, senza rientro fisico del Raspberry Pi.
+> What is the upgrade path for the oldest Astrolabio still in the field?
 
-Domanda obbligatoria per ogni release:
+## UX decision
 
-> Qual è il percorso di aggiornamento del più vecchio Astrolabio ancora sul campo?
-
----
-
-## Decisione UX
-
-L'utente normale non deve scaricare un file su computer/telefono e poi caricarlo nell'Astrolabio.
+Ordinary users should not have to download a file on a computer/phone and upload it to Astrolabio.
 
 Target:
 
 ```text
 Astrolabio online
-→ controllo automatico
-→ aggiornamento disponibile
-→ note di versione
-→ Scarica
-→ verifica
-→ Installa
+→ automatic check
+→ update available
+→ release notes
+→ Download
+→ verify
+→ Install
 → reboot
 → health/rollback
 ```
 
-Per il consolidamento corrente **non serve installazione silenziosa**. Il device controlla autonomamente e può scaricare autonomamente, ma l'utente decide quando installare.
+Silent installation is not needed for current consolidation. The device checks and can download autonomously, but the user decides when to install. Manual upload remains a support/recovery fallback.
 
-Il caricamento manuale resta disponibile come fallback di assistenza/recovery.
+## Implementation status in source
 
----
-
-## Stato implementativo su `master`
-
-Il percorso remoto non è più soltanto una bozza dormiente. Su `master` sono ora collegati:
+The remote path is no longer a dormant proposal. The following endpoints are connected:
 
 ```text
 GET  /update/info
@@ -54,30 +44,19 @@ GET  /update/install/status
 Frontend:
 
 ```text
-/update        -> UpdateComponent remoto
-/manual-update -> ManualUpdateComponent fallback
+/update        -> remote UpdateComponent
+/manual-update -> fallback ManualUpdateComponent
 ```
 
-La topbar effettua il controllo:
+The topbar checks on UI opening and every 24 hours. An unreachable feed does not block the device or falsely report "System up to date."
 
-```text
-all'apertura della UI
-+ ogni 24 ore
-```
+### Deployment status
 
-Un feed irraggiungibile non blocca il device e non viene mostrato come falso “Sistema aggiornato”.
+These changes are in source, **not declared installed on delivered Astrolabio devices**. The application baseline remains `1.0.26` until a later release is built, tested on hardware and published.
 
-### Stato di distribuzione
+## Package contract correction
 
-Queste modifiche sono **nel sorgente `master`, non ancora dichiarate installate sugli Astrolabi già consegnati**.
-
-La baseline applicativa resta `1.0.26` finché non viene prodotta, testata su hardware e pubblicata una release successiva.
-
----
-
-## Correzione del contratto pacchetto
-
-Il formato release corrente è:
+Current release format:
 
 ```text
 outer package .tar.gz
@@ -91,77 +70,50 @@ outer package .tar.gz
     └── Caddyfile
 ```
 
-Il vecchio controller remoto scaricava correttamente l'outer package ma tentava di passarlo direttamente a `vs-updater`, che invece si aspetta il payload interno.
+The old remote controller downloaded the outer package correctly but attempted to pass it directly to `vs-updater`, which expects the inner payload. This was corrected through `services/update-package.service.js`.
 
-Questo è stato corretto introducendo:
+The remote path now:
 
-```text
-services/update-package.service.js
-```
+1. verifies outer package SHA-256 against the feed;
+2. reads `update-manifest.json`;
+3. verifies version, model and `minSupportedVersion`;
+4. extracts only `payload.tar.gz`;
+5. verifies payload SHA-256 and size;
+6. writes `update-request.json` with the inner payload path;
+7. only then starts `vs-updater.service`.
 
-Il percorso remoto ora:
+Manual updater remains separate and available as fallback.
 
-1. verifica SHA-256 dell'outer package rispetto al feed;
-2. legge `update-manifest.json`;
-3. verifica versione, modello e `minSupportedVersion`;
-4. estrae soltanto `payload.tar.gz`;
-5. verifica SHA-256 e dimensione del payload;
-6. scrive `update-request.json` con il path del payload interno;
-7. solo allora avvia `vs-updater.service`.
+## Robust downloading
 
-Il manual updater resta separato e funzionante come fallback.
+Supports progress, speed/ETA in UI, `.part` downloads, HTTP Range resume, cancellation and final SHA-256 verification.
 
----
+### Server ignores Range
 
-## Download robusto
+If a `.part` exists but the server responds `200` instead of `206`, restart from zero rather than appending the entire file to the partial file.
 
-Il downloader remoto supporta:
+### File flush
 
-- progress;
-- velocità/ETA in UI;
-- download `.part`;
-- resume via HTTP Range;
-- cancel;
-- verifica SHA-256 finale.
+Rename `.part → .tar.gz` only after output stream `finish`, not simply after the HTTP response ends.
 
-Sono stati corretti due failure mode:
+## Actual feed
 
-### Server che ignora Range
-
-Se esiste un `.part` ma il server risponde `200` anziché `206`, il download riparte da zero invece di appendere l'intero file a quello parziale.
-
-### Flush del file
-
-Il rename `.part → .tar.gz` avviene dopo il `finish` dello stream di output, non semplicemente dopo la fine della risposta HTTP.
-
----
-
-## Feed reale
-
-Esiste già il repository pubblico:
-
-```text
-Cesare-ml/astrolabio-virgostars-updates
-```
-
-con CNAME:
+Public repository: [astrolabio-virgostars-updates](https://github.com/Cesare-ml/astrolabio-virgostars-updates), with CNAME:
 
 ```text
 astrolabio-updates.virgostars.it
 ```
 
-Il feed canonico usa:
+Canonical paths:
 
 ```text
 stable/6p/latest.json
 stable/7.8p/latest.json
 ```
 
-### Stato sicuro corrente
+### Safe feed baseline
 
-I precedenti metadata `stable` puntavano a un artifact mock `1.1.0` da test.
-
-Sono stati disattivati e oggi il feed usa:
+Previous stable metadata pointed to a mock `1.1.0` test artifact. It was disabled and the documented feed baseline is:
 
 ```json
 {
@@ -169,94 +121,72 @@ Sono stati disattivati e oggi il feed usa:
 }
 ```
 
-finché non viene pubblicata una release reale verificata.
+until a real verified release is published. The obsolete mock artifact was removed, preventing a false update from appearing on `1.0.26`. Verify live feed state before publishing.
 
-L'artifact mock obsoleto è stato rimosso.
+## Metadata and artifact separation
 
-Questo evita che `1.0.26` mostri agli utenti un falso aggiornamento.
-
----
-
-## Metadata e artifact: separazione
-
-Architettura target:
+Target:
 
 ```text
 astrolabio-updates.virgostars.it
-└── latest.json piccoli/statici
+└── small/static latest.json files
 
 cdn.virgostars.it/astrolabio/releases
-└── pacchetti .tar.gz reali
+└── actual .tar.gz packages
 ```
 
-I pacchetti possono essere grandi perché includono Node, browser headless, backend, UI e dipendenze; non è utile trattare il repository metadata come storage principale degli artifact.
-
-È stato aggiunto:
+Packages may be large because they include Node, headless browser, backend, UI and dependencies. The metadata repository is not the primary artifact storage.
 
 ```text
 scripts/prepara-feed-aggiornamenti.sh
 npm run prepare:update-feed
 ```
 
-che trasforma i metadata prodotti dal builder in un albero pronto per la pubblicazione feed/CDN.
+These convert builder metadata into a tree ready for feed/CDN publication. The script **prepares**, not publishes; deployment and storage credentials remain separate responsibilities.
 
-Lo script **prepara**, non pubblica: deploy e credenziali dello storage restano una responsabilità separata.
+## Mandatory publication order
 
----
-
-## Ordine di pubblicazione obbligatorio
-
-Mai aggiornare `latest.json` prima che il pacchetto reale sia disponibile e verificato.
-
-Ordine:
+Never update `latest.json` before the actual package is available and verified.
 
 ```text
 build
-→ validazione locale
-→ upload artifact CDN
-→ verifica URL/hash
-→ installazione su device laboratorio
+→ local validation
+→ CDN artifact upload
+→ URL/hash verification
+→ laboratory-device installation
 → reboot/health/rollback
-→ pubblicazione latest.json
+→ latest.json publication
 ```
 
-In questo modo un device non può scoprire una release che non è ancora realmente scaricabile/testata.
+This prevents devices from discovering releases that are not downloadable/tested.
 
----
+## latest = next compatible update
 
-## `latest` = prossimo update compatibile
-
-`latest` non deve significare necessariamente “versione numericamente massima”.
-
-Esempio:
+`latest` need not mean the numerically highest version.
 
 ```text
 1.0.x field
 → bridge 1.1.x
-→ infrastruttura nuova
+→ new infrastructure
 → 2.x
 ```
 
-Un vecchio device può quindi ricevere una release ponte finché non soddisfa i prerequisiti della release corrente.
-
-Il server deve conservare bridge e artifact necessari finché esistono device supportati che potrebbero averne bisogno.
-
----
+An old device may need a bridge release before meeting current prerequisites. Retain bridges and artifacts while supported devices may need them.
 
 ## Oldest supported field baseline
 
-Va mantenuta una baseline concreta del device più vecchio ancora supportato:
+Maintain a concrete baseline for the oldest supported device:
 
 ```text
 applicationVersion
 host state / provisioning generation
 hardware revision
 display
-config fixture sanitizzate
-updater host installato
+sanitized configuration fixtures
+installed host updater
 ```
 
-Gate permanente:
+Permanent gate:
 
 ```text
 oldest supported field baseline
@@ -264,30 +194,19 @@ oldest supported field baseline
 → current candidate
 ```
 
-Questo test deve diventare parte della release engineering, non una verifica occasionale.
+This must be part of release engineering, not an occasional check.
 
----
+## Delivered devices: two distinct problems
 
-## Device già consegnati: due problemi distinti
+### 1. Application bridge
 
-### 1. Bridge applicativo
+A new application release can bring remote `/update`, automatic page, feed checks, direct download, outer/inner validation and application fixes to legacy devices.
 
-Una nuova release applicativa può già portare ai device legacy:
+Devices without the new code may require **one final manual/assisted update** to reach the bridge. Subsequent purely application updates must no longer require manual upload.
 
-- `/update` remoto;
-- pagina automatica;
-- check feed;
-- download diretto;
-- validazione outer/inner package;
-- nuove correzioni applicative.
+### 2. Host bootstrap
 
-Per arrivarci può essere necessario **un ultimo aggiornamento manuale/assistito** sui device che oggi non hanno ancora questo codice.
-
-Dopo il bridge, gli update puramente applicativi non devono più richiedere upload manuale.
-
-### 2. Bootstrap host
-
-L'OTA v1 non aggiorna automaticamente:
+v1 OTA does not automatically update:
 
 ```text
 /usr/local/bin
@@ -297,93 +216,70 @@ L'OTA v1 non aggiorna automaticamente:
 /etc/astrolabio
 ```
 
-Quindi correzioni profonde a RTC/rete/systemd/updater richiedono il passaggio alla strategia `hostSchemaVersion + Host Migrations` descritta in [HOST_MIGRATIONS_V2_DESIGN.md](HOST_MIGRATIONS_V2_DESIGN.md).
-
-Il bootstrap host una tantum resta necessario per trasformare i legacy v1 in device pienamente migrabili.
-
----
+Deep RTC/network/systemd/updater fixes require `hostSchemaVersion + Host Migrations`, including signed migrations and a one-time host bootstrap to make legacy v1 devices fully migratable.
 
 ## Compatibility invariants
 
-Ogni update deve preservare:
+Every update must preserve:
 
 - `~/.vs-astrolabio`;
-- configurazione e-ink;
-- tema utente;
-- località e impostazioni;
-- rete/identity salvo migration esplicita;
-- possibilità di rollback applicativo;
-- path di upgrade per tutte le revisioni ancora supportate.
+- e-paper configuration;
+- user chart;
+- location and settings;
+- network/identity unless explicitly migrated;
+- application rollback capability;
+- upgrade path for all supported revisions.
 
-Una nuova feature non può essere considerata completata se funziona soltanto sulle unità prodotte dopo la sua introduzione.
+A new feature is not complete if it works only on units manufactured after its introduction.
 
----
+## Automated tests introduced
 
-## Test automatici introdotti
-
-Sono presenti test `node:test` per il contratto del pacchetto remoto:
+`node:test` package-contract tests:
 
 ```text
-tests/update-package.service.test.js
+backend/tests/update-package.service.test.js
 ```
 
-Coprono almeno:
+They cover at least valid package, `7_8p ↔ 7.8p` normalization, rejection of wrong model and rejection of releases requiring a bridge version.
 
-- package valido;
-- normalizzazione `7_8p ↔ 7.8p`;
-- rifiuto modello errato;
-- rifiuto release che richiede una bridge version.
+Historically, `.github/workflows/astrolabio-update-safety-checks.yml` was blocked by an account billing/spending limit; the job did not start, which is not a test failure. Package and persistence tests were also verified outside Actions in the historical environment. The current standalone checkout still requires fresh controlled local build and testing; do not assume historical results establish its readiness.
 
-È presente inoltre un workflow:
+## First bridge release acceptance gate
 
-```text
-.github/workflows/astrolabio-update-safety-checks.yml
-```
+Before publishing a real `latest`:
 
-Il workflow è oggi impedito da un blocco GitHub Actions legato a billing/spending limit: il job non viene avviato. Non va interpretato come fallimento dei test.
+- [ ] Astrolabio frontend builds;
+- [ ] backend syntax/safety tests pass;
+- [ ] real 6-inch package built;
+- [ ] real 7.8-inch package built;
+- [ ] feed generated with canonical model;
+- [ ] artifact uploaded to CDN;
+- [ ] remote SHA-256 verified;
+- [ ] feed initially private or on test channel;
+- [ ] manual installation on laboratory device succeeds;
+- [ ] remote check detects release correctly;
+- [ ] interrupted/resumed download tested;
+- [ ] remote installation succeeds;
+- [ ] reboot completed;
+- [ ] backend/UI/loop verified;
+- [ ] configurations preserved;
+- [ ] rollback tested;
+- [ ] stable feed published only at end;
+- [ ] at least one real field baseline upgraded to candidate.
 
-I test del package e della persistence sono stati verificati anche fuori da Actions.
-
----
-
-## Acceptance gate della prima bridge release
-
-Prima di pubblicare un vero `latest`:
-
-- [ ] frontend Astrolabio builda;
-- [ ] backend syntax/test safety passano;
-- [ ] pacchetto 6" reale costruito;
-- [ ] pacchetto 7,8" reale costruito;
-- [ ] feed generato con modello canonico;
-- [ ] artifact caricato sul CDN;
-- [ ] SHA-256 remoto verificato;
-- [ ] feed inizialmente non pubblico o su canale test;
-- [ ] installazione manuale su device laboratorio riuscita;
-- [ ] check remoto vede correttamente la release;
-- [ ] download interrotto/ripreso testato;
-- [ ] installazione remota riuscita;
-- [ ] reboot completato;
-- [ ] backend/UI/loop verificati;
-- [ ] configurazioni preservate;
-- [ ] rollback provato;
-- [ ] feed `stable` pubblicato solo alla fine;
-- [ ] almeno una baseline field reale portata alla candidate.
-
----
-
-## Prossimi passi concreti
+## Concrete next steps
 
 ```text
-1. inventariare versioni reali dei device già consegnati
-2. chiudere bug P0/P1 applicativi
-3. produrre bridge candidate senza bump prematuro su master
-4. build/test su Astrolabio laboratorio
-5. configurare/pubblicare artifact CDN
-6. test end-to-end remoto
-7. pubblicare bridge stable
-8. aggiornare i legacy
-9. introdurre release signing
+1. inventory actual versions of delivered devices
+2. close application P0/P1 bugs
+3. produce bridge candidate without premature version bump
+4. build/test on laboratory Astrolabio
+5. configure/publish CDN artifacts
+6. remote end-to-end test
+7. publish stable bridge
+8. upgrade legacy devices
+9. introduce release signing
 10. bootstrap Host Migrations v2
 ```
 
-L'aggiornamento automatico ha priorità di prodotto superiore a nuove funzioni non necessarie al consolidamento.
+Automatic updates have higher product priority than features unnecessary for consolidation.
