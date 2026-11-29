@@ -26,10 +26,10 @@ The standalone Astrolabio source is available on the main branch. Open-source di
 - No GitHub Actions. Build, test and package locally with recorded evidence.
 - Public source availability does NOT approve an OTA release or safe host/systemd changes.
 
-## Immagini SD e parti meccaniche
+## SD images and mechanical parts
 
-È già disponibile presso il proprietario un'immagine da 32 GB di un Raspberry Pi configurato per la produzione. Il download pubblico non è ancora attivo: si valuta un hosting gratuito e affidabile. I gate seguenti restano applicabili alla copia destinata alla distribuzione.
+The owner already has a 32 GB image of a Raspberry Pi configured for production use. Public downloads are not yet available: a reliable free hosting option is being evaluated. The following gates still apply to the copy intended for redistribution.
 
-Prima di pubblicare una `.img.xz` effettuare scan del filesystem completo, non soltanto del repository: chiavi SSH host, machine-id, Wi-Fi, cronologia, token, archivi utenti, credenziali/cloud, log, cache e token OTA non devono essere condivisi. L'immagine va costruita da un ambiente pulito e testata con un first-boot che generi valori univoci. Verificare l'accesso a Caddy/API locali e i privilegi degli script di sistema; test reale su hardware per ogni display e per almeno una microSD di capacità minima. Vedi [BOOTABLE_IMAGE.md](BOOTABLE_IMAGE.md).
+Before publishing an `.img.xz`, scan the entire filesystem, not just the repository: SSH host keys, machine-id, Wi-Fi settings, history, tokens, user archives, cloud credentials, logs, caches and OTA tokens must not be shared. Build the image in a clean environment and test a first-boot process that generates unique values. Verify local Caddy/API access and system-script privileges; perform real hardware tests for each display and at least one minimum-capacity microSD card. See [BOOTABLE_IMAGE.md](BOOTABLE_IMAGE.md).
 
-Le parti meccaniche sono in `hardware/stl/` (ancora vuota di STL): controllare proprietà intellettuale, licenza specifica del CAD e compatibilità di alimentazione/elettronica prima della pubblicazione. Le dipendenze astro future sono tracciate in [MODULE_INTEGRATIONS.md](MODULE_INTEGRATIONS.md).
+Mechanical parts belong in `hardware/stl/` (currently no STL files): check intellectual property, the specific CAD license and power/electronics compatibility before publication. Future astrological dependencies are tracked in [MODULE_INTEGRATIONS.md](MODULE_INTEGRATIONS.md).
