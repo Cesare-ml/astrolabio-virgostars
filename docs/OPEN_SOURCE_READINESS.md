@@ -1,8 +1,8 @@
 # Open-source readiness — 15 November 2026
 
-**Status: NOT CLEARED for public visibility, production release or OTA.**
+**Status: source repository public; release, licensing and OTA validation still pending.**
 
-This standalone Astrolabio source migration is in draft PR #1. Open-source distribution is the goal, but no project-wide license is approved yet. Legacy `backend/package.json` metadata does not certify all source and binary rights.
+The standalone Astrolabio source is available on the main branch. Open-source distribution is the goal, but no project-wide license is approved yet. Legacy `backend/package.json` metadata does not certify all source and binary rights.
 
 ## Work completed
 - Imported **30** text-only driver files: 6"/7.8" C, headers, Makefile and 13.3" Python.
@@ -21,12 +21,14 @@ This standalone Astrolabio source migration is in draft PR #1. Open-source distr
 8. Scan actual tarballs, package manifests, license bundles and binaries; never distribute secrets or user data.
 
 ## Operational boundaries
-- Do not modify devices already in the field, the stable update feed or the historical production source tree until equivalence and rollback are verified.
+- Do not modify devices already in the field, the stable update feed or existing production installations until equivalence and rollback are verified.
 - Keep device state under `~/.vs-astrolabio/` and `/opt/vs-astrolabio/shared/` intact.
 - No GitHub Actions. Build, test and package locally with recorded evidence.
-- Marking a source PR ready or merging it does NOT approve public visibility, an OTA release or safe host/systemd changes.
+- Public source availability does NOT approve an OTA release or safe host/systemd changes.
 
-## Immagini SD e parti meccaniche (15 novembre 2026)
+## Immagini SD e parti meccaniche
+
+È già disponibile presso il proprietario un'immagine da 32 GB di un Raspberry Pi configurato per la produzione. Il download pubblico non è ancora attivo: si valuta un hosting gratuito e affidabile. I gate seguenti restano applicabili alla copia destinata alla distribuzione.
 
 Prima di pubblicare una `.img.xz` effettuare scan del filesystem completo, non soltanto del repository: chiavi SSH host, machine-id, Wi-Fi, cronologia, token, archivi utenti, credenziali/cloud, log, cache e token OTA non devono essere condivisi. L'immagine va costruita da un ambiente pulito e testata con un first-boot che generi valori univoci. Verificare l'accesso a Caddy/API locali e i privilegi degli script di sistema; test reale su hardware per ogni display e per almeno una microSD di capacità minima. Vedi [BOOTABLE_IMAGE.md](BOOTABLE_IMAGE.md).
 
