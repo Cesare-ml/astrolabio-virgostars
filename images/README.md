@@ -1,14 +1,14 @@
-# Immagini microSD preinstallate
+# Preconfigured microSD images
 
-Non caricare immagini `.iso`, `.img`, `.img.xz` o copie raw della SD nel repository Git: sono file grandi, difficili da revisionare e possono contenere dati personali. Usa le **GitHub Releases** (o un archivio pubblico con download diretto + checksum) soltanto dopo la revisione della release.
+Do not upload `.iso`, `.img`, `.img.xz` images or raw SD copies into the Git repository: they are large, difficult to review and may contain personal data. Use **GitHub Releases** (or a public archive with direct downloads and checksums) only after release review.
 
-- Documento tecnico: [docs/BOOTABLE_IMAGE.md](../docs/BOOTABLE_IMAGE.md)
-- Generatore locale di metadati/checksum: `node scripts/create-image-release-metadata.mjs --help`
-- Formato consigliato: `astrolabio-virgostars-<versione>-rpi5-<display>.img.xz` per varianti realmente collaudate.
-- Asset di accompagnamento: `SHA256SUMS`, `image-manifest.json`, note di rilascio, licenze/attribution e guida primo avvio.
+- Technical guide: [docs/BOOTABLE_IMAGE.md](../docs/BOOTABLE_IMAGE.md)
+- Local metadata/checksum generator: `node scripts/create-image-release-metadata.mjs --help`
+- Recommended format: `astrolabio-virgostars-<version>-rpi5-<display>.img.xz` for variants that have actually been tested.
+- Accompanying assets: `SHA256SUMS`, `image-manifest.json`, release notes, licenses/attribution and first-boot instructions.
 
-**Esiste già un'immagine da 32 GB di un Raspberry Pi configurato per l'utilizzo in produzione.** Non è stata ancora pubblicata: si sta valutando la migliore soluzione di hosting gratuita per permetterne il download. Prima della distribuzione pubblica restano da documentare le verifiche di sicurezza, licenze, primo avvio e compatibilità. Non associare un'immagine generata ai vecchi aggiornamenti OTA (`astrolabio-virgostars-updates`): un'immagine integrale della SD è un prodotto e un ciclo di rilascio distinto dai delta dell'applicazione.
+**A 32 GB image of a Raspberry Pi configured for production use already exists.** It has not yet been published: we are evaluating the best free hosting option for downloads. Security, licensing, first-boot and compatibility checks for public redistribution still need to be documented. Do not associate a generated image with older OTA updates (`astrolabio-virgostars-updates`): a full SD image has a separate release lifecycle from application updates.
 
-## Distribuzione di immagini grandi con R2
+## Large image distribution with R2
 
-Vedi [guida Git LFS e R2](../docs/LARGE_FILES_DISTRIBUTION.md) e lo script Windows `scripts/upload-image-r2.ps1`. Nessun bucket né dominio è stato creato automaticamente; default dry-run, caricamento reale esplicito solo nel bucket privato.
+See the [Git LFS and R2 guide](../docs/LARGE_FILES_DISTRIBUTION.md) and the Windows script `scripts/upload-image-r2.ps1`. No bucket or domain has been created automatically; the script defaults to a dry run, and actual uploads require explicit selection of a private bucket.
