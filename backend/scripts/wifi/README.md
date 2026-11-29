@@ -1,260 +1,141 @@
-# Astrolabio – Sistema Wi‑Fi
+# Astrolabio — Wi-Fi system
 
-Questo documento descrive la logica del sistema Wi‑Fi dell’Astrolabio basato su Raspberry Pi, i file coinvolti, il flusso operativo, la strategia di fallback e i comandi di test.
+This document describes the Raspberry Pi Wi-Fi system, its files, operation, fallback strategy and test commands.
 
-## Obiettivo del sistema
+## System objective
 
-Il dispositivo usa **una sola interfaccia Wi‑Fi (`wlan0`)** e supporta due modalità operative esclusive:
+The device uses **one Wi-Fi interface (`wlan0`)** and supports two mutually exclusive modes:
 
-- **AP (Access Point)**: modalità predefinita e di recupero.
-- **STA (Client)**: modalità in cui il Raspberry si collega a una rete Wi‑Fi esterna per avere accesso a Internet.
+- **AP (Access Point):** default and recovery mode.
+- **STA (Client):** Raspberry Pi connects to an external Wi-Fi network for Internet access.
 
-Il principio fondamentale è:
+The fundamental principle is that the device may remain in client mode when everything works, but must **return to the local hotspot** when something fails. It must not become unreachable through Wi-Fi.
 
-- se tutto va bene, il dispositivo può stare in modalità client;
-- se qualcosa va storto, il sistema deve **tornare sempre all’hotspot locale**;
-- il dispositivo non deve diventare irraggiungibile lato Wi‑Fi.
+## Architectural principles
 
-## Principi architetturali
+1. **Only `wlan0`:** no `wlan1` dongle, dual radios, conflicts or ambiguous routing.
+2. **Pure NetworkManager:** hotspot managed by `nmcli`/NetworkManager, no manually configured `hostapd` or `dnsmasq`. AP DHCP is provided by NetworkManager (`ipv4.method=shared`).
+3. **Minimal AP configuration:** the working configuration is deliberately simple:
+   - `mode=ap`
+   - `wifi-sec.key-mgmt=wpa-psk`
+   - `wifi-sec.psk=<password>`
+   - `ipv4.method=shared`
+   - Do not manually force channel, subnet, band or txpower; this previously caused issues.
+4. **Single system wrapper:** the backend and future scripts should not call `nmcli` in scattered locations. The sole entry point is `/usr/local/bin/astrolabio-net`.
+5. **Clone-safe:** when an SD card is cloned to another Raspberry Pi, detect the MAC change and safely regenerate identity and state.
 
-1. **Solo `wlan0`**
-   - Nessun dongle `wlan1`.
-   - Niente doppie radio, niente conflitti, niente routing ambiguo.
+## General flow
 
-2. **NetworkManager puro**
-   - L’hotspot è gestito da `nmcli` / NetworkManager.
-   - Non si usano `hostapd` o `dnsmasq` manuali.
-   - Il DHCP dell’AP è quello interno di NetworkManager (`ipv4.method=shared`).
+### AP mode
 
-3. **Configurazione minima dell’AP**
-   - La configurazione funzionante è volutamente semplice:
-     - `mode=ap`
-     - `wifi-sec.key-mgmt=wpa-psk`
-     - `wifi-sec.psk=<password>`
-     - `ipv4.method=shared`
-   - Non vengono forzati manualmente canale, subnet, banda o txpower, perché questo aveva creato problemi in precedenza.
+The device creates a Wi-Fi hotspot with a unique SSID derived from the `wlan0` MAC, deterministic WPA2 password derived from the MAC suffix, automatic DHCP through NetworkManager and local interface access. This is the first-boot, recovery, fallback and initial-configuration mode.
 
-4. **Wrapper unico di sistema**
-   - Il backend e gli script futuri non devono chiamare `nmcli` in mille punti diversi.
-   - Il punto di ingresso unico è:
-     - `/usr/local/bin/astrolabio-net`
+### STA mode
 
-5. **Clone-safe**
-   - Se la SD viene clonata su un altro Raspberry, il sistema deve rilevare il cambio di MAC e rigenerare identità e stato in modo sicuro.
+The device attempts to connect to an external network supplied by the user:
 
----
-
-## Flusso logico generale
-
-### Modalità AP
-
-Il dispositivo crea un hotspot Wi‑Fi con:
-
-- SSID univoco, derivato dal MAC di `wlan0`
-- password WPA2 deterministica, derivata dal suffix del MAC
-- DHCP automatico tramite NetworkManager
-- interfaccia accessibile in locale
-
-Questa è la modalità di:
-
-- primo avvio
-- recupero
-- fallback
-- configurazione iniziale
-
-### Modalità STA
-
-Il dispositivo prova a collegarsi a una rete esterna fornita dall’utente.
-
-Il flusso è:
-
-1. riceve `SSID` e `password`
-2. crea una connessione client con NetworkManager
-3. prova a collegarsi
-4. aspetta un IP
-5. verifica connettività reale (`ping` e/o `curl`)
-6. se tutto è OK, resta client
-7. se qualcosa fallisce, fa rollback automatico ad AP
+1. Receive `SSID` and `password`.
+2. Create a NetworkManager client connection.
+3. Attempt connection.
+4. Wait for an IP address.
+5. Check actual connectivity (`ping` and/or `curl`).
+6. If successful, remain in client mode.
+7. Otherwise automatically roll back to AP.
 
 ### Rollback
 
-Il rollback è il meccanismo che garantisce che il dispositivo non resti irraggiungibile.
+If association, IP acquisition or Internet connectivity fails, disable/remove the client connection, return `wlan0` to AP mode and reopen the Astrolabio hotspot. The rollback protects device reachability.
 
-Se la connessione client fallisce perché:
+## Wi-Fi network scanning
 
-- non si associa alla rete,
-- non prende IP,
-- non ha Internet,
+Because there is only one interface, the hotspot must be temporarily disabled during scanning:
 
-allora il sistema:
+1. Stop AP.
+2. Scan with `nmcli`.
+3. Save results to a file.
+4. Restart AP.
 
-- rimuove/disattiva la connessione client
-- riporta `wlan0` in modalità AP
-- riapre l’hotspot Astrolabio
+Results are stored in `/var/lib/astrolabio/wifi-scan.json`.
 
----
-## Scan delle reti Wi-Fi
-
-Poiché il sistema usa una sola interfaccia (`wlan0`), durante lo scan l’hotspot deve essere temporaneamente disattivato.
-
-Il flusso è:
-
-1. spegnere l’AP
-2. eseguire lo scan con `nmcli`
-3. salvare il risultato su file
-4. riattivare l’AP
-
-Il risultato dello scan viene salvato in:
-
-/var/lib/astrolabio/wifi-scan.json
-
-Formato esempio:
+Example:
 
 ```json
 {
   "status": "done",
   "networks": [
-    {"ssid":"Casa","signal":88,"security":"WPA2"},
+    {"ssid":"Home","signal":88,"security":"WPA2"},
     {"ssid":"Guest","signal":40,"security":""}
   ]
 }
 ```
 
-Comandi
+Start scan:
 
-Avvia scan:
-
+```bash
 sudo astrolabio-net scan
+```
 
-Leggi risultato:
+Read results:
 
+```bash
 astrolabio-net scan-result
+```
 
-Nota: durante lo scan la connessione Wi-Fi al dispositivo cade temporaneamente.
+The Wi-Fi connection to the device drops temporarily during a scan.
 
----
+## Factory reset
 
-# 5️⃣ Nuova sezione: Factory Reset
+The `factory-reset` command restores the Wi-Fi system to its initial state.
 
-Aggiungi questa sezione.
+It deletes the client connection, client password, custom hotspot password, scan results and network state. It recreates the AP hotspot, MAC-derived SSID, default MAC-derived password and DEVICE_ID.
 
-```markdown
-## Factory Reset
-
-Il comando `factory-reset` riporta completamente il sistema Wi-Fi allo stato iniziale.
-
-Cancella:
-
-- connessione client
-- password client
-- password custom hotspot
-- risultati scan
-- stato rete
-
-Poi ricrea automaticamente:
-
-- hotspot AP
-- SSID derivato dal MAC
-- password default derivata dal MAC
-- DEVICE_ID
-
-### Comando
-
+```bash
 sudo astrolabio-net factory-reset
+```
 
+After reset, the state is `MODE="ap"` and the Astrolabio hotspot becomes available again.
 
-### Effetto
-
-Dopo il reset il dispositivo torna nello stato:
-
-MODE="ap"
-
-ed espone nuovamente l’hotspot Astrolabio.
-
-
-## Identità del dispositivo
+## Device identity
 
 ### SSID
 
-Formato:
+Format:
 
 ```text
 Astrolabio-VirgoStars-XXXX
 ```
 
-Dove `XXXX` sono gli ultimi 4 caratteri del MAC di `wlan0` senza i due punti.
+`XXXX` represents the final four characters of the `wlan0` MAC address without colons.
 
-Esempio:
+Illustrative example: MAC `2c:cf:67:7b:7b:3c`, suffix `7B3C`, SSID `Astrolabio-VirgoStars-7B3C`.
 
-- MAC: `2c:cf:67:7b:7b:3c`
-- suffix: `7B3C`
-- SSID: `Astrolabio-VirgoStars-7B3C`
+### Wi-Fi password
 
-### Password Wi-Fi
+The historical default hotspot password is **deterministic**, calculated from the SSID suffix:
 
-Per default la password dell’hotspot è **deterministica** e si calcola dal suffix dell’SSID.
+- input: `PASS_SALT + suffix`;
+- hash: `sha1`;
+- output: first `PASS_LEN` uppercase characters.
 
-Schema:
+The original design provides different default passwords per device, allows calculation from the Wi-Fi name on a PC, and avoids permanently storing that default in plaintext. A deterministic default is not a substitute for a strong unique password; review this design before public image distribution.
 
-- input: `PASS_SALT + suffix`
-- hash: `sha1`
-- output: primi `PASS_LEN` caratteri in maiuscolo
+### Custom password
 
-Questo permette di:
-
-- avere una password diversa per ogni device
-- calcolarla da PC a partire dal nome Wi-Fi
-- non salvarla in chiaro in modo permanente
-
-### Password custom
-
-L’utente può impostare una password personalizzata.
-
-Se esiste il file:
-/var/lib/astrolabio/ap-password
-
-allora questa password **sovrascrive quella generata automaticamente**.
-
-Se il file non esiste, il sistema usa la password deterministica derivata dal MAC.
+If `/var/lib/astrolabio/ap-password` exists, the user's custom password **overrides** the automatically generated password. Otherwise the deterministic MAC-derived default is used.
 
 ### DEVICE_ID
 
-Il `DEVICE_ID` è diverso dalla password e deriva dal **MAC completo** di `wlan0`.
+`DEVICE_ID` is different from the password and derives from the **full** `wlan0` MAC. It identifies the device, can associate it with a VirgoStars account and avoids directly exposing the MAC to the user. It cannot be derived from the SSID alone.
 
-Serve per:
-
-- identificare univocamente il dispositivo
-- associarlo a un account su VirgoStars
-- non esporre direttamente il MAC all’utente
-
-Il `DEVICE_ID` non è ricavabile solo dall’SSID.
-
----
-
-## File del sistema
+## System files
 
 ### `/etc/astrolabio/network.conf`
 
-File di configurazione persistente.
-
-Contiene i parametri “di prodotto”, ad esempio:
-
-- interfaccia Wi‑Fi usata (`wlan0`)
-- nomi logici delle connessioni (`AP_CONNAME`, `CLIENT_CONNAME`)
-- prefisso SSID
-- salt e lunghezza password
-- timeout di connessione
-- endpoint usati per il test Internet
-
-Non contiene stato runtime.
-
----
+Persistent product configuration: Wi-Fi interface (`wlan0`), logical connection names (`AP_CONNAME`, `CLIENT_CONNAME`), SSID prefix, password salt and length, connection timeouts and Internet-test endpoints. It does not contain runtime state.
 
 ### `/var/lib/astrolabio/network-state.env`
 
-File di stato persistente.
-
-Contiene informazioni aggiornate dinamicamente, ad esempio:
+Persistent dynamic state:
 
 - `DEVICE_MAC`
 - `DEVICE_ID`
@@ -266,37 +147,23 @@ Contiene informazioni aggiornate dinamicamente, ad esempio:
 - `FAILED_ATTEMPTS`
 - `TARGET_SSID`
 
-Questo file serve a:
-
-- sapere in che stato era il dispositivo
-- decidere cosa fare al boot
-- gestire rollback e clone-safe
-
----
+Used to remember device state, decide boot behavior, handle rollback and clone safety.
 
 ### `/var/lib/astrolabio/ap-password`
 
-File opzionale che contiene una **password personalizzata per l’hotspot**.
+Optional custom hotspot password file. When present, AP uses it instead of the MAC-generated password. Removing it restores the deterministic default.
 
-Se presente:
+Recommended permissions:
 
-- l’AP userà questa password
-- la password generata dal MAC viene ignorata
-
-Se il file viene cancellato, il sistema torna automaticamente alla password deterministica.
-
-Permessi consigliati:
-
-
+```bash
 chmod 600 /var/lib/astrolabio/ap-password
+```
 
 ### `/usr/local/bin/astrolabio-net`
 
-È il **wrapper principale**.
+Main wrapper through which all networking commands pass.
 
-Tutti i comandi di rete passano da qui.
-
-Comandi disponibili:
+Available commands:
 
 - `astrolabio-net ap`
 - `astrolabio-net connect "<ssid>" "<password>"`
@@ -318,249 +185,142 @@ Comandi disponibili:
 - `astrolabio-net show-device-id`
 - `astrolabio-net show-credentials`
 
-Il backend futuro dovrebbe chiamare **solo questo wrapper**.
-
----
+Future backend integration should call only this wrapper. Do not include credentials in logs or shared diagnostics.
 
 ### `/usr/local/lib/astrolabio/net/ap-up.sh`
 
-Crea l’Access Point.
+Creates the access point:
 
-Fa questo:
+1. Read `network.conf`.
+2. Generate SSID and password.
+3. Delete/recreate the NetworkManager AP connection.
+4. Configure `mode=ap`, `wpa-psk`, `psk=<password>`, `ipv4.method=shared`.
+5. Activate the connection.
+6. Update `network-state.env`.
 
-1. legge `network.conf`
-2. genera SSID e password
-3. elimina/ricrea la connessione AP di NetworkManager
-4. imposta:
-   - `mode=ap`
-   - `wpa-psk`
-   - `psk=<password>`
-   - `ipv4.method=shared`
-5. attiva la connessione
-6. aggiorna `network-state.env`
-
-È la base stabile del sistema.
-
----
+This is the stable base of the system.
 
 ### `/usr/local/lib/astrolabio/net/sta-up.sh`
 
-Prova la connessione in modalità client.
+Attempts client connection:
 
-Fa questo:
-
-1. riceve `SSID` e `password`
-2. salva la password client in `/var/lib/astrolabio/client-password`
-3. rimuove la connessione client precedente
-4. crea una nuova connessione `AstrolabioClient`
-5. prova a connettersi
-6. attende l’IP
-7. esegue il test Internet
-8. se tutto va bene:
-   - imposta `MODE=sta`
-   - aggiorna lo stato
-9. se fallisce:
-   - richiama `rollback-ap.sh`
-
----
+1. Receive `SSID` and `password`.
+2. Save client password to `/var/lib/astrolabio/client-password`.
+3. Remove the previous client connection.
+4. Create a new `AstrolabioClient` connection.
+5. Attempt connection.
+6. Wait for IP.
+7. Test Internet access.
+8. On success, set `MODE=sta` and update state.
+9. On failure, call `rollback-ap.sh`.
 
 ### `/usr/local/lib/astrolabio/net/test-inet.sh`
 
-Verifica la connettività reale.
-
-Fa due controlli possibili:
-
-- `ping` a un target noto (es. `1.1.1.1`)
-- `curl` verso un endpoint HTTP di controllo
-
-Se almeno uno dei due passa, la rete è considerata valida.
-
----
+Checks actual connectivity using `ping` to a known target (e.g. `1.1.1.1`) and/or `curl` to an HTTP health endpoint. The network is considered valid if at least one succeeds.
 
 ### `/usr/local/lib/astrolabio/net/rollback-ap.sh`
 
-Ripristina l’Access Point dopo un fallimento in modalità client.
+Restores AP after client failure:
 
-Fa questo:
-
-1. spegne/rimuove la connessione client
-2. incrementa `FAILED_ATTEMPTS`
-3. richiama `ap-up.sh`
-4. aggiorna lo stato con il motivo del rollback
-
----
+1. Disable/remove client connection.
+2. Increment `FAILED_ATTEMPTS`.
+3. Call `ap-up.sh`.
+4. Update state with rollback reason.
 
 ### `/usr/local/lib/astrolabio/net/forget-client.sh`
 
-Dimentica completamente la rete esterna salvata.
+Forgets the saved external network:
 
-Fa questo:
+1. Disable/delete `AstrolabioClient`.
+2. Delete `/var/lib/astrolabio/client-password`.
+3. Reset `TARGET_SSID`.
+4. Return to AP.
 
-1. disattiva e cancella `AstrolabioClient`
-2. cancella `/var/lib/astrolabio/client-password`
-3. resetta `TARGET_SSID`
-4. torna in AP
-
-Serve quando l’utente vuole riportare il dispositivo in modalità hotspot e “scordare” la rete di casa.
-
----
+Used when the user wants to return to hotspot mode and forget their home network.
 
 ### `/usr/local/lib/astrolabio/net/status.sh`
 
-Produce uno status leggibile del sistema.
-
-In pratica raccoglie:
-
-- modalità (`ap` / `sta`)
-- connessione attiva
-- SSID
-- tipo interfaccia
-- IP attuale
-- ultimo risultato
-- tentativi falliti
-
-È pensato per essere letto facilmente dal backend o da strumenti di debug.
-
----
+Produces readable status: mode (`ap`/`sta`), active connection, SSID, interface type, current IP, last result and failed attempts. Intended for backend/debugging use.
 
 ### `/usr/local/lib/astrolabio/net/bootstrap.sh`
 
-È lo script di bootstrap al boot.
+Boot-time bootstrap: reads saved state, detects cloning onto another Raspberry Pi and decides whether to start AP or attempt client mode.
 
-Fa tre cose fondamentali:
+#### Clone-safe logic
 
-1. legge lo stato salvato
-2. controlla se il dispositivo è stato clonato su un altro Raspberry (clone-safe)
-3. decide se partire in AP o provare la modalità client
-
-#### Logica clone-safe
-
-Confronta:
-
-- `DEVICE_MAC` salvato nello stato
-- MAC reale di `wlan0`
-
-Se sono diversi:
-
-- elimina la connessione client
-- cancella la password client salvata
-- resetta lo stato
-- forza modalità AP
-
-In questo modo una SD clonata su un nuovo Raspberry non eredita una configurazione client non valida.
-
----
+Compare saved `DEVICE_MAC` against actual `wlan0` MAC. If different, delete client connection and saved client password, reset state and force AP. This prevents a cloned SD card from inheriting invalid client configuration.
 
 ### `/etc/systemd/system/astrolabio-hotspot.service`
 
-Service systemd che avvia il bootstrap al boot.
-
-Invece di partire sempre direttamente in AP, il service lancia:
+Starts the bootstrap at boot instead of always starting AP directly:
 
 ```text
 /usr/local/lib/astrolabio/net/bootstrap.sh
 ```
 
-Così il sistema decide al boot se:
+The system decides whether to open AP, retry a saved client network or reset clone-safe state.
 
-- aprire AP
-- riprovare una rete client salvata
-- resettare stato clone-safe
+## Boot flow
 
----
+### Case 1 — AP state
 
-## Flusso di boot
+Start `astrolabio-hotspot.service`, launch `bootstrap.sh`, read `MODE=ap`, run `ap-up.sh`; hotspot available.
 
-### Caso 1 – stato AP
+### Case 2 — valid STA state
 
-1. parte `astrolabio-hotspot.service`
-2. lancia `bootstrap.sh`
-3. `MODE=ap`
-4. esegue `ap-up.sh`
-5. hotspot disponibile
+Start `bootstrap.sh`, read `MODE=sta`, verify `TARGET_SSID` and `/var/lib/astrolabio/client-password`, run `sta-up.sh`. Remain in client mode if the network works.
 
-### Caso 2 – stato STA valido
+### Case 3 — STA state but invalid network
 
-1. parte `bootstrap.sh`
-2. `MODE=sta`
-3. esiste `TARGET_SSID`
-4. esiste `/var/lib/astrolabio/client-password`
-5. esegue `sta-up.sh`
-6. se la rete funziona resta client
+`sta-up.sh` fails, calls `rollback-ap.sh`, and AP is restored.
 
-### Caso 3 – stato STA ma rete non valida
+### Case 4 — SD clone on a new Raspberry Pi
 
-1. `sta-up.sh` fallisce
-2. chiama `rollback-ap.sh`
-3. AP ripristinato
+`bootstrap.sh` detects saved `DEVICE_MAC` != real MAC, resets state and client connection, returns to AP with new SSID, password and DEVICE_ID.
 
-### Caso 4 – clone SD su nuovo Raspberry
+## Test commands
 
-1. `bootstrap.sh` vede che `DEVICE_MAC` salvato != MAC reale
-2. resetta stato e rete client
-3. torna AP
-4. nuovo SSID, nuova password, nuovo DEVICE_ID
+Use a development device with local access; network changes can disconnect remote sessions.
 
----
+### AP test
 
-## Comandi di test
-
-### Test AP
-
-Avvia hotspot:
+Start hotspot:
 
 ```bash
 sudo /usr/local/bin/astrolabio-net ap
 ```
 
-Mostra credenziali:
+Show credentials (local only):
 
 ```bash
 /usr/local/bin/astrolabio-net show-credentials
 ```
 
-Mostra stato:
+Show status, active connection, current SSID and mode:
 
 ```bash
 /usr/local/bin/astrolabio-net status
-```
-
-Mostra connessione attiva:
-
-```bash
 /usr/local/bin/astrolabio-net current-connection
-```
-
-Mostra SSID corrente:
-
-```bash
 /usr/local/bin/astrolabio-net current-ssid
-```
-
-Mostra modalità:
-
-```bash
 /usr/local/bin/astrolabio-net current-mode
 ```
 
-Verifica NetworkManager:
+Check NetworkManager:
 
 ```bash
 nmcli connection show AstrolabioHotspot
 ip a show wlan0
 ```
 
----
+### Client test
 
-### Test client
-
-Prova a connetterti a una rete esterna:
+Connect to an external network:
 
 ```bash
 sudo /usr/local/bin/astrolabio-net connect "NOME_WIFI" "PASSWORD_WIFI"
 ```
 
-Controlla stato:
+Check status:
 
 ```bash
 /usr/local/bin/astrolabio-net status
@@ -568,94 +328,82 @@ Controlla stato:
 /usr/local/bin/astrolabio-net current-ssid
 ```
 
-Verifica connettività:
+Check connectivity:
 
 ```bash
 /usr/local/bin/astrolabio-net test-inet
 ```
 
-Verifica IP e routing:
+Check IP and routing:
 
 ```bash
 ip a
 ip route
 ```
 
----
+### Rollback test
 
-### Test rollback
-
-Forza rollback manuale:
+Force manual rollback:
 
 ```bash
 sudo /usr/local/bin/astrolabio-net rollback
 ```
 
-Verifica che sia tornato in AP:
+Verify AP has returned:
 
 ```bash
 /usr/local/bin/astrolabio-net current-mode
 /usr/local/bin/astrolabio-net current-ssid
 ```
 
----
+### Forget-client test
 
-### Test forget-client
-
-Dimentica la rete esterna e torna AP:
+Forget external network and return to AP:
 
 ```bash
 sudo /usr/local/bin/astrolabio-net forget-client
 ```
 
-Verifica:
+Verify:
 
 ```bash
 cat /var/lib/astrolabio/network-state.env
 ls -l /var/lib/astrolabio/client-password
 ```
 
-Il file password non deve più esistere.
+The password file must no longer exist.
 
----
+### Clone-safe test
 
-### Test clone-safe
-
-Simula una SD clonata scrivendo un MAC finto nello stato:
+On a test device, simulate a cloned SD by entering a fake MAC in saved state:
 
 ```bash
 sudo nano /var/lib/astrolabio/network-state.env
 ```
 
-Imposta per esempio:
+Example:
 
 ```bash
 DEVICE_MAC="FFFFFFFFFFFF"
 ```
 
-Poi lancia:
+Then run:
 
 ```bash
 sudo /usr/local/lib/astrolabio/net/bootstrap.sh
 ```
 
-Verifica:
+Verify:
 
 ```bash
 cat /var/lib/astrolabio/network-state.env
 ```
 
-Atteso:
+Expected: `DEVICE_MAC` updated to actual MAC, `MODE="ap"`, `LAST_RESULT="clone_safe_reset"`.
 
-- `DEVICE_MAC` aggiornato al MAC reale
-- `MODE="ap"`
-- `LAST_RESULT="clone_safe_reset"`
+### Systemd test
 
----
-
-### Test systemd
-
-Ricarica il service:
+Reload and enable/restart service:
 
 ```bash
 sudo systemctl daemon-reload
@@ -663,115 +411,84 @@ sudo systemctl enable astrolabio-hotspot.service
 sudo systemctl restart astrolabio-hotspot.service
 ```
 
-Verifica stato:
+Check status:
 
 ```bash
 systemctl status astrolabio-hotspot.service
 journalctl -u astrolabio-hotspot.service -b --no-pager
 ```
 
----
+## Useful debugging commands
 
-## Comandi utili di debug
-
-### Vedere le connessioni NetworkManager
+NetworkManager connections:
 
 ```bash
 nmcli connection show
 nmcli connection show --active
 ```
 
-### Vedere lo stato dei device
+Device status:
 
 ```bash
 nmcli device status
 ```
 
-### Vedere il MAC di `wlan0`
+MAC address of `wlan0`:
 
 ```bash
 cat /sys/class/net/wlan0/address
 ```
 
-### Vedere informazioni Wi‑Fi
+Wi-Fi information:
 
 ```bash
 iw dev wlan0 info
 ```
 
-### Vedere IP e routing
+IP and routing:
 
 ```bash
 ip a
 ip route
 ```
 
-### Verificare il service NetworkManager
+NetworkManager service:
 
 ```bash
 systemctl status NetworkManager
 ```
 
----
+## What NOT to do
 
-## Cose da NON fare
+Avoid manual `dnsmasq` and `hostapd`, custom AP iptables, unnecessarily forced subnets, non-minimal `.nmconnection` changes and Wi-Fi logic scattered across Angular/Node. The configuration that worked was the simplest one closest to native Raspberry Pi OS behavior.
 
-Per questa architettura, evitare:
+## Future roadmap
 
-- `dnsmasq` installato/configurato manualmente
-- `hostapd` manuale
-- iptables custom per l’AP
-- subnet forzate manualmente senza necessità
-- modifiche non minime al profilo `.nmconnection`
-- logica Wi‑Fi sparsa nel backend Angular/Node
+### Historically implemented
 
-Il motivo è semplice: la configurazione che ha funzionato davvero è quella **più semplice e più vicina al comportamento nativo di Raspberry OS**.
+- stable AP;
+- deterministic password;
+- device ID;
+- client mode;
+- rollback;
+- forget-client;
+- clone-safe behavior;
+- intelligent bootstrap.
 
----
+### Future work in the original roadmap (verify current implementation)
 
-## Roadmap futura
+- backend/API endpoints for `astrolabio-net`;
+- Angular UI for external network configuration;
+- show `DEVICE_ID` in UI;
+- client-mode mDNS (`astrolabio.local`);
+- possible automatic Internet updates;
+- optional device registration on VirgoStars via `DEVICE_ID`;
+- hotspot password management in UI;
+- Wi-Fi scan display in UI;
+- factory reset from UI.
 
-### Già pronto
+## Summary
 
-- AP stabile
-- password deterministica
-- device id
-- modalità client
-- rollback
-- forget-client
-- clone-safe
-- bootstrap intelligente
+Astrolabio Wi-Fi is designed to be simple in AP configuration, robust in fallback, updateable through scripts, clone-safe for multiple devices and easily controlled from the backend through one wrapper.
 
-
-### Da fare in futuro
-
-- endpoint backend/API per chiamare `astrolabio-net`
-- UI Angular per configurare la rete esterna
-- mostrare `DEVICE_ID` all’utente in interfaccia
-- mDNS (`astrolabio.local`) in modalità client
-- eventuale logica di update automatici via Internet
-- eventuale registrazione del dispositivo su VirgoStars tramite `DEVICE_ID`
-- gestione password hotspot da UI
-- visualizzazione scan Wi-Fi in UI
-- factory reset da interfaccia
-
----
-
-## Sintesi finale
-
-Il sistema Wi‑Fi di Astrolabio è costruito per essere:
-
-- **semplice** nella configurazione AP
-- **robusto** nei fallback
-- **aggiornabile** tramite script
-- **clone-safe** per produzione di più dispositivi
-- **facilmente controllabile** dal backend tramite un wrapper unico
-
-La filosofia corretta è:
-
-- hotspot locale come stato sicuro
-- modalità client come stato opzionale e reversibile
-- nessuna possibilità di brick lato Wi‑Fi
-
-Questo README deve essere considerato il riferimento principale per capire il comportamento del sistema e per estenderlo in futuro.
-
+Local hotspot is the safe state; client mode is optional and reversible. Prevent Wi-Fi lockout. This README is the principal reference for understanding and extending the system.
