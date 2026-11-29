@@ -1,12 +1,12 @@
-# Guida di montaggio — da completare con il primo set di STL
+# Assembly guide — to be completed with the first STL set
 
-La procedura finale dipende dai modelli effettivamente testati. Non utilizzare questa pagina come schema di cablaggio.
+The final procedure depends on the hardware models actually tested. Do not use this page as a wiring diagram.
 
-1. Scegli la **variante di hardware** esatta dalla distinta `../bom.csv` (Pi, display/controller, RTC, alimentatore e pulsante).
-2. Scarica gli STL della stessa variante/revisione, verifica quote, tolleranze e ventilazione, quindi stampa un prototipo.
-3. Monta il Raspberry e il pannello seguendo **i manuali dei rispettivi produttori**: documentare foto, connettori, isolanti, cavi e fissaggi prima di pubblicare istruzioni.
-4. Scrivi sulla microSD l'immagine preparata per lo stesso modello di Raspberry. Vedi `../../docs/BOOTABLE_IMAGE.md`.
-5. Configura rete, luogo/fuso, display e VCOM **specifico del pannello**; non utilizzare parametri VCOM generici.
-6. Esegui la checklist di primo avvio: UI locale, servizi, grafico, display, RTC, Wi-Fi, pulsante, aggiornamento/rollback.
+1. Choose the exact **hardware variant** from `../bom.csv` (Pi, display/controller, RTC, power supply and button).
+2. Download STL files for the same variant and revision, check dimensions, tolerances and ventilation, then print a prototype.
+3. Install the Raspberry Pi and panel according to **their respective manufacturers' manuals**. Document photographs, connectors, insulation, cables and fasteners before publishing instructions.
+4. Write the image prepared for that Raspberry Pi model to the microSD card. See `../../docs/BOOTABLE_IMAGE.md`.
+5. Configure networking, location/time zone, display and **panel-specific VCOM**; do not use generic VCOM values.
+6. Complete the first-boot checklist: local UI, services, chart, display, RTC, Wi-Fi, button, update and rollback.
 
-**Da allegare per ogni modello:** foto reali, schema elettrico revisionato, elenco viti/distanziatori, dimensioni e procedura di smontaggio senza danneggiare il pannello.
+**Required for each model:** real photographs, reviewed wiring diagram, screw/spacer list, dimensions and a disassembly procedure that does not damage the panel.
