@@ -1,49 +1,43 @@
-# Mappa del codice dell'Astrolabio
+# Astrolabio code map
 
-Ultima revisione: **11 agosto 2026**
+Last revised: **August 11, 2026** (historical technical baseline)
 
-Questo documento collega il codice sorgente di `astrolabio/` ai processi che girano realmente sul Raspberry Pi. Serve soprattutto a evitare un errore ricorrente: confondere un file presente nel repository con la copia effettivamente eseguita sul dispositivo.
+This document maps source code to the processes actually running on Raspberry Pi. Its main purpose is to prevent confusion between repository files and installed copies.
 
-## 1. I tre livelli da distinguere sempre
+## 1. Three levels to distinguish
 
 ```text
-Repository Git
+Git repository
     ↓ build / provisioning
-Release applicativa versionata
+Versioned application release
     ↓ current symlink
-Runtime applicativo
+Application runtime
 
-Repository Git
-    ↓ installazione host separata
-File / unit del sistema operativo
+Git repository
+    ↓ separate host installation
+Operating-system files / units
     ↓ systemd / sudo
-Runtime privilegiato host
+Privileged host runtime
 ```
 
 ### Repository
 
-Sorgenti sotto:
+Application sources live under `backend/` and `frontend/`. Historical user-booklet material was organized under `libretto/`.
+
+### Application release
+
+Installed under:
 
 ```text
-astrolabio/backend/
-astrolabio/frontend/
-astrolabio/libretto/
+/opt/vs-astrolabio/releases/<version>/
+/opt/vs-astrolabio/current -> releases/<version>
 ```
 
-### Release applicativa
+Contains backend, UI, ARM64 Node, headless browser, drivers and release startup files.
 
-Installata sotto:
+### Raspberry Pi host
 
-```text
-/opt/vs-astrolabio/releases/<versione>/
-/opt/vs-astrolabio/current -> releases/<versione>
-```
-
-Contiene backend, UI, Node ARM64, browser headless, driver e file di startup necessari alla release.
-
-### Host Raspberry Pi
-
-File privilegiati o persistenti fuori dalla release:
+Privileged or persistent files outside the release:
 
 ```text
 /usr/local/bin/
@@ -54,56 +48,44 @@ File privilegiati o persistenti fuori dalla release:
 /var/lib/astrolabio/
 ```
 
-L'OTA v1 sostituisce la release applicativa ma **non aggiorna automaticamente questo livello**. Vedere [TIME_RTC_AND_HOST_UPDATES.md](TIME_RTC_AND_HOST_UPDATES.md).
+OTA v1 replaces the application release but **does not automatically update this layer**. See [RTC and time management](../../backend/scripts/rtc/README.md).
 
----
-
-## 2. Mappa top-level
+## 2. Top-level map
 
 ```text
-astrolabio/
-├── README.md
-├── backend/
-│   ├── controllers/
-│   ├── db/
-│   ├── helpers/
-│   ├── lib/
-│   ├── models/
-│   ├── routines/
-│   ├── scripts/
-│   ├── services/
-│   ├── views/
-│   ├── server.js
-│   └── package.json
-├── frontend/
-│   └── src/app/
-└── libretto/
+backend/
+├── controllers/
+├── db/
+├── helpers/
+├── models/
+├── routines/
+├── scripts/
+├── services/
+├── views/
+├── server.js
+└── package.json
+frontend/
+└── src/app/
 ```
 
-Zone come `_old_*`, output in `exports/`, immagini generate e vecchi controller devono essere considerate legacy/artefatti finché non risultano collegate dal runtime corrente.
+Historical `lib/`, `libretto/`, `_old_*` areas, `exports/` output, generated images and older controllers must be treated as legacy/artifacts unless connected to the current runtime. Check actual checkout contents.
 
----
+## 3. HTTP backend
 
-## 3. Backend HTTP
+Entry point: `backend/server.js`.
 
-### Entry point
+Responsibilities:
 
-```text
-astrolabio/backend/server.js
-```
+- load the project-root `.env`;
+- start Express on port `3000`;
+- apply JSON body limit `50mb`;
+- enable CORS for expected localhost origins;
+- mount controllers;
+- expose `/health`;
+- manage diagnostic `boot-ok-version`;
+- clean up `boot-ok-version` on handled shutdown.
 
-Responsabilità:
-
-- carica `.env` da `astrolabio/.env`;
-- avvia Express sulla porta `3000`;
-- applica JSON body limit `50mb`;
-- abilita CORS per gli origin localhost previsti;
-- monta i controller;
-- espone `/health`;
-- gestisce il segnale diagnostico `boot-ok-version`;
-- pulisce il file `boot-ok-version` su shutdown gestito.
-
-Route montate:
+Historically mounted routes:
 
 ```text
 /configs
@@ -114,33 +96,19 @@ Route montate:
 /manual-update
 ```
 
-`controllers/updater.controller.js` esiste nel repository ma **non è montato da `server.js`**: il percorso corrente usa `manual-updater.controller.js`. Non trattare controller presenti ma non montati come API attive.
+The original baseline described `controllers/updater.controller.js` as unmounted and used `manual-updater.controller.js`. Subsequent remote-update integration is documented in [automatic updates](AUTOMATIC_UPDATE_AND_LEGACY_COMPATIBILITY.md). Check actual mounts in `server.js`; controller presence alone does not establish an active API.
 
-### Health e boot-ok
+### Health and boot-ok
 
-`/health` restituisce readiness, versione, ambiente RPi/bundle e dettagli del boot.
+`/health` returns readiness, version, RPi/bundle environment and boot details. Raspberry Pi/bundle mode uses `/opt/vs-astrolabio/shared/boot-ok-version` as a diagnostic signal. The watchdog confirms the release through HTTP health checks, not this file.
 
-In modalità Raspberry/bundle il backend usa:
-
-```text
-/opt/vs-astrolabio/shared/boot-ok-version
-```
-
-come segnale diagnostico. Il watchdog corrente conferma la release tramite health check HTTP, non tramite questo file.
-
----
-
-## 4. Controller
+## 4. Controllers
 
 ### `controllers/configs.controller.js`
 
-Gestisce:
+Manages general settings, device information and e-paper configuration.
 
-- configurazioni generali;
-- informazioni device;
-- configurazione e-ink.
-
-Dipende da:
+Dependencies:
 
 ```text
 helpers/configs.helper.js
@@ -150,37 +118,26 @@ astrolabio-net
 /sys/class/net/<iface>/address
 ```
 
-Problemi correnti importanti:
+Historical findings (verify against current source; some were addressed during consolidation):
 
-- `POST /configs/eink/init` usa `config` non definita nel ramo in cui deve creare il default;
-- `einkConfigPresent` contiene l'oggetto e-ink, non un booleano;
-- la validazione e-ink non è completa: ad esempio `imgPaddingTopPx` non viene validato;
-- gli identificatori display non sono uniformi.
+- `POST /configs/eink/init` referenced an undefined `config` in the default creation branch;
+- `einkConfigPresent` contains the e-paper object, not a boolean;
+- validation is incomplete, e.g. `imgPaddingTopPx`;
+- display identifiers are inconsistent.
 
 ### `controllers/astrolabio.controller.js`
 
-È il ponte HTTP verso i calcoli del momento, sizigia e tema utente. Le modalità del loop di rendering non dipendono però esclusivamente da questa route: il processo `routines/astrolabio.js` legge direttamente le configurazioni persistenti.
+HTTP bridge to current-sky, syzygy and user-chart calculations. Rendering-loop modes do not rely solely on this route: `routines/astrolabio.js` reads persistent settings directly.
 
 ### `controllers/posizioni.controller.js`
 
-Fornisce ricerca località e coordinate usate dalla configurazione del dispositivo. La località influenza timezone, longitudine, latitudine e quindi i calcoli/render astrologici.
+Location search and coordinates used by device configuration. Location affects timezone, longitude, latitude and therefore astrological calculations/rendering.
 
 ### `controllers/wifi.controller.js`
 
-Espone la gestione rete. In produzione delega a helper privilegiati installati sull'host; in sviluppo può usare mock.
-
-Operazioni amministrative:
-
-- stato AP/client;
-- scan;
-- connect;
-- forget client;
-- password hotspot;
-- factory reset.
+Network management. Production delegates to privileged host helpers; development may use mocks. Administrative operations: AP/client status, scan, connect, forget client, hotspot password and factory reset.
 
 ### `controllers/time.controller.js`
-
-Espone:
 
 ```text
 GET  /time/now
@@ -190,45 +147,17 @@ POST /time/auto
 POST /time/save-rtc
 ```
 
-Provider:
-
-- `system` se gli script host sono disponibili;
-- `mock` in dev/Windows;
-- **anche `mock` su Linux se manca uno degli script richiesti**.
-
-Quest'ultimo comportamento può nascondere un provisioning incompleto: un device di produzione può sembrare rispondere alle API del tempo usando però un orologio in memoria del processo. Il campo `provider` deve quindi essere controllato in diagnostica.
-
-Il controller normalizza gli input manuali a ISO UTC con precisione del secondo.
+Provider: `system` when host scripts are available; `mock` in development/Windows. Historical Linux fallback to `mock` when a helper was absent could conceal incomplete provisioning. Check the current fail-closed production behavior and diagnose the `provider` field. Manual inputs are normalized to UTC ISO at second precision.
 
 ### `controllers/manual-updater.controller.js`
 
-Gestisce il lato non privilegiato del protocollo di aggiornamento:
+Unprivileged update protocol: info, upload, validation, installation request and status polling. Actual installation runs through privileged host `vs-updater.service`.
 
-- info;
-- upload;
-- validazione;
-- richiesta installazione;
-- polling stato.
+## 5. Application persistence
 
-L'installazione reale è eseguita dal servizio privilegiato host `vs-updater.service`.
+Helper: `backend/helpers/configs.helper.js`.
 
----
-
-## 5. Persistence applicativa
-
-### Helper
-
-```text
-astrolabio/backend/helpers/configs.helper.js
-```
-
-Directory persistente:
-
-```text
-~/.vs-astrolabio/
-```
-
-Mappa attuale:
+Persistent directory: `~/.vs-astrolabio/`.
 
 ```text
 grafico     -> grafico.config.json
@@ -237,23 +166,13 @@ temaUtente  -> temaUtente.config.json
 eink        -> e-ink.config.json
 ```
 
-Default:
+Defaults: `backend/db/<file>.example`.
 
-```text
-astrolabio/backend/db/<file>.example
-```
+Original behavior: missing file copied from `.example`, empty object `{}` returned as `null`, invalid JSON raised an exception, `writeFileSync` wrote directly to final file, unknown type returned `null`. Subsequent consolidation introduced atomic writes and recovery; see [technical overview](README.md). Verify current behavior and tests before changes.
 
-Comportamento importante:
+### Graph registry mismatch
 
-- file mancante → copia del `.example`;
-- `{}` → restituito come `null`;
-- JSON non valido → `JSON.parse` genera eccezione;
-- scrittura → `writeFileSync` direttamente sul file finale;
-- tipo config non noto → `null`.
-
-### Disallineamento con il registry dei grafici
-
-Il registry dichiara:
+Registry declares:
 
 ```text
 settaggi-custom-ore-planetarie
@@ -261,21 +180,11 @@ settaggi-custom-orologio-portali
 settaggi-custom-ore-angeliche
 ```
 
-ma queste chiavi non sono presenti in `CONFIG_MAP` e non risultano altri file sorgente con quei nomi. Di conseguenza `getCustomConfig()` nel loop restituisce oggi `null` per tali modalità.
+These keys are absent from `CONFIG_MAP` and no corresponding source files were identified. `getCustomConfig()` therefore returns `null` for those modes. Rendering may still work because Portal Clock has internal defaults and Angelic Clock can use general location, but the declared custom-persistence contract is not complete.
 
-Questo non impedisce necessariamente il render perché `portal-clock` possiede default interni e `angelic-clock` può operare con località generale; impedisce però di considerare funzionante il contratto di persistence custom dichiarato dal registry.
+## 6. Rendering loop
 
----
-
-## 6. Loop di rendering
-
-Entry point:
-
-```text
-astrolabio/backend/routines/astrolabio.js
-```
-
-Schema:
+Entry point: `backend/routines/astrolabio.js`.
 
 ```mermaid
 flowchart LR
@@ -287,26 +196,11 @@ flowchart LR
     SEND --> EINK[e-ink]
 ```
 
-### Config lette a ogni iterazione
+Settings read each iteration: `eink`, `grafico`, `settaggi`, `temaUtente`.
 
-```text
-eink
-grafico
-settaggi
-temaUtente
-```
+Registry: `routines/grafici/registry.js`. Register new modes here, but this is not a complete plugin system: renderer functions are explicitly imported and selected by `astrolabio.js`.
 
-### Registry
-
-```text
-routines/grafici/registry.js
-```
-
-Il registry è il punto corretto per registrare una nuova modalità, ma non è ancora un plugin system completo: le funzioni renderer sono importate e selezionate esplicitamente in `astrolabio.js`.
-
-### Selettore renderer
-
-Moduli correnti:
+Renderer modules:
 
 ```text
 astro-legacy
@@ -314,11 +208,11 @@ portal-clock
 angelic-clock
 ```
 
-Una modalità sconosciuta usa `orologio` come fallback.
+Unknown mode falls back to `orologio`.
 
-### Confine degli errori reale
+### Error boundary
 
-Le letture:
+Historically these reads occurred before the rendering/display `try`:
 
 ```js
 getConfig('eink')
@@ -326,51 +220,21 @@ getConfig('grafico')
 getConfig('settaggi')
 ```
 
-avvengono **prima** del `try` che protegge renderer e invio display. Anche il calcolo dell'attesa usa `GRAFICO_CONFIG.interval_sec` fuori dal `try`.
+The wait calculation also used `GRAFICO_CONFIG.interval_sec` outside the `try`. Renderer and `sendToDisplay` errors were logged and retried next iteration, but unrecoverable corrupt/missing JSON could terminate the process and invalid `grafico.interval_sec` could cause unreliable behavior. Consolidation moved critical reads into the recovery boundary and validated intervals; verify current tests rather than assuming all errors are recoverable.
 
-Quindi:
-
-- errore di renderer → registrato, loop prova il ciclo successivo;
-- errore durante `sendToDisplay` → registrato, loop prova il ciclo successivo;
-- JSON principale corrotto/mancante in modo non recuperabile → può terminare il processo;
-- `grafico.interval_sec` invalido → può produrre comportamento non affidabile.
-
-La documentazione precedente che descriveva genericamente ogni errore di ciclo come recuperabile era troppo ottimista.
-
----
-
-## 7. Renderer specializzati
+## 7. Specialized renderers
 
 ### `render-astro-legacy.js`
 
-Consumer delle modalità astrologiche storiche:
-
-- orologio;
-- radix + transiti;
-- transiti + sizigia;
-- ore planetarie.
-
-È la parte più accoppiata al rendering storico e va separata progressivamente in calculation → layout → rasterizzazione.
+Consumes historical modes: clock, natal chart + transits, transits + syzygy, planetary hours. It is most coupled to legacy rendering and should progressively separate calculation → layout → rasterization.
 
 ### `render-portal-clock.js`
 
-Combina:
+Combines local time, hour portals, optional second portals, date portals, date numerology, Sun and Moon, lunar phase, planetary hour, day planet, year planet/cycle and planetary-hour dial.
 
-- ora locale;
-- portali dell'ora;
-- portali opzionali con secondi;
-- portali della data;
-- numerologia della data;
-- Sole e Luna;
-- fase lunare;
-- ora planetaria;
-- pianeta del giorno;
-- pianeta/ciclo dell'anno;
-- quadrante delle ore planetarie.
+Location and timezone precedence: custom configuration, general configuration, then `Europe/Rome` timezone fallback. Missing latitude/longitude produce explicit errors.
 
-Località e timezone derivano in ordine da custom config, configurazione generale e fallback `Europe/Rome`. Longitudine e latitudine mancanti producono errore esplicito.
-
-Default significativi:
+Significant defaults:
 
 ```text
 hourFormat: 24
@@ -381,19 +245,9 @@ datePortalsEnabled: true
 
 ### `render-angelic-clock.js`
 
-Usa lo stesso adapter astrologico del portal clock e costruisce almeno:
+Uses the same astrological adapter as Portal Clock and constructs at least `planetaryClock`, the angel of the day from solar longitude, and the archangel of the hour from the planetary-hour planet. Timezone/coordinates fall back to general location when no custom configuration exists.
 
-- `planetaryClock`;
-- angelo del giorno ricavato dalla longitudine del Sole;
-- arcangelo dell'ora ricavato dal pianeta dell'ora planetaria.
-
-Anche qui timezone/coordinate derivano dalla località generale quando non c'è custom config.
-
----
-
-## 8. Rendering browser/headless
-
-Componenti:
+## 8. Browser/headless rendering
 
 ```text
 routines/render/browser-image-renderer.js
@@ -401,22 +255,16 @@ routines/render/render-utils.js
 routines/render/templates/
 ```
 
-Template specializzati osservati:
+Specialized templates:
 
 ```text
 portal-clock-minimal.html
 angelic-clock-minimal.html
 ```
 
-La release incorpora un browser Playwright. La build corrente è legata alla cache/versione presente sulla macchina di build; questo è un punto di riproducibilità da risolvere.
+The release includes a Playwright browser. The build has depended on the build-machine cache/version; reproducibility requires resolving this. `exports/` outputs are runtime/development artifacts, not source data.
 
-Gli output in `exports/` sono artefatti runtime/sviluppo, non dati sorgente.
-
----
-
-## 9. Driver e-ink
-
-Sorgenti:
+## 9. E-paper drivers
 
 ```text
 backend/scripts/e-ink-updater/
@@ -424,137 +272,60 @@ backend/scripts/e-ink-updater/
 └── 13.3p/
 ```
 
-Percorsi runtime nel loop:
+Runtime: `6p` → `epd6`; `7.8p` → `epd7_8`; `13.3p` → `python .../13.3p/invia-immagine.py`.
 
-- `6p` → binario `epd6`;
-- `7.8p` → binario `epd7_8`;
-- `13.3p` → `python .../13.3p/invia-immagine.py`.
+HTTP validation historically used `13p3` while other layers used `13.3p`; build used `7_8p` where runtime used `7.8p`. Do not add aliases: use a shared canonical enum with legacy conversion at boundaries.
 
-La validazione HTTP usa però `13p3`, mentre altri punti usano `13.3p`; la build usa `7_8p` dove il runtime usa `7.8p`. Non aggiungere ulteriori alias: serve un enum canonico condiviso.
+Historically `sendToDisplay()` constructed shell command strings; consolidation moved toward `execFile` with separate arguments. Keep configuration and paths tightly controlled.
 
-`sendToDisplay()` utilizza attualmente comandi shell costruiti come stringa. Le configurazioni e i path devono quindi rimanere strettamente controllati; una futura revisione dovrebbe preferire `execFile`/argomenti separati.
+## 10. Host scripts
 
----
+### Core Astrolabio — `backend/scripts/astrolabio/`
 
-## 10. Script host
+Installers/generators for device init, backend/UI/loop systemd services and display clearing.
 
-### Core Astrolabio
+### Button and safe shutdown — `backend/scripts/button/`
 
-```text
-backend/scripts/astrolabio/
-```
+`device-button.sh`, button service, `astrolabio-safe-shutdown.sh`, `vs-loop-prestart` and ready LED. These participate in the physical lifecycle, not only the UI.
 
-Contiene installer/generatori per:
+### Wi-Fi — `backend/scripts/wifi/`
 
-- device init;
-- backend systemd;
-- UI systemd;
-- loop systemd;
-- clear display.
+`astrolabio-net.sh`, `ap-up.sh`, `sta-up.sh`, `rollback-ap.sh`, `forget-client.sh`, `factory-reset.sh`, bootstrap, network configuration/state and hotspot service. NetworkManager and persistent host state manage networking.
 
-### Button e safe shutdown
+### RTC — `backend/scripts/rtc/`
 
 ```text
-backend/scripts/button/
+astrolabio-time-status.sh
+astrolabio-set-time.sh
+astrolabio-set-time-auto.sh
+astrolabio-save-system-to-rtc.sh
+astrolabio-sync-system-to-rtc.sh
 ```
 
-Contiene:
+Includes the associated systemd service generator. Installed backend helpers live under `/usr/local/bin`; editing Git sources does not update installed devices.
 
-- `device-button.sh`;
-- servizio pulsante;
-- `astrolabio-safe-shutdown.sh`;
-- `vs-loop-prestart`;
-- segnale LED ready.
+### Updater — `backend/scripts/updater/`
 
-Questa area partecipa al lifecycle fisico del dispositivo, non soltanto alla UI.
+`vs-updater.sh`, `vs-updater` wrapper, `vs-updater.service.sh` generator, `vs-bootguard.sh`, `vs-watchdog.sh` and watchdog generator. These form the trusted release base and must change only with explicit host migration strategy.
 
-### Wi-Fi
+## 11. Angular frontend
 
-```text
-backend/scripts/wifi/
-```
+Entry routing: `frontend/src/app/app.routes.ts`.
 
-Componenti principali osservati:
-
-- `astrolabio-net.sh`;
-- `ap-up.sh`;
-- `sta-up.sh`;
-- `rollback-ap.sh`;
-- `forget-client.sh`;
-- `factory-reset.sh`;
-- bootstrap;
-- configurazioni/stato rete;
-- servizio hotspot.
-
-La rete è gestita tramite NetworkManager e stato persistente host.
-
-### RTC
-
-```text
-backend/scripts/rtc/
-```
-
-Sorgenti:
-
-- `astrolabio-time-status.sh`;
-- `astrolabio-set-time.sh`;
-- `astrolabio-set-time-auto.sh`;
-- `astrolabio-save-system-to-rtc.sh`;
-- `astrolabio-sync-system-to-rtc.sh`;
-- generator del relativo servizio systemd.
-
-Le copie usate dal backend sono installate sotto `/usr/local/bin`. Modificare la sorgente Git non aggiorna automaticamente i device già installati.
-
-### Updater
-
-```text
-backend/scripts/updater/
-```
-
-Contiene:
-
-- `vs-updater.sh`;
-- wrapper `vs-updater`;
-- generator `vs-updater.service.sh`;
-- `vs-bootguard.sh`;
-- `vs-watchdog.sh`;
-- generator watchdog.
-
-Questi file formano la trusted base del meccanismo di release e devono cambiare soltanto con una strategia esplicita di host migration.
-
----
-
-## 11. Frontend Angular
-
-Entry routing:
-
-```text
-frontend/src/app/app.routes.ts
-```
-
-Mappa funzionale minima:
-
-| Route | Componente / area | Backend |
+| Route | Component / area | Backend |
 |---|---|---|
 | `/` | dashboard | configs/astrolabio |
 | `/wifi` | Wi-Fi | `/wifi` |
-| `/manual-update`, `/update` | updater | `/manual-update` |
+| `/manual-update`, `/update` | updater | manual/remote update APIs |
 | `/rtc`, `/time` | time UI | `/time` |
-| `/portali` | significati portali | dati frontend/query string |
-| `/device-config` | device/e-ink | `/configs` |
+| `/portali` | portal meanings | frontend data/query string |
+| `/device-config` | device/e-paper | `/configs` |
 
-La wildcard torna alla dashboard.
+Wildcard returns to dashboard.
 
 ### Time UI
 
-`astrolabio-time.service.ts`:
-
-1. esegue `GET /time/now` una volta;
-2. confronta `serverUnixMs` con `Date.now()`;
-3. conserva quell'offset;
-4. fa avanzare l'orologio localmente ogni secondo.
-
-Soglie UI:
+`astrolabio-time.service.ts` calls `GET /time/now` once, compares `serverUnixMs` with `Date.now()`, stores the offset and advances the local clock each second.
 
 ```text
 < 5 s   = synced
@@ -562,90 +333,39 @@ Soglie UI:
 >= 60 s = error
 ```
 
-Questo è un controllo di coerenza utente, non una misura metrologica. Il campione include latenza HTTP e, sul provider di sistema corrente, il timestamp restituito è quantizzato al secondo.
+This is a coarse consistency check, not metrology: HTTP latency is included, and the system timestamp is quantized to seconds. The comparison display uses `Europe/Rome`; do not confuse this with the configured astrological location timezone.
 
-Il componente usa attualmente `Europe/Rome` come timezone di visualizzazione del confronto. Non confondere questa scelta UI con la timezone della località astrologica configurata.
+## 12. User booklet
 
----
+Historical `libretto/` contains HTML, CSS, images and JSON for user material/layout; it is not currently included. The booklet explains the product, `docs/astrolabio/` explains the system and code verifies actual behavior. Update user material only after confirming features are available on distributed devices.
 
-## 12. Libretto
+## 13. Legacy or ambiguous areas
 
-```text
-astrolabio/libretto/
-```
+Historical examples: `controllers/_old_wifi.controller.js`, previously unmounted `controllers/updater.controller.js`, `routines/_old_astrolabio.js`, PM2 `ecosystem.config.js` versus documented systemd runtime, tracked `exports/` output, older operational assets, and `.service.sh` installers/generators rather than pure unit files. Verify build, installer and field-release references before removing historical material.
 
-Contiene HTML, CSS, immagini e JSON di impaginazione/materiale utente.
+## 14. Adding a new graphical mode
 
-Regola di manutenzione:
+1. Define the mode's data contract.
+2. Add renderer in `routines/grafici/modules/`.
+3. Register it in `registry.js`.
+4. Add selection to `getRenderer()` or refactor to executable registry.
+5. Define defaults and actual persistent configuration.
+6. Add UI if needed.
+7. Implement `changed` to avoid unnecessary refresh.
+8. Test without RPi.
+9. Test target e-paper format.
+10. Include assets/templates in release.
+11. Verify rollback.
 
-- il libretto spiega il prodotto;
-- `docs/astrolabio/` spiega il sistema;
-- il codice è la verifica finale del comportamento reale.
+Do not declare registry `customConfig` without adding matching persistence to helper/schema.
 
-Quando una funzione cambia, aggiornare il libretto soltanto dopo aver verificato che sia effettivamente disponibile sui device distribuiti.
+## 15. Adding a host change
 
----
+Changes to `/usr/local/bin`, `/usr/local/lib`, systemd, sudoers, networking, RTC or boot/shutdown are not ordinary backend changes.
 
-## 13. Aree legacy o ambigue da non prendere come fonte di verità
+Until updater v2 exists: document source vs installed copy, inventory affected devices, prepare controlled bootstrap and do not assume application bundle updates host.
 
-Esempi osservati:
-
-- `controllers/_old_wifi.controller.js`;
-- `controllers/updater.controller.js` non montato dal server corrente;
-- `routines/_old_astrolabio.js`;
-- configurazione PM2 `ecosystem.config.js` rispetto al runtime systemd documentato;
-- output `exports/` versionati;
-- vecchi file/asset operativi;
-- script `.service.sh` che sono installer/generatori, non necessariamente unit file puri.
-
-Prima di cancellare materiale storico verificare riferimenti da build, installer e release già distribuite.
-
----
-
-## 14. Come aggiungere una nuova modalità grafica
-
-Percorso minimo corretto:
-
-1. definire il contratto dati della modalità;
-2. aggiungere il renderer in `routines/grafici/modules/`;
-3. registrare la modalità in `registry.js`;
-4. aggiungere la selezione del renderer in `getRenderer()` oppure refactorizzare verso un registry realmente eseguibile;
-5. definire default e configurazione persistente reale;
-6. aggiungere eventuale UI;
-7. implementare `changed` per evitare refresh inutili;
-8. testare senza RPi;
-9. testare sul formato e-ink target;
-10. includere asset/template nella release;
-11. verificare rollback.
-
-Non dichiarare `customConfig` nel registry senza aggiungere la relativa persistence al helper/schema.
-
----
-
-## 15. Come aggiungere una modifica host
-
-Una modifica a uno di questi ambiti:
-
-```text
-/usr/local/bin
-/usr/local/lib
-systemd
-sudoers
-rete
-RTC
-boot/shutdown
-```
-
-non deve essere trattata come una normale modifica backend.
-
-Finché l'updater v2 non esiste:
-
-- documentare la differenza tra sorgente e copia installata;
-- inventariare i device coinvolti;
-- predisporre bootstrap controllato;
-- non presumere che un bundle applicativo aggiorni l'host.
-
-Target architetturale:
+Target:
 
 ```text
 applicationVersion
@@ -653,11 +373,7 @@ hostSchemaVersion
 signed host migrations
 ```
 
-Vedere [TIME_RTC_AND_HOST_UPDATES.md](TIME_RTC_AND_HOST_UPDATES.md).
-
----
-
-## 16. File da leggere per primi in caso di bug
+## 16. First files to inspect for bugs
 
 ### UI/API
 
@@ -668,7 +384,7 @@ frontend/src/app/app.routes.ts
 frontend/src/app/services/
 ```
 
-### Configurazione
+### Configuration
 
 ```text
 backend/helpers/configs.helper.js
@@ -704,14 +420,15 @@ backend/scripts/wifi/
 ```text
 backend/controllers/time.controller.js
 backend/scripts/rtc/
-TIME_RTC_AND_HOST_UPDATES.md
 ```
 
 ### Update/recovery
 
 ```text
 backend/controllers/manual-updater.controller.js
+backend/controllers/updater.controller.js
 backend/scripts/updater/
 backend/scripts/crea-bundle-rpi.sh
-UPDATES_AND_RECOVERY.md
 ```
+
+See [automatic updates and legacy compatibility](AUTOMATIC_UPDATE_AND_LEGACY_COMPATIBILITY.md).
