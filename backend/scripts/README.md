@@ -1,23 +1,21 @@
-# Script host e release dell'Astrolabio
+# Astrolabio host and release scripts
 
-Ultima revisione: **11 agosto 2026**
+Last revised: **August 11, 2026**
 
-Questa cartella contiene script con responsabilità molto diverse. Alcuni costruiscono la release applicativa; altri installano o generano file privilegiati del Raspberry Pi.
+This directory contains scripts with very different responsibilities. Some build the application release; others install or generate privileged Raspberry Pi files. The distinction is critical for Astrolabio devices already in the field.
 
-La distinzione è critica per gli Astrolabi già consegnati.
+## Fundamental rule
 
-## Regola fondamentale
-
-Un file presente qui può esistere in tre forme differenti:
+A file here may exist in three forms:
 
 ```text
-1. sorgente Git
-   astrolabio/backend/scripts/...
+1. Git source
+   backend/scripts/...
 
-2. copia inclusa nella release
-   /opt/vs-astrolabio/releases/<versione>/...
+2. Copy included in release
+   /opt/vs-astrolabio/releases/<version>/...
 
-3. copia installata nell'host
+3. Copy installed on host
    /usr/local/bin
    /usr/local/lib/astrolabio
    /etc/systemd/system
@@ -25,53 +23,48 @@ Un file presente qui può esistere in tre forme differenti:
    /etc/astrolabio
 ```
 
-Il normale updater v1 sostituisce principalmente il livello **2**. Non assumere che aggiorni automaticamente il livello **3**.
+The normal v1 updater primarily replaces layer **2**. Do not assume that it automatically updates layer **3**.
 
-Per il disegno completo vedere:
+See [code map](../../docs/astrolabio/CODE_MAP.md) and [automatic updates and legacy compatibility](../../docs/astrolabio/AUTOMATIC_UPDATE_AND_LEGACY_COMPATIBILITY.md). Further device-lifecycle, recovery and RTC design documents are not currently included in this repository.
 
-- [`../../../docs/astrolabio/CODE_MAP.md`](../../../docs/astrolabio/CODE_MAP.md)
-- [`../../../docs/astrolabio/DEVICE_LIFECYCLE.md`](../../../docs/astrolabio/DEVICE_LIFECYCLE.md)
-- [`../../../docs/astrolabio/UPDATES_AND_RECOVERY.md`](../../../docs/astrolabio/UPDATES_AND_RECOVERY.md)
-- [`../../../docs/astrolabio/TIME_RTC_AND_HOST_UPDATES.md`](../../../docs/astrolabio/TIME_RTC_AND_HOST_UPDATES.md)
-
-## Mappa della cartella
+## Directory map
 
 ```text
 scripts/
-├── astrolabio/        # provisioning core, systemd backend/UI/loop/device init
-├── button/            # pulsante, safe shutdown, prestart e LED ready
-├── e-ink-updater/     # driver/binari/script display
-├── rtc/               # helper tempo/RTC e servizio sync
+├── astrolabio/        # core provisioning, systemd backend/UI/loop/device init
+├── button/            # button, safe shutdown, prestart and ready LED
+├── e-ink-updater/     # display drivers/binaries/scripts
+├── rtc/               # time/RTC helpers and sync service
 ├── updater/           # updater, bootguard, watchdog
-├── wifi/              # AP/client NetworkManager, astrolabio-net, recovery rete
-├── old/               # storico, non fonte runtime
-├── old-to-install-in-rpi/ # storico/transizione, non fonte runtime
-├── crea-bundle-rpi.sh # build release
-└── installa-bundle.sh # installazione manuale tramite protocollo updater
+├── wifi/              # NetworkManager AP/client, astrolabio-net, network recovery
+├── old/               # historical, not runtime authority
+├── old-to-install-in-rpi/ # historical/transitional, not runtime authority
+├── crea-bundle-rpi.sh # release build
+└── installa-bundle.sh # manual installation through updater protocol
 ```
+
+Historical directories are listed for context; check actual checkout contents.
 
 ## `astrolabio/`
 
-Contiene installer/generatori relativi al runtime principale del device, inclusi device init e unit systemd.
-
-Una modifica a un `.service.sh` qui non cambia un'unit già installata finché non viene rieseguita una migrazione/procedura host.
+Installers/generators for the main device runtime, including device initialization and systemd units. Changing a `.service.sh` here does not change an installed unit until a host migration/procedure is rerun.
 
 ## `button/`
 
-Responsabilità fisiche:
+Physical responsibilities:
 
-- pulsante;
+- button;
 - safe shutdown;
-- preparazione prima del loop;
-- segnale LED ready.
+- preparation before the loop;
+- ready LED signal.
 
-Questi script fanno parte del lifecycle hardware. Non trattarli come utility opzionali durante una modifica a boot/shutdown.
+These scripts are part of the hardware lifecycle. Do not treat them as optional utilities during boot/shutdown changes.
 
 ## `e-ink-updater/`
 
-Contiene driver e tool per i pannelli.
+Drivers and tools for the panels.
 
-Naming corrente non uniforme:
+Current inconsistent naming:
 
 ```text
 6p
@@ -79,21 +72,19 @@ Naming corrente non uniforme:
 13.3p / 13p3
 ```
 
-Non aggiungere nuovi alias. Prima normalizzare l'identificatore display end-to-end.
+Do not add aliases. Normalize the display identifier end-to-end first.
 
-La sottocartella 13.3p contiene configurazione `.env` versionata da verificare/bonificare: non aggiungere segreti reali.
+Historical 13.3p configuration included a tracked `.env` requiring review/remediation; do not add real secrets.
 
 ## `rtc/`
 
-Vedere [`rtc/README.md`](rtc/README.md).
+See [rtc/README.md](rtc/README.md).
 
-Gli helper vengono installati in `/usr/local/bin` e sono usati dal backend `time.controller.js`.
-
-Il problema di precisione RTC non deve essere affrontato con offset fissi non misurati. La strategia di misura e distribuzione ai device esistenti è in `docs/astrolabio/TIME_RTC_AND_HOST_UPDATES.md`.
+Helpers are installed in `/usr/local/bin` and used by backend `time.controller.js`. Do not address RTC accuracy with unmeasured fixed offsets. Measurement and distribution to existing devices require a verified host-update strategy.
 
 ## `updater/`
 
-Trusted base del protocollo di update:
+Trusted base of the update protocol:
 
 ```text
 vs-updater.sh
@@ -101,70 +92,62 @@ vs-bootguard.sh
 vs-watchdog.sh
 ```
 
-Le copie effettivamente privilegiate vivono sull'host. Per passare all'updater v2 serve un bootstrap esplicito dei device v1, non basta includere uno script nuovo nella release.
+The actual privileged copies live on the host. Moving to updater v2 requires an explicit bootstrap for v1 devices; adding a new script to a release is insufficient.
 
-Non dare al payload applicativo capacità root arbitrarie finché le release non sono firmate.
+Do not grant arbitrary root capabilities to the application payload before releases are signed.
 
 ## `wifi/`
 
-Gestione rete/AP/client e recovery tramite NetworkManager.
-
-La rete è parte del percorso di assistenza del prodotto: la possibilità di tornare a un hotspot raggiungibile va preservata.
-
-I file sotto `/etc/astrolabio` e `/var/lib/astrolabio` sono stato host e non vanno cancellati durante un normale application update.
+Network/AP/client management and recovery through NetworkManager. Networking is part of product support: preserve the ability to return to a reachable hotspot. Files under `/etc/astrolabio` and `/var/lib/astrolabio` are host state and must not be deleted during ordinary application updates.
 
 ## `crea-bundle-rpi.sh`
 
-È il build path operativo rilevato per i pacchetti Astrolabio.
-
-La build corrente include tra l'altro:
+The identified operational build path for Astrolabio packages includes:
 
 - backend;
-- frontend già compilato;
+- precompiled frontend;
 - Node ARM64;
-- Firefox Playwright;
-- driver;
+- Playwright Firefox;
+- drivers;
 - start scripts;
 - Caddyfile;
-- manifest e checksum.
+- manifest and checksum.
 
-`backend/package.json` dichiara invece `scripts/compile-rpi.sh`, che non risulta presente. Correggere il mismatch prima di standardizzare una pipeline CI.
+Historically, `backend/package.json` referenced `scripts/compile-rpi.sh` when that file was absent. Verify the current script and correct any mismatch before standardizing a CI pipeline.
 
 ## `installa-bundle.sh`
 
-Percorso manuale da shell che valida il pacchetto e avvia il servizio updater privilegiato.
+Manual shell route that validates the package and starts the privileged updater service. It must not implement model/version semantics different from the web controller: remaining display normalization differences need to be eliminated.
 
-Non deve implementare una semantica di modello/versione diversa dal controller web: oggi esistono differenze di normalizzazione del display da eliminare.
+## `old*` directories
 
-## Cartelle `old*`
+`old/` and `old-to-install-in-rpi/` refer to historical/transitional material.
 
-`old/` e `old-to-install-in-rpi/` sono materiale storico/transitorio.
+Do not:
 
-Non:
+- copy historical material into new procedures without verification;
+- use it as the source of truth because it "looks more complete";
+- delete it before checking references from older installers/devices.
 
-- copiarle in nuove procedure senza verifica;
-- usarle come fonte di verità perché “sembrano più complete”;
-- cancellarle prima di aver verificato riferimenti da installer/device vecchi.
+Target: move historical material to an explicitly archival form after inventory.
 
-Target: spostare lo storico in una forma esplicitamente archivistica dopo l'inventario.
+## When a change is an application change
 
-## Quando una modifica è un application change
-
-Esempi:
+Examples:
 
 ```text
-controller Express
+Express controller
 renderer
 Angular
 asset/template
-calcolo JS
+JS calculation
 ```
 
-Se tutto ciò che viene eseguito vive sotto la release `current`, il normale OTA può distribuirla.
+If everything executed lives under the `current` release, normal OTA can distribute it.
 
-## Quando una modifica è un host change
+## When a change is a host change
 
-Esempi:
+Examples:
 
 ```text
 /usr/local/bin helper
@@ -173,27 +156,27 @@ sudoers
 NetworkManager provisioning
 RTC service
 boot/shutdown
-updater trusted
+trusted updater
 ```
 
-In questo caso chiedersi sempre:
+Always ask:
 
-1. come viene installato sul device nuovo?
-2. come viene aggiornato sul device già consegnato?
-3. qual è la versione host minima?
-4. è idempotente?
-5. cosa succede se manca alimentazione a metà?
-6. esiste rollback/forward recovery?
-7. il pacchetto è autenticato prima di eseguire root?
+1. How is it installed on a new device?
+2. How is it updated on a device already delivered?
+3. What is the minimum host version?
+4. Is it idempotent?
+5. What happens if power is lost halfway through?
+6. Is rollback/forward recovery available?
+7. Is the package authenticated before root execution?
 
-## Regole operative
+## Operational rules
 
-- non eseguire script di provisioning alla cieca su un device cliente;
-- fare backup dei file host che verranno sostituiti;
-- non ampliare sudoers per comodità;
-- non versionare password, token, QR o `.env` operativi;
-- preferire installer idempotenti;
-- separare unit file dai comandi che li installano;
-- aggiungere self-test dopo ogni host change;
-- verificare un device non critico prima del rollout;
-- aggiornare `docs/astrolabio/` insieme a ogni cambiamento del lifecycle host.
+- Do not blindly run provisioning scripts on a customer device.
+- Back up host files that will be replaced.
+- Do not expand sudoers for convenience.
+- Do not track passwords, tokens, QR data or operational `.env` files.
+- Prefer idempotent installers.
+- Separate unit files from the commands that install them.
+- Add self-tests after each host change.
+- Verify on a non-critical device before rollout.
+- Update `docs/astrolabio/` with each host lifecycle change.
