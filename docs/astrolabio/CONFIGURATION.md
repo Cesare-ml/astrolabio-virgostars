@@ -1,82 +1,51 @@
-# Configurazione dell'Astrolabio
+# Astrolabio configuration
 
-Ultima revisione: **11 agosto 2026**
+Last revised: **August 11, 2026** (historical technical baseline)
 
-## Principio generale
+## General principle
 
-Le configurazioni modificabili dall'utente devono sopravvivere allo switch della release e sono conservate fuori da `/opt/vs-astrolabio/current`.
+User-editable settings must survive release switching and live outside `/opt/vs-astrolabio/current`.
 
-Il helper corrente usa:
+The helper uses `~/.vs-astrolabio/`; on a standard device running as user `vs`, this is `/home/vs/.vs-astrolabio/`. Source: `backend/helpers/configs.helper.js`.
 
-```text
-~/.vs-astrolabio/
-```
+## Persistent application files
 
-Sul device standard eseguito come utente `vs`:
-
-```text
-/home/vs/.vs-astrolabio/
-```
-
-Fonte:
-
-```text
-astrolabio/backend/helpers/configs.helper.js
-```
-
-## File applicativi persistenti
-
-`CONFIG_MAP` contiene oggi soltanto:
-
-| Tipo logico | File persistente | Default versionato |
+| Logical type | Persistent file | Versioned default |
 |---|---|---|
 | `settaggi` | `settaggi.config.json` | `db/settaggi.config.json.example` |
 | `grafico` | `grafico.config.json` | `db/grafico.config.json.example` |
 | `temaUtente` | `temaUtente.config.json` | `db/temaUtente.config.json.example` |
 | `eink` | `e-ink.config.json` | `db/e-ink.config.json.example` |
 
-Quando un file non esiste, il helper copia il corrispondente `.example`.
+These are the four entries in `CONFIG_MAP`. Missing files are initialized from matching `.example` files; an empty JSON object `{}` is interpreted as absent configuration and returned as `null`.
 
-Un oggetto JSON vuoto `{}` viene interpretato come configurazione assente e restituito come `null`.
+## Helper semantics and failure modes
 
-## Semantica e failure mode del helper
-
-### Lettura
+### Reading
 
 ```text
 resolve path
   ↓
-inizializza da .example se manca
+initialize from .example if missing
   ↓
 readFileSync
   ↓
 JSON.parse
 ```
 
-Se il JSON è troncato o non valido, `JSON.parse` genera un'eccezione.
+Invalid or truncated JSON throws on parsing. Historically the loop read `eink`, `grafico` and `settaggi` before its main `try`, allowing corrupted configuration to terminate `vs-loop` rather than fail one iteration. Subsequent consolidation introduced recovery boundaries; verify current behavior.
 
-Nel loop di rendering le letture di `eink`, `grafico` e `settaggi` avvengono prima del `try` principale, quindi una configurazione corrotta può terminare `vs-loop` invece di limitarsi a far fallire una singola iterazione.
+### Writing
 
-### Scrittura
-
-`updateConfig()` usa attualmente:
+Historically `updateConfig()` used:
 
 ```text
-fs.writeFileSync(fileFinale, JSON.stringify(...))
+fs.writeFileSync(finalFile, JSON.stringify(...))
 ```
 
-Non esiste:
+without a temporary file, atomic rename, previous copy, explicit `fsync`, schema version or centralized validation. This was vulnerable to power loss during writes. Atomic writes and last-known-good recovery were subsequently introduced; see [technical overview](README.md).
 
-- file temporaneo;
-- rename atomico;
-- copia precedente;
-- `fsync` esplicito;
-- schema version;
-- validazione centralizzata.
-
-Questo rende la persistence vulnerabile a perdita di alimentazione nel momento sbagliato.
-
-### Target consigliato
+### Recommended target
 
 ```text
 validate
@@ -85,80 +54,62 @@ serialize
   ↓
 write <file>.tmp
   ↓
-fsync quando richiesto
+fsync when required
   ↓
-rename atomico
+atomic rename
   ↓
-conserva last-known-good opzionale
+retain optional last-known-good
 ```
 
-Ogni config dovrebbe avere una `schemaVersion` e migrazioni idempotenti.
+Each configuration should have `schemaVersion` and idempotent migrations.
 
----
+## General configuration
 
-## Configurazione generale
-
-Il backend espone due superfici sovrapposte:
+Overlapping backend surfaces:
 
 ```text
 GET/POST /configs
 POST     /astrolabio/config
 ```
 
-Entrambe possono aggiornare `settaggi`, `grafico` e `temaUtente`.
+Both can update `settaggi`, `grafico` and `temaUtente`. `POST /configs` historically lacked complete structural validation before writes.
 
-`POST /configs` non applica una validazione strutturale completa prima di scrivere.
-
-Quando si aggiunge una nuova proprietà, coordinare sempre:
+When adding a property coordinate:
 
 1. `.example`;
-2. schema/versione config;
+2. configuration schema/version;
 3. backend validation;
-4. modelli/interfacce frontend;
+4. frontend models/interfaces;
 5. UI;
 6. calculation/render consumer;
-7. migrazione dei device esistenti;
-8. rollback/fallback per release vecchie.
+7. migration of existing devices;
+8. rollback/fallback for old releases.
 
----
+## Location and timezone
 
-## Località e timezone
-
-La località usata dai renderer recenti viene letta normalmente da:
+Recent renderers normally read location from:
 
 ```text
 settaggi.modalita_adesso_posizione.citta
 ```
 
-Campi rilevanti:
+Relevant fields: `tz`, `lng`, `lat`.
 
-```text
-tz
-lng
-lat
-```
-
-Portal Clock e Angelic Clock applicano questa precedenza:
+Portal Clock and Angelic Clock precedence:
 
 ```text
 custom config
   ↓
-località generale
+general location
   ↓
-Europe/Rome solo per timezone
+Europe/Rome for timezone only
 ```
 
-Longitudine e latitudine non hanno un fallback geografico sicuro: se mancano, i renderer generano errore.
+Longitude and latitude have no safe geographic fallback: missing values cause renderer errors. Timezone, longitude and latitude form one geographic context; do not change one without checking consistency.
 
-### Regola
+## Custom dial configuration
 
-Timezone, longitudine e latitudine sono un unico contesto geografico. Non cambiare solo una delle tre senza capire se la combinazione rimane coerente.
-
----
-
-## Configurazioni custom dei quadranti
-
-Il registry dichiara:
+Registry declares:
 
 ```text
 settaggi-custom-ore-planetarie
@@ -166,93 +117,72 @@ settaggi-custom-orologio-portali
 settaggi-custom-ore-angeliche
 ```
 
-ma il `CONFIG_MAP` del helper non contiene queste chiavi.
-
-`routines/astrolabio.js` chiama:
+The helper's `CONFIG_MAP` does not contain these keys. `routines/astrolabio.js` calls:
 
 ```text
 getConfigSafe(entry.customConfig, null)
 ```
 
-Per un tipo non mappato `getConfig()` restituisce `null`, quindi oggi il loop non carica realmente una custom config persistente per queste tre modalità.
+For an unmapped type, `getConfig()` returns `null`. Therefore the loop does not load actual persistent custom configuration for those three modes.
 
-### Conseguenza
+Portal Clock works through internal defaults/general location; Angelic Clock uses general location. A `customConfig` registry string does not establish user-configurable persistence.
 
-- `portal-clock` funziona grazie ai default interni e alla località generale;
-- `angelic-clock` usa la località generale;
-- la presenza della stringa `customConfig` nel registry **non significa** che esista già una persistence configurabile dall'utente.
+Target options:
 
-### Target
+1. extend `CONFIG_MAP` with dedicated files/schemas;
+2. introduce one versioned `modes.config.json` with namespaces per mode.
 
-Scegliere una delle due architetture:
+The second reduces file proliferation and simplifies migrations.
 
-1. estendere `CONFIG_MAP` con file/schema dedicati;
-2. introdurre un unico `modes.config.json` versionato con namespace per modalità.
+## Chart configuration
 
-La seconda soluzione riduce la proliferazione dei file e rende più semplice la migrazione.
-
----
-
-## Configurazione grafico
-
-Campi consumati direttamente dal loop includono almeno:
-
-```text
-modalita
-interval_sec
-```
+Fields directly consumed by the loop include `modalita` and `interval_sec`.
 
 ### `modalita`
 
-Viene risolta nel `GRAPH_REGISTRY`. Se non esiste, il runtime usa `orologio` come fallback.
+Resolved in `GRAPH_REGISTRY`; unknown modes fall back to `orologio`.
 
 ### `interval_sec`
 
-Viene moltiplicato direttamente per `1000` senza normalizzazione visibile nel loop.
+Historically multiplied directly by `1000` without visible normalization. Consolidation introduced validation; verify the current implementation.
 
 Target:
 
 ```text
-number finito
-minimo > 0
-massimo ragionevole
-fallback definito
+finite number
+minimum > 0
+reasonable maximum
+defined fallback
 ```
 
-Per renderer che conoscono il prossimo evento utile sarebbe preferibile supportare un `nextRefreshAt` o un intervallo calcolato semanticamente.
+Renderers that know the next useful event should preferably support `nextRefreshAt` or a semantically calculated interval.
 
----
+## User chart
 
-## Tema utente
+`temaUtente.config.json` is optional. An empty `{}` is returned as `null`.
 
-`temaUtente.config.json` è opzionale. Quando viene scritto `{}`, il helper lo restituisce come `null`.
+The chart may contain private astrological data:
 
-Il tema può contenere dati astrologici personali. Trattarlo come dato privato:
+- do not log it in full;
+- do not include it in issues/chats unnecessarily;
+- encrypt backups transferred off device;
+- never include it in release artifacts.
 
-- non stamparlo integralmente nei log;
-- non inserirlo in issue/chat senza necessità;
-- cifrare backup trasferiti fuori dal dispositivo;
-- non includerlo negli artifact di release.
+Future VirgoStars cloud integration must define consent, ownership and explicit synchronization. Do not automatically upload local charts.
 
-La futura integrazione con Virgo Stars cloud deve definire consenso, ownership e sincronizzazione esplicita; non assumere che il tema locale debba essere automaticamente caricato online.
+## E-paper configuration
 
----
-
-## Configurazione e-ink
-
-Il controller definisce attualmente:
-
-| Campo | Tipo atteso | Significato |
+| Field | Expected type | Meaning |
 |---|---|---|
-| `display` | stringa | modello pannello |
-| `b/n` | booleano | modalità bianco/nero |
-| `VCOM_display` | numero | VCOM, validato tra `-5` e `0` |
-| `imgPaddingLeftPx` | numero | spostamento orizzontale |
-| `imgPaddingTopPx` | numero | spostamento verticale |
-| `imgScale` | numero | scala |
-| `imgRotateDeg` | numero | rotazione |
+| `display` | string | panel model |
+| `b/n` | boolean | black/white mode |
+| `VCOM_display` | number | VCOM, validated between `-5` and `0` |
+| `imgPaddingLeftPx` | number | horizontal offset |
+| `imgPaddingTopPx` | number | vertical offset |
+| `imgScale` | number | scale |
+| `imgRotateDeg` | number | rotation |
 
-Endpoint:
+Endpoints:
 
 ```text
 GET  /configs/eink
@@ -260,25 +190,23 @@ POST /configs/eink/init
 POST /configs/eink
 ```
 
-### Bug di inizializzazione
+### Historical initialization bug
 
-Nel ramo in cui la config è assente il controller crea:
+When configuration was absent, the controller created:
 
 ```js
 let einkConfig = { ...DEFAULT_EINK_CONFIG }
 ```
 
-ma chiama:
+but called:
 
 ```js
 updateConfig('eink', config)
 ```
 
-con `config` non definita.
+with undefined `config`. This could break first boot. A fix was introduced during consolidation; verify current code.
 
-`POST /configs/eink/init` può quindi fallire proprio nel caso di primo avvio per cui esiste.
-
-### Default attuale nel controller
+### Controller default
 
 ```text
 display: null
@@ -290,26 +218,15 @@ imgScale: 1
 imgRotateDeg: -90
 ```
 
-Il default contiene `display` e `VCOM_display` null, quindi anche dopo la correzione del bug non rappresenta una configurazione hardware immediatamente valida per l'invio al pannello: richiede inizializzazione/calibrazione esplicita.
+Null display/VCOM mean this is not immediately valid hardware configuration even after the bug fix: explicit initialization/calibration is required.
 
-### Validazione incompleta
+### Incomplete validation
 
-Il validatore controlla:
+The historical validator checked `display`, `b/n`, `VCOM_display`, `imgPaddingLeftPx`, `imgScale`, `imgRotateDeg`, but not `imgPaddingTopPx`, and lacked practical padding/scale/rotation bounds. Target: shared schema with consistent ranges and extreme-value tests.
 
-- `display`;
-- `b/n`;
-- `VCOM_display`;
-- `imgPaddingLeftPx`;
-- `imgScale`;
-- `imgRotateDeg`.
+### Display naming inconsistency
 
-Non valida attualmente `imgPaddingTopPx` e non impone limiti pratici a padding, scala e rotazione.
-
-Target: schema unico con range coerenti e test per valori estremi.
-
-### Naming display incoerente
-
-Forme osservate:
+Historically observed:
 
 ```text
 controller: 6p, 7.8p, 13p3
@@ -317,38 +234,13 @@ runtime:    6p, 7.8p, 13.3p
 build:      6p, 7_8p
 ```
 
-Serve un enum canonico condiviso da:
+Use a canonical enum across configuration, frontend, backend, build, manifest, updater and driver; convert legacy aliases at boundaries only.
 
-```text
-config
-frontend
-backend
-build
-manifest
-updater
-driver
-```
+## Device information
 
-con alias legacy convertiti soltanto ai confini.
+`GET /configs/device-info` collects device ID through `sudo astrolabio-net show-device-id`, hardware model from `/proc/device-tree/model`, interface MAC from `/etc/astrolabio/network.conf` (fallback `wlan0`), and e-paper configuration.
 
----
-
-## Informazioni dispositivo
-
-`GET /configs/device-info` raccoglie:
-
-- device ID tramite `sudo astrolabio-net show-device-id`;
-- modello hardware da `/proc/device-tree/model`;
-- MAC dell'interfaccia definita in `/etc/astrolabio/network.conf` o `wlan0` di fallback;
-- configurazione e-ink.
-
-Il campo:
-
-```text
-einkConfigPresent
-```
-
-contiene oggi l'oggetto `eink`, non un booleano.
+Historically `einkConfigPresent` contained the object rather than a boolean.
 
 Target API:
 
@@ -359,33 +251,15 @@ Target API:
 }
 ```
 
-oppure rinominare semplicemente il campo corrente.
+Alternatively rename the current field. MAC and device ID are operational identifiers; do not publish unnecessarily.
 
-MAC e device ID vanno trattati come identificatori operativi: non pubblicarli senza motivo.
+## Clone-safe identity
 
----
+Device initialization uses MAC to detect image cloning. If persistent state belongs to another MAC, it may delete client connection and stored passwords, remove e-paper configuration, restore AP and regenerate/align device ID.
 
-## Identità clone-safe
+This destructive behavior is intentional: a clone must become a new device. For disaster recovery, do not blindly copy all `/var/lib/astrolabio` from different hardware without checking this behavior.
 
-Lo script device-init usa la MAC per rilevare una clonazione dell'immagine.
-
-Se lo stato persistente appartiene a un'altra MAC può:
-
-- eliminare la connessione client;
-- eliminare password persistite;
-- rimuovere configurazione e-ink;
-- ripristinare AP;
-- rigenerare/allineare device ID.
-
-Questa distruttività è intenzionale: un clone deve diventare un nuovo device.
-
-Quando si esegue disaster recovery, non copiare ciecamente tutto `/var/lib/astrolabio` da hardware diverso senza verificare questa logica.
-
----
-
-## Configurazione rete host
-
-File principali:
+## Host network configuration
 
 ```text
 /etc/astrolabio/network.conf
@@ -393,31 +267,13 @@ File principali:
 /var/lib/astrolabio/client-password
 ```
 
-La gestione è delegata a `astrolabio-net` e script sotto:
+Managed through `astrolabio-net` and `backend/scripts/wifi/`.
 
-```text
-astrolabio/backend/scripts/wifi/
-```
+Operations: status, hotspot credentials, scan, connect, forget client, set hotspot password, network factory reset. These files live outside the application release and belong to the host lifecycle. Development/Windows may use mocks.
 
-Operazioni:
+## Time and RTC
 
-- status;
-- hotspot credentials;
-- scan;
-- connect;
-- forget client;
-- set hotspot password;
-- factory reset rete.
-
-Questi file **non vivono nella release applicativa** e il loro lifecycle appartiene all'host.
-
-In sviluppo/Windows il controller può usare mock.
-
----
-
-## Ora e RTC
-
-Il backend `time.controller.js` cerca:
+`time.controller.js` looks for:
 
 ```text
 /usr/local/bin/astrolabio-time-status
@@ -426,104 +282,59 @@ Il backend `time.controller.js` cerca:
 /usr/local/bin/astrolabio-save-system-to-rtc
 ```
 
-Altri script host includono la sincronizzazione system → RTC dopo NTP.
+Additional host scripts synchronize system → RTC after NTP.
 
 ### Provider
 
-Il controller sceglie:
+Historical selection: `mock` for ASTROLABIO_IS_DEV, Windows or missing host helpers; `system` when all required helpers exist. Missing-helper mock fallback can conceal broken provisioning on real devices; verify the current production fail-closed behavior.
 
-```text
-mock  -> ASTROLABIO_IS_DEV, Windows, oppure helper host mancanti
-system -> tutti gli helper richiesti presenti
-```
-
-Il fallback a mock quando manca uno script è comodo in sviluppo, ma sul device reale può mascherare un provisioning rotto.
-
-Diagnostica obbligatoria:
+Mandatory diagnostic:
 
 ```text
 GET /time/status
 provider === system
 ```
 
-### Precisione
+### Precision
 
-Il percorso corrente normalizza valori a secondi e lo script di status costruisce `system_unix_ms` partendo dai secondi Unix. Non usare questi campi per misure sub-secondo.
+Current path normalizes to seconds and the status script constructs `system_unix_ms` from Unix seconds. Do not use these fields for sub-second measurements. See [RTC guide](../../backend/scripts/rtc/README.md).
 
-Vedere [TIME_RTC_AND_HOST_UPDATES.md](TIME_RTC_AND_HOST_UPDATES.md).
+## Relevant environment variables
 
----
-
-## Variabili di ambiente rilevanti
-
-| Variabile | Uso |
+| Variable | Purpose |
 |---|---|
-| `RPI_MODE=true` | abilita comportamento Raspberry e invio fisico display |
-| `IS_BUNDLE_PROD=true` | indica esecuzione da bundle/release installata |
-| `ASTROLABIO_IS_DEV=true` | forza provider mock per aree compatibili |
-| `BUNDLE_DIR` | path alternativo usato dall'updater/version detection |
-| `WAYLAND_DISPLAY` | display Wayland del processo grafico |
-| `XDG_RUNTIME_DIR` | runtime directory sessione grafica |
-| `LIBGL_ALWAYS_SOFTWARE=1` | forza rendering software in configurazioni compatibili |
+| `RPI_MODE=true` | Raspberry Pi behavior and physical display output |
+| `IS_BUNDLE_PROD=true` | installed bundle/release runtime |
+| `ASTROLABIO_IS_DEV=true` | forces mock providers in compatible areas |
+| `BUNDLE_DIR` | alternative updater/version-detection path |
+| `WAYLAND_DISPLAY` | graphical process Wayland display |
+| `XDG_RUNTIME_DIR` | graphical-session runtime directory |
+| `LIBGL_ALWAYS_SOFTWARE=1` | software rendering in compatible configurations |
 
-`server.js` carica `.env` da:
+`server.js` loads root `.env` by resolving `../.env` from `backend/`. Never track operational values/secrets. Backend port `3000` is hardcoded; an `ASTROLABIO_PORT` variable is not applied.
 
-```text
-astrolabio/.env
-```
+## Frontend configuration
 
-perché risolve `../.env` rispetto a `backend/`.
+Angular uses environment files and `environment.apiAstrolabioUrl` as API base. Desired production configuration is same-origin `/api`, with Caddy forwarding to the local backend. Never embed secret tokens in Angular environments: they become browser-delivered JavaScript.
 
-Non versionare valori operativi/secret in `.env`.
+Historically the development proxy pointed to `localhost:8000` while backend used `3000`; consolidation aligned the proxy. Verify actual checkout before running.
 
-La porta backend `3000` è hardcoded nel codice corrente; una eventuale `ASTROLABIO_PORT` non viene applicata.
+## Time UI and comparison timezone
 
----
-
-## Configurazione frontend
-
-L'Angular workspace usa environment files e costruisce la base API tramite `environment.apiAstrolabioUrl`.
-
-In produzione il modello desiderato è same-origin:
-
-```text
-/api
-```
-
-con Caddy che inoltra al backend locale.
-
-Nessun token segreto deve essere inserito negli environment Angular: viene incorporato nel JavaScript consegnato al browser.
-
-Il proxy di sviluppo versionato punta attualmente a `localhost:8000`, mentre il backend usa `3000`. Vedere [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
-
----
-
-## Time UI e timezone di confronto
-
-Il componente orario usa attualmente:
+The time component uses:
 
 ```text
 timeZone = Europe/Rome
 locale = it-IT
 ```
 
-per la visualizzazione del clock/browser comparison.
+for clock/browser comparison display. This is not the astrological location timezone in `settaggi`.
 
-Questa timezone UI non va confusa con la timezone della località astrologica impostata nei `settaggi`.
+Time service samples `/time/now` once, calculates `serverUnixMs - Date.now()`, and advances the clock locally. The delta is a coarse consistency check, not continuous NTP/RTC monitoring.
 
-Il servizio time:
+## Minimum backup
 
-1. campiona `/time/now` una volta;
-2. calcola `serverUnixMs - Date.now()`;
-3. fa avanzare l'orologio localmente.
-
-Il delta è quindi un controllo grossolano di coerenza, non un monitor continuo di NTP o RTC.
-
----
-
-## Backup minimo
-
-Prima di un intervento:
+Before intervention:
 
 ```bash
 sudo tar -czf /tmp/vs-astrolabio-config-backup.tar.gz \
@@ -532,25 +343,15 @@ sudo tar -czf /tmp/vs-astrolabio-config-backup.tar.gz \
   /var/lib/astrolabio
 ```
 
-Per modifiche updater/host includere anche lo stato condiviso necessario:
+For updater/host changes, also include required shared state:
 
 ```text
 /opt/vs-astrolabio/shared
 ```
 
-Il backup può contenere:
+Backups may contain Wi-Fi credentials, personal chart, location/coordinates, device identifiers and display calibration. Encrypt, transfer securely and retain for the minimum necessary time.
 
-- credenziali Wi-Fi;
-- tema personale;
-- coordinate/località;
-- identificativi device;
-- calibrazione display.
-
-Va cifrato, trasferito in modo sicuro e conservato per il tempo minimo necessario.
-
----
-
-## Target architetturale della configurazione
+## Target configuration architecture
 
 ```text
 Typed config schemas
@@ -566,28 +367,21 @@ Last-known-good / recovery
 Application release compatibility
 ```
 
-Per la parte host aggiungere separatamente:
+Host separately requires `hostSchemaVersion` and signed host migrations. Do not conflate user configuration and root provisioning under one schema notion.
 
-```text
-hostSchemaVersion
-signed host migrations
-```
+## Checklist when adding configuration
 
-Non usare la stessa nozione di schema per confondere configurazioni utente e provisioning root.
-
-## Checklist quando si aggiunge una config
-
-- [ ] nome canonico definito;
-- [ ] schema e versione;
+- [ ] canonical name defined;
+- [ ] schema and version;
 - [ ] default;
-- [ ] migrazione da config esistenti;
-- [ ] validazione backend;
-- [ ] validazione UI;
-- [ ] scrittura atomica;
-- [ ] comportamento su file mancante;
-- [ ] comportamento su JSON corrotto;
-- [ ] fallback compatibile con release precedente;
+- [ ] migration from existing configuration;
+- [ ] backend validation;
+- [ ] UI validation;
+- [ ] atomic writes;
+- [ ] missing-file behavior;
+- [ ] corrupt JSON behavior;
+- [ ] fallback compatible with earlier release;
 - [ ] backup/restore;
-- [ ] dati sensibili classificati;
-- [ ] renderer/consumer testati;
-- [ ] device già consegnati considerati.
+- [ ] sensitive data classified;
+- [ ] renderer/consumers tested;
+- [ ] delivered devices considered.
