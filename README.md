@@ -1,16 +1,41 @@
 # Astrolabio VirgoStars
 
-Repository indipendente destinato al software dell'**Astrolabio VirgoStars**: dispositivo Raspberry Pi con display e-ink, frontend Angular, backend Express, rendering astrologico, controllo RTC/Wi-Fi e aggiornamenti.
+**A physical astrological instrument powered by Raspberry Pi and e-paper.**
 
-## Stato
+Astrolabio brings astrological charts and the changing sky into everyday life through a dedicated, low-power display. This repository brings together the software, hardware documentation and tools needed to build, maintain and customize the device.
 
-**Migrazione in corso (PR #1, non pronta alla produzione).** I primi sorgenti sono stati estratti dal monorepo [`virgo-stars`](https://github.com/Cesare-ml/virgo-stars/tree/master/astrolabio) senza rimuovere l'originale. Risultano trasferiti **118 dei 126 file del frontend storico**; gli 8 esclusi sono file IDE/ignore e vecchi componenti Wi-Fi. Backend e script principali sono presenti. I **sorgenti testuali** dei driver e-ink 6\"/7,8\"/13,3\" sono ora importati, ma i binari nativi, gli asset finali e parte del processo di build richiedono ancora verifica.
+[Discover Astrolabio on VirgoStars](https://virgostars.it/astrolabi)
 
-La versione applicativa storica rimane **1.0.26**. Il repository pubblico [`astrolabio-virgostars-updates`](https://github.com/Cesare-ml/astrolabio-virgostars-updates) continua a gestire il feed OTA: **non pubblicare build nel canale stable prima di QA hardware, oldest-field e rollback verificato.**
+## Project status
 
-## Sviluppo locale
+| Component | Status |
+| --- | --- |
+| Angular interface and Node.js/Express backend | Source code available |
+| Astrological rendering, device configuration, RTC, Wi-Fi and updates | Source code available; standalone build validation ongoing |
+| E-paper drivers (6", 7.8", 13.3") | Driver sources available; native dependencies and hardware compatibility still being verified |
+| 3D-printable STL models | Pending upload |
+| Preconfigured 32 GB Raspberry Pi system image | Exists; public download pending |
+| Project-wide software and hardware licensing | Under review |
 
-Per questa fase è necessario il checkout del progetto autonomo [`astrological-charts`](https://github.com/Cesare-ml/astrological-charts) come directory sorella, perché `tsconfig.json` usa temporaneamente il suo `src/public-api.ts`:
+## Build your own Astrolabio
+
+The goal is to make it possible to assemble an Astrolabio independently using accessible hardware, printable mechanical parts and a preconfigured operating system.
+
+### 3D-printable parts
+
+The STL files for the enclosure and mechanical components have not yet been uploaded. They will be organized in [hardware/stl/](hardware/stl/README.md), with assembly instructions, compatible hardware revisions and a bill of materials.
+
+### Raspberry Pi system image (32 GB)
+
+A complete 32 GB system image of a Raspberry Pi configured for production use already exists. It is not yet available for public download: we are evaluating the best reliable, free hosting option for distributing such a large file.
+
+The aim is to offer a ready-to-flash microSD image, so users can install the system without manually configuring every dependency and service. The intended distribution format is a Raspberry Pi disk image (`.img` or compressed `.img.xz`), rather than a PC installer ISO. Before public distribution, the image must be checked for private data and credentials, redistribution rights, first-boot behavior and hardware compatibility. Download links, checksums and supported configurations will be provided here once available.
+
+See the [bootable image guide](docs/BOOTABLE_IMAGE.md) and [image distribution notes](images/README.md).
+
+## Software development
+
+The standalone Angular workspace and Express backend are available in this repository. During development, the chart renderer currently requires a sibling checkout of [astrological-charts](https://github.com/Cesare-ml/astrological-charts):
 
 ```text
 workspace/
@@ -18,38 +43,34 @@ workspace/
   astrological-charts/
 ```
 
-Controlli strutturali offline:
+Run the structural preflight from the project root:
 
-```powershell
+```bash
 node scripts/preflight-standalone.mjs --strict-charts
-node --test tests/import-from-virgo-stars.test.mjs
 ```
 
-Il workspace Angular definisce `npm run build` e `npm run test:frontend`; il backend definisce `npm run test:safety` nella sua directory. **Nessuno di questi risultati è attestato** finché non vengono installate le dipendenze, creato il lockfile root e svolte le prove sul checkout isolato.
+The project provides `npm run build`, `npm run test:frontend`, and backend `npm run test:safety`. Dependency pinning, the root lockfile and clean-checkout build validation are still in progress. A source commit is not evidence of a tested device release.
 
-## Organizzazione
+## Repository structure
 
-- `frontend/` — amministrazione e visualizzazione Angular
-- `backend/` — API, rendering, driver/script Raspberry Pi, test e packaging
-- `public/` — CSS/asset condivisi da ricostruire con manifest verificato
-- `scripts/` — preflight e importazione sicura dal vecchio repository
-- `docs/MIGRATION.md` — stato dettagliato, blocchi e criteri di cutover
-- `docs/astrolabio/` — documentazione di architettura e collaudo ereditata
+- `frontend/` — Angular user interface
+- `backend/` — Express API, astrological rendering, Raspberry Pi drivers, device services and tests
+- `public/` — static resources
+- `hardware/` — mechanical designs, assembly and bill of materials
+- `images/` — system-image distribution and checksum information
+- `scripts/` — development, validation and packaging utilities
+- `docs/` — architecture, development and release documentation
 
-**Principio:** merged ≠ build riuscita ≠ pacchetto verificato ≠ test su hardware ≠ release pubblicata. Preferire QA locale, non GitHub Actions.
+## Related resources
 
-## Pubblicazione open source
+- [Hardware and assembly](hardware/README.md)
+- [Architecture and testing](docs/astrolabio/README.md)
+- [Development and build readiness](docs/MIGRATION.md)
+- [Astrological module integrations](docs/MODULE_INTEGRATIONS.md)
+- [Device update feed](https://github.com/Cesare-ml/astrolabio-virgostars-updates) — separate from full system images
 
-Prima di rendere pubblico il repository, consultare [il gate di pubblicazione](docs/OPEN_SOURCE_READINESS.md) e [gli avvisi di terze parti](docs/THIRD_PARTY_NOTICES.md). Nessuna release OTA è autorizzata da questi commit.
+## Contributions and licensing
 
-## Stampa 3D e microSD preinstallata
+Contributions, bug reports and hardware feedback are welcome through GitHub Issues and pull requests. The project is publicly available and intended for open-source distribution; the project-wide license and hardware-design licensing are still being finalized. Third-party notices and redistribution conditions must be respected. See [release readiness](docs/OPEN_SOURCE_READINESS.md) and [third-party notices](docs/THIRD_PARTY_NOTICES.md).
 
-- [Carica STL e specifiche hardware](hardware/stl/README.md) — nessuno STL pubblicato finora.
-- [Assemblaggio e distinta materiali](hardware/README.md) — configurazioni ancora da testare.
-- [Guida per distribuire un'immagine `.img.xz` avviabile](docs/BOOTABLE_IMAGE.md) — pipeline descritta, nessuna immagine rilasciata.
-- [Roadmap integrazione Assets/Ephemeris/Charts/Functions](docs/MODULE_INTEGRATIONS.md).
-- [Metadati/checksum per un'immagine candidata](images/README.md) — script locale, non un builder né uno strumento di pubblicazione.
-
-## File grandi (STL e immagine SD)
-
-GitHub Desktop e STL oltre 100 MB: [guida Git LFS](docs/LARGE_FILES_DISTRIBUTION.md). Immagini Raspberry Pi fino a 32 GB: [Cloudflare R2, upload multipart e checksum](docs/LARGE_FILES_DISTRIBUTION.md). Non premere *Commit anyway* per STL non convertiti in LFS.
+The current device software baseline is 1.0.26. Do not publish an OTA update to the stable channel before software tests, hardware validation, compatibility with existing devices and rollback checks are complete. Build and release testing are performed in a controlled local environment.
