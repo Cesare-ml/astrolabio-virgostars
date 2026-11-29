@@ -1,16 +1,16 @@
-# File STL >100 MB e immagini Raspberry Pi da 32 GB
+# STL files over 100 MB and 32 GB Raspberry Pi images
 
-## Decisione tecnica (15 novembre 2026)
+## Technical decision (November 15, 2026)
 
-- **Git normale:** codice e documentazione.
-- **Git LFS:** tutti gli STL nel repository, tramite `.gitattributes`. Git LFS gestisce binari come oggetti esterni con piccoli puntatori Git.
-- **GitHub Releases:** ZIP STL per release (ogni asset <2 GiB), se si vuole ridurre il consumo LFS per chi scarica solo i pezzi.
-- **Cloudflare R2 (opzione da valutare, non destinazione definitiva):** immagini Raspberry Pi `.img.xz` più grandi di 2 GiB, con **multipart upload** tramite `rclone`, checksum SHA-256 e un eventuale dominio pubblico dedicato.
-- Mai committare `.iso`, `.img` o `.img.xz` nel repository e mai versionare chiavi Cloudflare.
+- **Ordinary Git:** code and documentation.
+- **Git LFS:** all STL files in the repository via `.gitattributes`. Git LFS stores binaries as external objects with small Git pointers.
+- **GitHub Releases:** ZIP packages of STL files per release (each asset <2 GiB), if LFS consumption should be reduced for users downloading only parts.
+- **Cloudflare R2 (option under evaluation, not a final destination):** Raspberry Pi `.img.xz` images larger than 2 GiB, with **multipart upload** via `rclone`, SHA-256 checksum and a possible dedicated public domain.
+- Never commit `.iso`, `.img` or `.img.xz` images or Cloudflare keys to Git.
 
-## Sblocco degli STL già visibili in GitHub Desktop
+## Unblocking STL files already visible in GitHub Desktop
 
-Non cliccare **Commit anyway** nella finestra "Files too large". Apri il terminale da GitHub Desktop, fai Fetch/Pull della branch per ricevere `.gitattributes` e poi:
+Do not click **Commit anyway** in the "Files too large" dialog. Open the terminal from GitHub Desktop, fetch/pull the branch to receive `.gitattributes`, then:
 
 ```powershell
 git lfs install
@@ -19,42 +19,42 @@ git add --renormalize -- hardware/stl
 git lfs ls-files
 ```
 
-Assicurati che i 10 STL compaiano nella lista LFS prima del commit/push. Se la branch locale ha già commit non caricati, evita di forzare il pull senza prima esaminare `git status` e il grafico dei commit. Le modifiche remote a `.gitattributes` sono già su `main`; i file STL restano sul computer fino al tuo push.
+Make sure all 10 STL files appear in the LFS list before committing/pushing. If the local branch already contains unpublished commits, avoid forcing a pull before inspecting `git status` and the commit graph. Remote `.gitattributes` changes are already on `main`; the STL files remain on the owner's computer until pushed.
 
-GitHub Free/Pro: limite per singolo file LFS 2 GB e quota inclusa 10 GiB storage / 10 GiB banda per mese (dati della documentazione GitHub verificati al 15/11/2026). I download molto popolari possono esaurire rapidamente la banda; è utile pubblicare i pezzi per stampa anche in ZIP via release o R2.
+GitHub Free/Pro: 2 GB per LFS file and 10 GiB storage / 10 GiB bandwidth per month included (GitHub documentation checked November 15, 2026). Popular downloads can quickly exhaust bandwidth; consider publishing printable parts as ZIP packages through releases or R2.
 
-## Dove mettere l'immagine da 32 GB
+## Where to host the 32 GB image
 
-Il proprietario dispone già di un'immagine da 32 GB di un Raspberry Pi configurato per la produzione. Il download pubblico è in attesa della scelta di un hosting gratuito e affidabile. R2 è una delle opzioni, ma non è necessariamente gratuito per file di queste dimensioni; la procedura seguente è una possibilità, non un servizio già attivato.
+The owner already has a 32 GB image of a Raspberry Pi configured for production. Public downloads are pending selection of reliable free hosting. R2 is one option, but is not necessarily free for files of this size; the procedure below is an option, not an activated service.
 
-L'immagine di una microSD Raspberry Pi dovrebbe essere una **raw disk image** `.img`, eventualmente compressa `.img.xz`; chiamarla "ISO" colloquialmente non la rende avviabile. Una vera `.iso` installer PC non è intercambiabile con un'immagine SD. Prima di distribuire occorre un'immagine sanificata e collaudata su Raspberry Pi, non la copia privata di una SD già usata.
+A Raspberry Pi microSD image should be a **raw disk image** (`.img`), optionally compressed (`.img.xz`). Calling it an "ISO" does not make it bootable. A real PC installer `.iso` is not interchangeable with an SD image. Redistribution requires a sanitized image tested on Raspberry Pi, not a private copy of a used SD card.
 
-1. Usa **un bucket R2 privato per staging** dedicato alle release Astrolabio (nome a tua scelta, per esempio `astrolabio-private-staging` — non viene creato da questo commit). Non usare la cartella dei file del sito e non rendere pubblico lo staging.
-2. Installa `rclone` sul PC Windows. In Cloudflare crea un token R2 S3 limitato al bucket appropriato, poi esegui `rclone config`: storage S3, provider Cloudflare, endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`. Inserisci le chiavi **solo nel configuratore locale**.
-3. Dal repo, lancia il controllo senza upload:
+1. Use **a private R2 staging bucket** dedicated to Astrolabio releases (choose a name, e.g. `astrolabio-private-staging` — not created by this commit). Do not use the website file directory or make staging public.
+2. Install `rclone` on Windows. In Cloudflare create an R2 S3 token scoped to the appropriate bucket, then run `rclone config`: S3 storage, Cloudflare provider, endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`. Enter keys **only in the local configurator**.
+3. From the repository, run the check without uploading:
 
 ```powershell
 .\scripts\upload-image-r2.ps1 -ImagePath "D:\Release\astrolabio-rpi5-6p.img.xz" -RemoteBucket "r2:astrolabio-private-staging"
 ```
 
-4. Quando la destinazione è stata controllata, aggiungi `-Upload` per l'invio **al bucket privato**. Lo script calcola l'hash SHA-256 e usa `rclone copyto` con multipart da 128 MiB; non pubblica né crea da solo un URL pubblico.
-5. Crea il `image-manifest.json` e `SHA256SUMS` con `node scripts/create-image-release-metadata.mjs` (vedi `images/README.md`); nota: il manifest attuale rimane **candidate/unverified**. Controlla segreti/chiavi/SSID, proprietà e licenze, primo avvio, root filesystem, API locali e test hardware. Verifica l'integrità dopo download; gli ETag R2 multipart **non equivalgono** a SHA-256.
-6. Dopo il QA, pubblica solo l'immagine approvata in **un bucket pubblico diverso da quello di staging**, con Cloudflare R2 → Bucket → Settings → Custom Domains → Add. Un eventuale hostname del tipo `downloads.virgostars.it` è **solo una proposta**, non risulta creato/attivato. Pubblica URL, tag, compatibilità display, checksum e istruzioni (anche via pagina Astro/README e GitHub Release con link).
-7. L'utente scarica il `.img.xz` e lo scrive con Raspberry Pi Imager → Use custom. La scrittura **cancella la SD selezionata**.
+4. After checking the destination, add `-Upload` to upload **to the private bucket**. The script calculates SHA-256 and uses `rclone copyto` with 128 MiB multipart chunks; it does not publish or create a public URL by itself.
+5. Create `image-manifest.json` and `SHA256SUMS` using `node scripts/create-image-release-metadata.mjs` (see `images/README.md`); the current manifest remains **candidate/unverified**. Check secrets/keys/SSIDs, ownership and licenses, first boot, root filesystem, local APIs and hardware tests. Verify integrity after download; multipart R2 ETags **are not SHA-256 hashes**.
+6. After QA, publish only the approved image in **a public bucket separate from staging**, through Cloudflare R2 → Bucket → Settings → Custom Domains → Add. A hostname such as `downloads.virgostars.it` is **only a proposal**, not known to have been created or activated. Publish URL, tag, display compatibility, checksum and instructions (also through the Astrolabio page/README and a GitHub Release containing the link).
+7. Users download `.img.xz` and write it using Raspberry Pi Imager → Use custom. Writing **erases the selected SD card**.
 
-R2 usa upload multipart per oggetti oltre 5 GiB; il limite documentato è circa 5 TiB per oggetto multipart. Il trasferimento verso Internet è senza fee di egress standard, ma restano possibili costi di storage/operazioni. La tariffa verificata per la classe Standard è 10 GB-mese gratis e poi $0,015/GB-mese (soggetta a condizioni/prezzi aggiornati). Una immagine archiviata da 32 GB e non compressa comporta indicativamente 22 GB-mese oltre franchigia, ossia circa **$0,33/mese** di solo storage se usata tutto il mese, escluse imposte e altre risorse.
+R2 uses multipart upload for objects over 5 GiB; the documented multipart object limit is approximately 5 TiB. Internet transfer has no standard egress fee, but storage/operations may still incur costs. The checked Standard rate is 10 GB-month free and then $0.015/GB-month (subject to current terms/pricing). An uncompressed 32 GB image stored for a full month would exceed the allowance by about 22 GB-month, costing about **$0.33/month** for storage alone, excluding taxes and other resources.
 
-### Compressione e dimensione effettiva
+### Compression and actual size
 
-Una microSD nominale da 32 GB non implica un file da 32 GB **dopo compressione**. Preparare il filesystem riducendo i dati inutili, liberando cache e zeroing dello spazio libero **soltanto in un ambiente di build**, poi comprimere una immagine già clonabile/testata:
+A nominal 32 GB microSD does not imply a 32 GB file **after compression**. Prepare the filesystem by removing unnecessary data, clearing caches and zeroing free space **only in a build environment**, then compress an already cloneable/tested image:
 
 ```bash
 xz -T0 -9 -k astrolabio-rpi5-6p.img
 ```
 
-Non comprimere o modificare direttamente un device in produzione. Se la `.img.xz` finale risulta inferiore a 2 GiB, può essere distribuita come asset GitHub Release invece che su R2. Un'immagine da 32 GB scritta su microSD richiede comunque che il layout e i settori siano compatibili con la capacità reale della scheda ricevente; evitare l'assunzione "32 GB = 32 GB" tra produttori.
+Do not compress or modify a production device directly. If the resulting `.img.xz` is smaller than 2 GiB, it can be distributed as a GitHub Release asset instead of R2. A 32 GB image written to microSD still requires a partition layout and sector count compatible with the receiving card's actual capacity; do not assume "32 GB = 32 GB" across manufacturers.
 
-### Fonti tecniche
+### Technical references
 - https://docs.github.com/en/desktop/configuring-and-customizing-github-desktop/about-git-large-file-storage-and-github-desktop
 - https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
 - https://developers.cloudflare.com/r2/objects/upload-objects/
